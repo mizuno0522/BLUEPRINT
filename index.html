@@ -75,6 +75,10 @@ p{margin:0 0 10px}
 .pick[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
 .sugg button{display:block;width:100%;text-align:left;margin:6px 0;background:var(--bg2)}
 .sugg button[aria-pressed=true]{border-color:var(--cy);box-shadow:inset 4px 0 0 var(--cy)}
+.wish{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.wish button{font-weight:700;background:var(--bg2);font-size:15px}
+.wish button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#2a0d02}
+#sStars{color:var(--ac);letter-spacing:.05em;font-size:clamp(20px,3.2vw,28px)!important}
 .feel{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
 .feel button{font-weight:700;padding:8px 6px;white-space:nowrap;display:flex;align-items:center;gap:8px;justify-content:center}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
@@ -138,7 +142,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 <header class="band">
  <div class="wrap">
   <div class="top"><h1>届けたい体験ノート</h1><span class="tag">非公式・個人制作の試作</span></div>
-  <p class="note" style="margin-top:6px">理念を覚えるより、やってみて感じる。パーパス・プロミス・バリューズ（PPV）から広がる16のボックスを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリの試作です。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。 <a href="guide.html" target="_blank" rel="noopener">使い方を見る</a></p>
+  <p class="note" style="margin-top:6px">「したい」を、かなえる毎日に。理念を覚えるより、やってみて感じる。パーパス・プロミス・バリューズ（PPV）から広がる16のボックスを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリの試作です。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。 <a href="guide.html" target="_blank" rel="noopener">使い方を見る</a></p>
   <div class="hero">
    <div>
     <div class="ppvb"><div class="pp"><small>Purpose パーパス</small>前向きに今日を生きる人の輪を広げる</div><div class="pm"><small>Promise 私たちの提供するもの</small><b>いきいきとする体験をお届けする</b><span>どこへでも行けて、新たな出逢いがあって、好奇心、活力、感動、そして歓びが生まれる</span></div><div class="vals" id="vals"></div></div>
@@ -149,12 +153,15 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div class="stats">
      <div class="stat"><b id="sTried">0/16</b><span>試したボックス</span></div>
      <div class="stat"><b id="sStreak">0日</b><span>連続日数（週1休みOK）</span></div>
-     <div class="stat"><b id="sFelt">0</b><span>感じた回数</span></div>
+     <div class="stat"><b id="sStars">☆☆☆☆☆</b><span>今週の★（かなった日）</span></div>
     </div>
     <div id="lv" style="margin-bottom:12px"></div>
     <div class="card" id="today">
      <h3 id="tTitle">今日の1アクション</h3>
-     <div class="step"><i>1</i>今日のボックスを選ぶ</div>
+     <div class="step"><i>0</i>今日、誰かに届けたい体験は？</div>
+     <div class="wish" id="wish"></div>
+     <p class="note" id="wishNote" style="margin:4px 0 0"></p>
+     <div class="step"><i>1</i>そのために試すボックスを選ぶ</div>
      <div class="picks" id="picks"></div>
      <div class="row" style="margin-top:6px"><div><label for="anyMod">ほかのボックスから選ぶ</label><select id="anyMod"></select></div></div>
      <div class="step"><i>2</i>やってみる</div>
@@ -381,6 +388,7 @@ const PODS=[
  [K,1782238649,'#25 上席執行役員と高校生','役員が高校生の質問に答える回',1000803883919,['opn','hon']]
 ].map(a=>({s:a[0],t:a[2],d:a[3],u:AP+a[1]+'?i='+a[4],m:RM(a[5])}));
 const VIDS=[
+ {t:'【MAZDA CX-5】「したいを叶える5つ星」篇 30秒',k:'YouTube・Mazda Official・2026年5月',u:'https://www.youtube.com/watch?v=XCVz2V0tXbQ',m:['rch','cel','pas']},
  {t:'マツダ5年ぶりに社長交代　毛籠勝弘氏「移動体験の感動を量産する車好きな会社めざす」',k:'YouTube・2023年3月の報道',u:'https://www.youtube.com/watch?v=ffcbhZvP1E4',m:['ide','cus']},
  {t:'【就任から半月】マツダ毛籠新社長 戦略を語る',k:'YouTube・報道',u:'https://www.youtube.com/watch?v=epHTSyc2eFw',m:['ide']},
  {t:'【マツダ経営トップ交代】株主総会 毛籠新社長「構造改革進める」',k:'YouTube・報道',u:'https://www.youtube.com/watch?v=d55FhyxaOGI',m:['drv']},
@@ -407,6 +415,7 @@ const QUESTS=[
  {id:'q8',r:'l',t:'役職をまぜた対話の場をひらく',d:'メンバーとリーダーが同じ問いで話す30分を設ける。進行はメンバーにお願いする。',p:30,b:'dif'}
 ];
 const PRIN=[
+ ['「したい」から始める','朝、誰かに届けたい体験をひとつ選びます。行動して、その体験が届いたら「したい」がかなって★。あれもこれもでなくていい、1日ひとつで十分です。'],
  ['届けたい体験が起点','BLUEPRINTは、お客さまや仲間に届けたい体験（感情）から始まります。行動したら、どんな体験が届いたかを1タップで残します。'],
  ['覚えるより、感じる','行動のあとに「どう感じたか」を残すことが体験の中心です。理念は暗記するものではなく、やってみて心が動いた瞬間に自分のものになります。'],
  ['書かずに1タップ','気持ちはスタンプを押すだけで記録完了。ひとことは書きたい人だけ。続けるハードルをできるだけ下げています。'],
@@ -429,7 +438,7 @@ const mod=id=>BH.find(b=>b.id===id)||{n:id,v:'hum',s:[],d:''};
 const feel=id=>FEELS.find(f=>f.id===id);
 const val=id=>ROWS.find(v=>v.id===id)||ROWS[1];
 
-const seed=()=>({v:3,days:[],acts:[],quests:{},role:'m',sel:'ack',sug:0,pts:0,names:null,reflect:{},memos:[],feed:[],team:{},teamPts:0});
+const seed=()=>({v:3,days:[],acts:[],quests:{},role:'m',sel:'ack',sug:0,pts:0,names:null,reflect:{},wish:{},stars:{},memos:[],feed:[],team:{},teamPts:0});
 function fix(s){
  const d=seed();
  for(const k in d)if(s[k]===undefined)s[k]=d[k];
@@ -537,7 +546,7 @@ function streak(){const set=new Set(S.days);let n=0,rest=0,o=set.has(day())?0:-1
 const TITLES=['はじめの一歩','聞き上手','つなぎ手','輪の育て手','共鳴の起点','風土のドライバー'];
 function renderTop(){
  const tr=tried(),nT=Object.keys(tr).filter(k=>BH.some(b=>b.id===k)).length;
- $('sTried').textContent=nT+'/16';$('sStreak').textContent=streak()+'日';$('sFelt').textContent=S.acts.length;
+ $('sTried').textContent=nT+'/16';$('sStreak').textContent=streak()+'日';const st=weekStars();$('sStars').textContent='★'.repeat(Math.min(5,st))+'☆'.repeat(Math.max(0,5-st));
  const per=60,lv=Math.floor(S.pts/per)+1,r=S.pts%per;
  $('lv').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><b>Lv.${lv}　${esc(TITLES[Math.min(lv-1,TITLES.length-1)])}</b><span class="note">次のレベルまで ${per-r}</span></div><div class="lvbar"><i style="width:${r/per*100}%"></i></div>`;
  renderGrid();
@@ -548,7 +557,11 @@ function picks(){
  const tr=tried(),wk=Math.floor(Date.now()/864e5);
  return AROWS.map((v,i)=>{const list=BH.filter(b=>b.v===v.id);const fresh=list.filter(b=>!tr[b.id]);const pool=fresh.length?fresh:list;return pool[(wk+i)%pool.length]});
 }
+function weekStars(){const ws=weekStart();return Object.keys(S.stars||{}).filter(d=>d>=ws).length}
 function renderToday(){
+ const wv=(S.wish||{})[day()];
+ $('wish').innerHTML=BH.filter(b=>b.v==='cx').map(b=>`<button data-w="${b.id}" aria-pressed="${b.id===wv}">${esc(b.n)}</button>`).join('');
+ $('wishNote').textContent=wv?((S.stars||{})[day()]?'今日の「したい」はかないました。':`やってみて「${feel(wv).n}」が届いたら、今日の「したい」がかなって★がひとつ増えます。`):'あれもこれもでなくていい。今日はひとつだけ選んでみましょう。';
  const done=S.days.includes(day());
  $('tTitle').textContent=done?'今日も記録できました。もう1つ試してもOK':'今日の1アクション';
  const P=picks();if(!BH.some(b=>b.id===S.sel&&b.v!=='cx'))S.sel=P[0].id;
@@ -560,6 +573,7 @@ function renderToday(){
  $('tMedia').innerHTML=`<button class="sm" id="tSpeak">ヒントを読み上げ</button>`+md.map(m=>`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.kind)}：${esc(m.t.length>22?m.t.slice(0,22)+'…':m.t)}</a>`).join('');
  $('feel').innerHTML=FEELS.map(f=>`<button data-f="${f.id}"><span class="dot" style="background:${f.c}"></span>${esc(f.n)}</button>`).join('');
 }
+$('wish').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;S.wish=S.wish||{};const d=day();S.wish[d]=S.wish[d]===b.dataset.w?undefined:b.dataset.w;if(S.wish[d]){const P=picks();const col=colOf(b.dataset.w);const m=BH.find(x=>x.v!=='cx'&&colOf(x.id)===col&&!tried()[x.id])||BH.find(x=>x.v==='act'&&colOf(x.id)===col);if(m){S.sel=m.id;S.sug=0}}save();renderToday();renderGrid()};
 $('picks').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;S.sel=b.dataset.b;S.sug=0;renderToday();renderGrid();save()};
 $('anyMod').onchange=()=>{S.sel=$('anyMod').value;S.sug=0;renderToday();renderGrid();save()};
 $('sugg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.sug=+b.dataset.s;renderToday();save()};
@@ -569,7 +583,9 @@ $('feel').onclick=e=>{
  const first=!S.acts.some(a=>a.b===b.id);
  if(!S.days.includes(day()))S.days.push(day());
  S.acts.push({b:b.id,t:day(),f:f.dataset.f,n:note,ts:Date.now()});add(10+(first?10:0),b.id);
- $('actNote').value='';save();all();toast(first?`「${b.n}」が光りました（+20）`:`「${feel(f.dataset.f).n}」を記録しました（+10）`);
+ const wv=(S.wish||{})[day()],hit=wv&&wv===f.dataset.f&&!(S.stars||{})[day()];
+ if(hit){S.stars=S.stars||{};S.stars[day()]=1;add(10)}
+ $('actNote').value='';save();all();toast(hit?`今日の「したい」がかないました。★ +10`:first?`「${b.n}」が光りました（+20）`:`「${feel(f.dataset.f).n}」を記録しました（+10）`);
 };
 
 /* modules list */
@@ -595,7 +611,7 @@ $('modules').onclick=e=>{
 /* reflection */
 function renderReflect(){
  const ws=weekStart(),dn=['月','火','水','木','金','土','日'];
- $('week').innerHTML=dn.map((w,i)=>{const d=day(i,ws+'T00:00:00');const a=S.acts.filter(x=>x.t===d);return `<div class="${d===day()?'today':''}"><b>${w}</b>${a.map(x=>`<span class="dot" title="${esc(feel(x.f)?.n||'')}" style="background:${feel(x.f)?.c||'#666'}"></span>`).join('')}${a.length?'':'<span class="note">-</span>'}</div>`}).join('');
+ $('week').innerHTML=dn.map((w,i)=>{const d=day(i,ws+'T00:00:00');const a=S.acts.filter(x=>x.t===d);return `<div class="${d===day()?'today':''}"><b>${w}</b>${(S.stars||{})[d]?'<span style="color:var(--ac)" title="したいがかなった日">★</span>':''}${a.map(x=>`<span class="dot" title="${esc(feel(x.f)?.n||'')}" style="background:${feel(x.f)?.c||'#666'}"></span>`).join('')}${a.length?'':'<span class="note">-</span>'}</div>`}).join('');
  const wa=S.acts.filter(x=>x.t>=ws);const fc={};wa.forEach(x=>fc[x.f]=(fc[x.f]||0)+1);const mx=Math.max(1,...Object.values(fc));
  $('feelBars').innerHTML=FEELS.map(f=>`<div><span>${esc(f.n)}</span><i style="width:${(fc[f.id]||0)/mx*100}%;background:${f.c}"></i><b>${fc[f.id]||0}</b></div>`).join('');
  const rec=S.reflect[ws];const pool=S.acts.filter(x=>x.t>=day(-7)).slice(-6).reverse();
@@ -605,7 +621,7 @@ function renderReflect(){
  const vc={};S.acts.forEach(a=>{const v=mod(a.b).v;vc[v]=(vc[v]||0)+1;if(CXID.includes(a.f))vc.cx=(vc.cx||0)+1});const vm=Math.max(1,...Object.values(vc));
  $('teamBars').innerHTML=ROWS.map(v=>`<div><span>${esc(v.n)}</span><i style="width:${(vc[v.id]||0)/vm*100}%;background:${v.c}"></i><b>${vc[v.id]||0}</b></div>`).join('');
  const tr=tried(),qs=Object.keys(S.quests).length;
- const B=[['3日つづけた',streak()>=3],['7日つづけた',streak()>=7],['行動・風土・リーダーシップを全部体験',AROWS.every(v=>BH.some(b=>b.v===v.id&&tr[b.id]))],['届けたい体験4つすべて',CXID.every(c=>tr[c])],['8ボックスが光った',Object.keys(tr).length>=8],['16ボックス制覇',BH.every(b=>tr[b.id])],['クエスト3つ達成',qs>=3],['ふりかえりを1回',Object.values(S.reflect).some(r=>r.done)]];
+ const B=[['3日つづけた',streak()>=3],['7日つづけた',streak()>=7],['行動・風土・リーダーシップを全部体験',AROWS.every(v=>BH.some(b=>b.v===v.id&&tr[b.id]))],['届けたい体験4つすべて',CXID.every(c=>tr[c])],['8ボックスが光った',Object.keys(tr).length>=8],['16ボックス制覇',BH.every(b=>tr[b.id])],['クエスト3つ達成',qs>=3],['今週5つ星',weekStars()>=5],['ふりかえりを1回',Object.values(S.reflect).some(r=>r.done)]];
  $('badges').innerHTML=B.map(b=>`<span class="badge ${b[1]?'got':''}">${b[1]?'獲得 ':''}${esc(b[0])}</span>`).join('');
 }
 $('moments').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const ws=weekStart();S.reflect[ws]={...(S.reflect[ws]||{}),mo:+b.dataset.mo};save();renderReflect()};
