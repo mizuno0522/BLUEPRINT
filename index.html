@@ -157,7 +157,7 @@ nav button[aria-selected=true]{background:var(--ink);color:var(--bg2);font-weigh
 .media{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .media li{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .media .k{font-size:12px;color:var(--mute)}
-.player{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg2);padding:10px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink);color:var(--bg2);padding:10px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .player button{background:var(--bg2);color:var(--ink)}
 .player span{flex:1 1 200px;font-weight:700;font-size:15px}
 .pr{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
@@ -165,7 +165,7 @@ nav button[aria-selected=true]{background:var(--ink);color:var(--bg2);font-weigh
 .phase{display:flex;flex-wrap:wrap}
 .phase div{flex:1 1 150px;padding:12px;border:1px solid var(--line);background:var(--bg2)}
 .phase .now{background:var(--ac);color:#2a0d02}
-.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ac);color:#2a0d02;padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ac);color:#2a0d02;padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:45;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 [hidden]{display:none!important}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
@@ -204,7 +204,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
      <h3 id="tTitle">今日の1アクション</h3>
      <div class="seg" id="pmode" role="tablist" aria-label="ボックスの選び方"><button data-pm="col">縦の列から</button><button data-pm="free">16から自由に</button><button data-pm="dice">サイコロ</button></div>
      <div id="pmCol">
-     <div class="step"><i>0</i>縦の列を選ぶ：今日、誰かに届けたい体験は？</div>
+     <div class="step"><i>0</i>縦の列を選ぶ：今日、誰かに届けたい体験は？ <button class="sm" data-say="wish_q" data-label="今日のしたい">読み上げ</button></div>
      <div class="wish" id="wish"></div>
      <p class="note" id="wishNote" style="margin:4px 0 0"></p>
      <div class="step"><i>1</i>その列のボックスを選ぶ（行動・風土・リーダーシップ）</div>
@@ -252,7 +252,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
  <section class="band" id="reflect" data-tab="ふりかえり">
   <div class="wrap grid2">
    <div>
-    <h2>今週、心はどう動いた？</h2>
+    <h2>今週、心はどう動いた？</h2><button class="sm" data-say="reflect_intro" data-label="ふりかえり">読み上げ</button>
     <p class="note">書かなくても、押したスタンプが並ぶだけで1週間の体験が見えます。</p>
     <div class="week" id="week"></div>
     <div class="bars" id="feelBars" style="margin-top:14px"></div>
@@ -278,7 +278,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 
  <section class="band" id="quest" data-tab="対話クエスト">
   <div class="wrap">
-   <div class="top"><h2>今週の対話クエスト</h2>
+   <div class="top"><h2>今週の対話クエスト <button class="sm" id="questSay">読み上げ</button></h2>
     <div style="flex:0 1 260px"><label for="role">自分の立場</label><select id="role"><option value="m">メンバー</option><option value="l">管理職・リーダー</option></select></div>
    </div>
    <p class="note">職場や暮らしの中で試す、少し大きめのお題です。管理職を選ぶと、支援役に回るクエストが加わります。</p>
@@ -347,9 +347,9 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     </div>
    </div>
 
-   <h2 style="margin-top:32px">夢中になれる理由のしくみ</h2>
+   <h2 style="margin-top:32px">夢中になれる理由のしくみ <button class="sm" data-say="prin_0,prin_1,prin_2,prin_3,prin_4,prin_5,prin_6,prin_7,prin_8,prin_9" data-label="しくみ">読み上げ</button></h2>
    <div class="pr" id="principles"></div>
-   <h3 style="margin-top:24px">風土改革の段階とこのアプリの役割</h3>
+   <h3 style="margin-top:24px">風土改革の段階とこのアプリの役割 <button class="sm" data-say="phase" data-label="風土改革の段階">読み上げ</button></h3>
    <div class="phase">
     <div><b>導入</b><br><span class="note">研修で目指す風土を共有する</span></div>
     <div class="now"><b>浸透（いまここ）</b><br>職場で日々の体験にする。アプリの主な役割</div>
@@ -372,7 +372,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 <div class="sheet" id="meetSheet" hidden role="dialog" aria-modal="true" aria-labelledby="meetQ">
  <div class="sheet-in">
   <p class="note" style="margin:0">会議の終わりの1問</p>
-  <h2 id="meetQ">この会議で光ったボックスは？</h2>
+  <h2 id="meetQ">この会議で光ったボックスは？</h2><button class="sm" data-say="meet_q" data-label="会議の終わりの1問">問いを読み上げ</button>
   <p class="note">いちばん「あった」と感じたものを1つタップ。画面を見せ合ってもOKです。</p>
   <div class="mini16" id="meetGrid"></div>
   <p class="bonus" id="meetDone" style="min-height:1.6em"></p>
@@ -386,7 +386,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
   <label for="thxTo">相手の名前（なくてもOK）</label><input id="thxTo" maxlength="20" placeholder="例：田中さん" autocomplete="off">
   <div class="step" style="margin-top:12px">どのボックスを感じた？</div>
   <div class="mini16" id="thxGrid"></div>
-  <div class="step">どんなことに、ありがとう？</div>
+  <div class="step">どんなことに、ありがとう？ <button class="sm" id="thxSay">読み上げ</button></div>
   <div class="phr" id="thxPhr"></div>
   <canvas id="thxCv" width="1200" height="675" aria-label="ありがとうカードのプレビュー"></canvas>
   <p class="note" id="thxText" style="white-space:pre-line"></p>
@@ -492,14 +492,14 @@ const ARTS=[
  {t:'企業理念（マツダ公式）',k:'会社公式・プロミスとバリューズ',u:'https://www.mazda.com/ja/about/philosophy/',m:['bel','try','smi'],r:'価値創造の源泉はひとの力。ひとの力を信じ、ひとの可能性を引き出す。'}
 ];
 const QUESTS=[
- {id:'q1',r:'all',t:'他部署の人と15分コーヒー対話',d:'相手の仕事で一番うれしかった瞬間を聞く。自分の話は後回しに。',p:20,b:'yok'},
- {id:'q2',r:'all',t:'「否定しない会議」を1回やってみる',d:'出た意見にはまず「その奥にある想いは？」と聞き返すルールで進める。',p:20,b:'lis'},
+ {id:'q1',r:'all',t:'他部署の人と15分コーヒー対話',d:'相手の仕事で一番うれしかった瞬間を聞く。自分の話は後回しに。',p:20,b:'con'},
+ {id:'q2',r:'all',t:'「否定しない会議」を1回やってみる',d:'出た意見にはまず「その奥にある想いは？」と聞き返すルールで進める。',p:20,b:'opn'},
  {id:'q3',r:'all',t:'3人に具体的なお礼を伝える',d:'うち1人は、ふだん話さない人に。何がうれしかったかまで言葉にする。',p:20,b:'ack'},
  {id:'q4',r:'all',t:'ポッドキャストを1本聴いて感想を話す',d:'聴く・観る・読むタブから1本選び、昼休みに誰かと感想を交換する。',p:20,b:'pas'},
- {id:'q5',r:'all',t:'小さな失敗をチームで笑って共有',d:'今週の「やってしまった」を1つ持ち寄り、学びに変える。',p:20,b:'fal'},
- {id:'q6',r:'l',t:'部下に「何を支援できる？」と聞く',d:'指示の前に1on1で聞く。答えを1つ、今週中に実行する。',p:30,b:'sup'},
- {id:'q7',r:'l',t:'自分の判断を1つ現場に任せる',d:'承認待ちになっていることを1つ選び、メンバーに決めてもらう。',p:30,b:'bel'},
- {id:'q8',r:'l',t:'役職をまぜた対話の場をひらく',d:'メンバーとリーダーが同じ問いで話す30分を設ける。進行はメンバーにお願いする。',p:30,b:'dif'}
+ {id:'q5',r:'all',t:'小さな失敗をチームで笑って共有',d:'今週の「やってしまった」を1つ持ち寄り、学びに変える。',p:20,b:'itg'},
+ {id:'q6',r:'l',t:'部下に「何を支援できる？」と聞く',d:'指示の前に1on1で聞く。答えを1つ、今週中に実行する。',p:30,b:'emp'},
+ {id:'q7',r:'l',t:'自分の判断を1つ現場に任せる',d:'承認待ちになっていることを1つ選び、メンバーに決めてもらう。',p:30,b:'emp'},
+ {id:'q8',r:'l',t:'役職をまぜた対話の場をひらく',d:'メンバーとリーダーが同じ問いで話す30分を設ける。進行はメンバーにお願いする。',p:30,b:'inl'}
 ];
 const PRIN=[
  ['「したい」から始める','朝、誰かに届けたい体験をひとつ選びます。行動して、その体験が届いたら「したい」がかなって★。あれもこれもでなくていい、1日ひとつで十分です。'],
@@ -555,13 +555,17 @@ function fillVoices(){const L=jaVoices();const sel=$('voiceSel');if(!sel)return;
 function chunks(t){const out=[];String(t).replace(/\s+/g,' ').split(/(?<=[。！？!?])/).forEach(x=>{x=x.trim();if(!x||/^[。、！？!?,.\s]+$/.test(x))return;if(x.length<=70){out.push(x);return}let buf='';x.split(/(?<=[、,])/).forEach(p=>{if((buf+p).length>70&&buf){out.push(buf);buf=''}buf+=p});if(buf)out.push(buf)});return out}
 function halt(){RUN++;clearTimeout(tmr);if(cur&&cur._u)cur._u._x=1;if(AU){const a=AU;AU=null;a.pause()}SY&&SY.cancel()}
 /* fixed scripts (audio/scripts.json). Audio files are looked up by text hash: audio/<sha256(text) first 12 hex>.mp3 */
+const THX=['先に声をかけてくれて','話をじっくり聴いてくれて','任せてくれて','一緒に喜んでくれて','困ったときに助けてくれて','新しい見方をくれて','最後までやり切ってくれて','気づいて手を貸してくれて'];
 function buildScripts(){
  const L=[];const rn=v=>ROWS.find(r=>r.id===v).n;
  L.push({id:'ppv',text:`パーパス。${PPV.p}。プロミス。${PPV.pr}。バリューズ。${VALS.map(v=>v.n+'。'+v.d).join('')}`});
  BASE.forEach(b=>{L.push({id:'box_'+b.id,text:`${b.n}。${rn(b.v)}のボックスです。${b.d}`});b.s.forEach((h,i)=>L.push({id:`hint_${b.id}_${i}`,text:`やってみるなら、${h}。`}))});
  QUESTS.forEach(q=>L.push({id:'quest_'+q.id,text:`${q.t}。${q.d}`}));
+ ROWS.forEach(r=>L.push({id:'row_'+r.id,text:`${r.n}の段。${r.d}`}));
+ PRIN.forEach((p,i)=>L.push({id:'prin_'+i,text:`${p[0]}。${p[1]}`}));
+ THX.forEach((t,i)=>L.push({id:'thx_'+i,text:`${t}、ありがとう。`}));
  ARTS.forEach((a,i)=>L.push({id:'art_'+i,text:`${a.t}。${a.r}`}));
- [['greet','おはようございます。今日のボックスです。'],['all_intro','今日のみんなのボックスは、こちらです。同じ日にアプリを開いた人は、みんな同じボックスです。'],['today_close','やってみたら、どんな体験が届いたかをスタンプで残しましょう。'],['quest_intro','今週の対話クエストです。'],['art_intro','関連記事の要点です。'],['close','今日もいってらっしゃい。やってみたら、どんな体験が届いたかを、帰りにスタンプで残しましょう。']].forEach(([id,text])=>L.push({id,text}));
+ [['greet','おはようございます。今日のボックスです。'],['phase','風土改革は、導入、浸透、定着の3つの段階で進みます。導入は、研修で目指す風土を共有する段階。浸透は、職場で日々の体験にする段階で、このアプリの主な役割です。定着は、ふりかえりを職場の対話や制度につなげる段階です。'],['meet_q','会議の終わりの1問です。この会議で光ったボックスは、どれでしたか？いちばん、あったと感じたものを、1つ選んでください。'],['reflect_intro','週に1回、1分のふりかえりです。今週の記録から、いちばん心が動いた瞬間を1つ選び、来週もう一度試したいボックスを決めましょう。'],['wish_q','今日、誰かに届けたい体験は何ですか？大事にされている。ひらめきを感じる。安心感がある。ありのままの仲間でいられる。ひとつ選んでみましょう。'],['all_intro','今日のみんなのボックスは、こちらです。同じ日にアプリを開いた人は、みんな同じボックスです。'],['today_close','やってみたら、どんな体験が届いたかをスタンプで残しましょう。'],['quest_intro','今週の対話クエストです。'],['art_intro','関連記事の要点です。'],['close','今日もいってらっしゃい。やってみたら、どんな体験が届いたかを、帰りにスタンプで残しましょう。']].forEach(([id,text])=>L.push({id,text}));
  return L;
 }
 const SC=Object.fromEntries(buildScripts().map(x=>[x.id,x]));
@@ -621,7 +625,6 @@ $('meetGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;S.me
  save();$('meetGrid').innerHTML=miniGrid(id);$('meetDone').textContent=`「${mod(id).n}」を記録しました。会議おつかれさまでした。`;renderTop();renderReflect()};
 $('meetClose').onclick=()=>closeSheet('meetSheet');
 /* thank-you card: nothing is saved */
-const THX=['先に声をかけてくれて','話をじっくり聴いてくれて','任せてくれて','一緒に喜んでくれて','困ったときに助けてくれて','新しい見方をくれて','最後までやり切ってくれて','気づいて手を貸してくれて'];
 let TX={b:null,p:0};
 function thxText(){const to=$('thxTo').value.trim(),b=TX.b&&mod(TX.b);return `${to?to+'、':''}${THX[TX.p]}ありがとう。${b?`\n「${b.n}」を感じました。`:''}`}
 function drawThx(){const c=$('thxCv'),x=c.getContext('2d'),W=c.width,H=c.height,F="'Zen Kaku Gothic New',sans-serif";
@@ -646,6 +649,9 @@ $('thxShare').onclick=async()=>{const text=thxText();
   if(navigator.share){await navigator.share({text});return}
  }catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('この端末では共有メニューが使えないため、文をコピーしました')}catch(e){toast('この端末では共有できませんでした')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;const parts=b.dataset.say.split(',').map(P).filter(Boolean);if(parts.length)speakQueue([{label:b.dataset.label||'読み上げ',parts}])});
+$('questSay').onclick=()=>{const qs=QUESTS.filter(q=>q.r==='all'||q.r===S.role);speakQueue([{label:'今週のクエスト',parts:[P('quest_intro'),...qs.map(q=>P('quest_'+q.id))]}])};
+$('thxSay').onclick=()=>{const parts=[P('thx_'+TX.p)];if(TX.b)parts.push(P('box_'+TX.b));speakQueue([{label:'ありがとうカード',parts}])};
 /* request generation for missing audio */
 const REPO='https://github.com/mizuno0522/BLUEPRINT';
 function missingList(){return Object.entries(S.missing||{}).map(([hash,text])=>({hash,file:hash+'.mp3',text}))}
@@ -752,7 +758,7 @@ $('feel').onclick=e=>{
 function renderMods(){
  $('ppvText').innerHTML=`パーパス「${esc(PPV.p)}」。プロミス「${esc(PPV.pr)}」。バリューズは「ひと中心」「飽くなき挑戦」「おもてなしの心」の3つです。 <button class="sm" id="ppvSpeak">読み上げ</button>`;
  const tr=tried();
- $('modList').innerHTML=ROWS.map(v=>`<div class="vh"><h3 style="color:${v.c}">${esc(v.n)}</h3><span class="note">${esc(v.en)}　${esc(v.d)}</span></div><div class="cards">${BH.filter(b=>b.v===v.id).map(b=>{
+ $('modList').innerHTML=ROWS.map(v=>`<div class="vh"><h3 style="color:${v.c}">${esc(v.n)} <button class="sm" data-say="row_${v.id}" data-label="${esc(v.n)}">読み上げ</button></h3><span class="note">${esc(v.en)}　${esc(v.d)}</span></div><div class="cards">${BH.filter(b=>b.v===v.id).map(b=>{
   const f=tr[b.id]||[];const fc={};f.forEach(x=>fc[x]=(fc[x]||0)+1);
   const md=mediaFor(b.id),col=colOf(b.id),isCx=b.v==='cx';
   const colMods=BH.filter(x=>x.v!=='cx'&&colOf(x.id)===col),cxm=BH.find(x=>x.v==='cx'&&colOf(x.id)===col);
@@ -800,7 +806,7 @@ $('podF').onchange=renderMedia;
 $('arts').onclick=e=>{const b=e.target.closest('[data-read]');if(!b)return;const i=ARTS.findIndex(x=>x.u===b.dataset.read),a=ARTS[i];speakQueue([{label:a.t,parts:[P('art_'+i)]}])};
 $('commute').onclick=()=>{const b=mod(S.sel),ar=mediaFor(b.id).filter(m=>m.kind==='読む'&&m.r)[0]||ARTS[0],qs=QUESTS.filter(q=>q.r==='all'||q.r===S.role);
  const ai=ARTS.indexOf(ar);
- speakQueue([{label:'今日のボックス',parts:[P('greet'),P('box_'+b.id),P(`hint_${b.id}_${S.sug}`)]},
+ speakQueue([{label:'今日のボックス',parts:[P('greet'),...((S.wish||{})[day()]?[]:[P('wish_q')]),P('box_'+b.id),P(`hint_${b.id}_${S.sug}`)]},
   ...(allBoxId()!==b.id?[{label:'今日のみんなのボックス',parts:[P('all_intro'),P('box_'+allBoxId())]}]:[]),
   {label:'今週のクエスト',parts:[P('quest_intro'),...qs.map(q=>P('quest_'+q.id))]},
   {label:'関連記事',parts:[P('art_intro'),P('art_'+ai)]},

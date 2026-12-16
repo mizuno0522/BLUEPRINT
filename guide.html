@@ -97,7 +97,7 @@ footer{border-top:1px solid var(--line)}
   <div>
    <h1>「したい」を、かなえる毎日に。</h1>
    <p class="lead">届けたい体験ノートは、マツダのBLUEPRINTに着想を得た、毎日1分の体験アプリです。パーパスから広がる16のボックスを1日ひとつ試して、心がどう動いたかをスタンプで残すだけ。書かなくても続けられます。</p>
-   <div class="cta"><a class="btn" href="./" target="_blank" rel="noopener">アプリをひらく</a><a class="btn ghost" href="#day">1日の使い方を見る</a><button class="btn sayall" id="sayAll"><span aria-hidden="true">▶</span>&nbsp;説明を通しで聴く（約3分）</button></div>
+   <div class="cta"><a class="btn" href="./" target="_blank" rel="noopener">アプリをひらく</a><a class="btn ghost" href="#day">1日の使い方を見る</a><button class="btn sayall" id="sayAll"><span aria-hidden="true">▶</span>&nbsp;説明を通しで聴く（約4分）</button></div>
    <p class="note" style="margin-top:14px">無料・登録不要。スマホでもパソコンでも使えます。マツダ株式会社の公式アプリではありません。</p>
   </div>
   <div class="phone" aria-label="アプリの画面イメージ">
@@ -233,7 +233,8 @@ const NARR=[
  {id:'guide_share',sec:'share',label:'みんなと、会議で、ありがとうで',text:'アプリの中は自分だけの場所のまま、職場に持ち出せる仕掛けが3つあります。ひとつめは、今日のみんなのボックス。日付から決まるので、同じ日にひらいた人は、みんな同じボックスになります。ふたつめは、会議の終わりの1問。この会議で光ったボックスは？に、1タップで答えます。みっつめは、ありがとうカード。感じたボックスと言葉を選んでカードを作り、TeamsやLINEで相手に送れます。相手の名前や内容は、アプリに保存しません。'},
  {id:'guide_listen',sec:'listen',label:'聴く・観る・読む',text:'聴く、観る、読むのタブでは、社員が出演するポッドキャスト、役員が語る動画、関連記事にすぐ飛べます。聴く、観る、読むのボタンで、種類をしぼりこむこともできます。'},
  {id:'guide_start',sec:'start',label:'はじめ方',text:'はじめ方です。アプリをひらくだけで、登録もログインもいりません。スマホなら、ホーム画面に追加すると、アプリのように使えます。別の端末へは、しくみ・引き継ぎのタブから、引き継ぎコードで移せます。'},
- {id:'guide_close',sec:'faq',label:'おわりに',text:'記録は、お使いのブラウザの中だけに保存され、どこにも送られません。あれもこれもでなくていい。今日、ひとつだけ試してみましょう。'}
+ {id:'guide_faq',sec:'faq',label:'よくある質問',text:'よくある質問です。記録はどこに保存されますか。お使いのブラウザの中だけに保存され、サーバーには送りません。ブラウザのデータを消すと記録も消えるので、ときどき引き継ぎコードで控えておくと安心です。マツダの社員でなくても使えますか。はい、誰でも無料で使えます。ほかの人と記録を共有できますか。アプリの中は自分だけの場所です。感じたことを人と話すのは、職場や社内のコミュニティでどうぞ。公式のアプリですか。いいえ、非公式・個人制作の試作です。'},
+ {id:'guide_close',sec:'end',label:'おわりに',text:'説明は以上です。あれもこれもでなくていい。今日、ひとつだけ試してみましょう。'}
 ];
 (function(){
 const $=id=>document.getElementById(id);
