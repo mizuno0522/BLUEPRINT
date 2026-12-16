@@ -218,7 +218,6 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
      <div class="step"><i>1</i>その列のボックスを選ぶ（行動・風土・リーダーシップ）</div>
      <p class="note" id="picksNote" style="margin:0 0 6px"></p>
      <div class="picks" id="picks"></div>
-     <div class="row" style="margin-top:6px"><div><label for="anyMod">ほかのボックスから選ぶ</label><select id="anyMod"></select></div></div>
      </div>
      <div id="pmFree" hidden>
      <div class="step"><i>1</i>16ボックスから自由に1つ選ぶ</div>
@@ -751,7 +750,6 @@ function renderToday(){
  const trd=tried();
  $('picksNote').textContent=wv?`「${mod(wv).n}」の列を支える3つです。どれか1つを選びましょう。`:'先に上で縦の列（届けたい体験）を選ぶと、その列のボックスに入れ替わります。今はおすすめを表示中。';
  $('picks').innerHTML=P.map(b=>`<button class="pick" aria-pressed="${b.id===S.sel}" data-b="${b.id}"><small>${esc(val(b.v).n)}${trd[b.id]?'':'・まだ試していない'}</small><b>${esc(b.n)}</b></button>`).join('');
- $('anyMod').innerHTML=AROWS.map(v=>`<optgroup label="${esc(v.n)}">${BH.filter(b=>b.v===v.id).map(b=>`<option value="${b.id}" ${b.id===S.sel?'selected':''}>${esc(b.n)}</option>`).join('')}</optgroup>`).join('');
  renderMode();renderAllBox();
  const b=mod(S.sel);
  $('sugg').innerHTML=b.s.map((s,i)=>`<button aria-pressed="${i===S.sug}" data-s="${i}">${esc(s)}</button>`).join('');
@@ -767,7 +765,6 @@ $('mini16').onclick=e=>{const b=e.target.closest('[data-mm]');if(!b||ROLLING||(S
 $('diceBtn').onclick=rollDice;
 $('sfxBtn').onclick=()=>{S.sfx=!sfxOn();if(!sfxOn())halt(),$('player').hidden=true;save();renderMode();if(sfxOn())sfxPick()};
 $('picks').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;S.sel=b.dataset.b;S.sug=0;renderToday();renderGrid();save();picked(S.sel)};
-$('anyMod').onchange=()=>{S.sel=$('anyMod').value;S.sug=0;renderToday();renderGrid();save();picked(S.sel)};
 $('sugg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.sug=+b.dataset.s;renderToday();save()};
 $('tMedia').onclick=e=>{if(e.target.id!=='tSpeak')return;const b=mod(S.sel);speakQueue([{label:b.n,parts:[P('box_'+b.id),P(`hint_${b.id}_${S.sug}`),P('today_close')]}])};
 $('feel').onclick=e=>{
