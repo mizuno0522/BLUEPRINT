@@ -81,6 +81,13 @@ p{margin:0 0 10px}
 .seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
 #mgrid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 #mgrid.one{grid-template-columns:minmax(0,1fr)}
+.navw{display:flex;align-items:center}
+.navw #tabs{flex:1 1 auto;min-width:0}
+.navhow{flex:none;margin-right:max(4vw,16px);display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--cy);color:var(--cy);font-weight:700;text-decoration:none;font-size:14px}
+@media(max-width:520px){.navhow span{display:none}.navhow{margin-right:10px;padding:6px 13px}}
+.hdr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.howto{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--cy);color:var(--cy);font-weight:700;text-decoration:none;font-size:14px}
+.howto:hover{background:var(--cy);color:#06223f}
 .allbox{background:linear-gradient(90deg,var(--ac),#ffb38a);color:#2a0d02;border-radius:14px;padding:10px 14px;margin:0 0 10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .allbox b{font-size:17px}.allbox small{display:block;font-size:12px;opacity:.85}
 .allbox button{background:#2a0d02;color:#fff;border:0;font-weight:700;min-height:40px}
@@ -176,11 +183,11 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 <body>
 <header class="band" style="padding-bottom:10px">
  <div class="wrap">
-  <div class="top"><h1>届けたい体験ノート</h1><span class="tag">非公式・個人制作の試作</span></div>
+  <div class="top"><h1>届けたい体験ノート</h1><div class="hdr"><span class="tag">非公式・個人制作の試作</span><a class="howto" href="guide.html" target="_blank" rel="noopener"><span aria-hidden="true">？</span> 使い方</a></div></div>
  </div>
 </header>
 
-<nav><div class="wrap" role="tablist" id="tabs"></div></nav>
+<nav><div class="navw"><div class="wrap" role="tablist" id="tabs"></div><a class="navhow" href="guide.html" target="_blank" rel="noopener" title="使い方（説明書）をひらく">？<span> 使い方</span></a></div></nav>
 
 <main>
  <section class="band" id="home" data-tab="今日">
