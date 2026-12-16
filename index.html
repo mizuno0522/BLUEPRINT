@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>風土ループ 試作</title>
+<title>届けたい体験ノート</title>
 <meta name="claude:search" content="マツダのBLUEPRINTに着想を得て、風土改革を日々の体験として楽しむための、ゲーミフィケーション型Webアプリの試作です。パーパス・プロミス・バリューズと、4×4のマスに並ぶ16のモジュールを毎日ひとつ試し、感じたことを気持ちスタンプで1タップ記録し、週に一度ふりかえります。ポッドキャストや動画・記事へのリンク、長文の読み上げ、端末間の引き継ぎもあります。青写真のような青い方眼の画面です。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -136,7 +136,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 <body>
 <header class="band">
  <div class="wrap">
-  <div class="top"><h1>風土ループ</h1><span class="tag">非公式・個人制作の試作</span></div>
+  <div class="top"><h1>届けたい体験ノート</h1><span class="tag">非公式・個人制作の試作</span></div>
   <p class="note" style="margin-top:6px">理念を覚えるより、やってみて感じる。パーパス・プロミス・バリューズ（PPV）から広がる16のモジュールを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリの試作です。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。 <a href="https://mizuno0522.github.io/BLUEPRINT/guide.html" target="_blank" rel="noopener">使い方を見る</a></p>
   <div class="hero">
    <div>
@@ -282,7 +282,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
  </section>
 </main>
 
-<footer class="band"><div class="wrap note">風土ループは、マツダ株式会社のBLUEPRINTに着想を得た非公式・個人制作の試作です。マツダ株式会社の公式アプリ・公式サービスではありません。理念の文言とリンクは公開されている情報によります。記録はこの端末のブラウザの中だけに保存されます。</div></footer>
+<footer class="band"><div class="wrap note">届けたい体験ノートは、マツダ株式会社のBLUEPRINTに着想を得た非公式・個人制作の試作です。マツダ株式会社の公式アプリ・公式サービスではありません。理念の文言とリンクは公開されている情報によります。記録はこの端末のブラウザの中だけに保存されます。</div></footer>
 <div class="player" id="player" hidden><span id="pNow">読み上げ中</span><select id="rate" aria-label="読み上げの速さ" style="width:auto;color:var(--ink)"><option value="0.9">ゆっくり</option><option value="1" selected>ふつう</option><option value="1.25">はやめ</option><option value="1.5">とてもはやい</option></select><button id="pSkip">次へ</button><button id="pStop">止める</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -567,7 +567,7 @@ function toCode(){const b=new TextEncoder().encode(JSON.stringify(S));let s='';f
 function fromCode(c){c=c.trim().replace(/\s/g,'');if(c.startsWith('FUDO1.'))c=c.slice(6);const bin=atob(c);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(b))}
 function load(obj){if(!obj||!Array.isArray(obj.acts))throw new Error('bad');undoS=JSON.parse(JSON.stringify(S));S=fix(obj);applyNames();save();all();$('undoIm').hidden=false;toast('読み込みました。続きから使えます')}
 $('exCode').onclick=async()=>{const c=toCode();$('codeOut').value=c;$('codeOut').select();try{await navigator.clipboard.writeText(c);toast('引き継ぎコードをコピーしました')}catch(e){toast('下の欄のコードを選んでコピーしてください')}};
-$('exFile').onclick=()=>{try{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='fudo-loop-'+day()+'.json';document.body.appendChild(a);a.click();a.remove();toast('ファイルを保存しました')}catch(e){toast('この画面では保存できません。引き継ぎコードを使ってください')}};
+$('exFile').onclick=()=>{try{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='todoketai-taiken-note-'+day()+'.json';document.body.appendChild(a);a.click();a.remove();toast('ファイルを保存しました')}catch(e){toast('この画面では保存できません。引き継ぎコードを使ってください')}};
 $('imCode').onclick=()=>{try{load(fromCode($('codeIn').value));$('codeIn').value=''}catch(e){toast('コードを読み込めませんでした。全部コピーできているか確認してください')}};
 $('imFile').onchange=async()=>{const f=$('imFile').files[0];if(!f)return;try{load(JSON.parse(await f.text()))}catch(e){toast('ファイルを読み込めませんでした')}$('imFile').value=''};
 $('undoIm').onclick=()=>{if(!undoS)return;S=undoS;undoS=null;applyNames();save();all();$('undoIm').hidden=true;toast('読み込む前の状態に戻しました')};
