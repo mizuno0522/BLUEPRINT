@@ -42,9 +42,14 @@ p{margin:0 0 10px}
 .pp small{display:block;font-size:12px;font-weight:700}
 .vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .vals span{border-radius:10px;padding:6px 4px;font-weight:900;color:#0b2340;text-align:center;font-size:14px;line-height:1.3}
-.grid16{display:grid;grid-template-columns:minmax(2.6em,auto) repeat(4,minmax(0,1fr));gap:6px}
-.grid16 .h{font-size:13px;color:var(--cy);font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:4px 2px}
-.grid16 .rh{font-size:12px}
+.grid16{display:grid;gap:0}
+.gr{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px;align-items:stretch}
+.gr .cells{display:grid;gap:6px}
+.gr.cx .cell{border:1.5px solid var(--ac);color:var(--ink)}
+.gr.cx .cell.on{background:var(--ac);border-color:var(--ac);color:#2a0d02}
+.gr.cx .h{color:var(--ac)}
+.link{height:14px;margin-left:calc(4.6em + 6px);background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),rgba(190,225,255,.45) calc(12.5% - 1px) calc(12.5% + 1px),transparent calc(12.5% + 1px) 25%)}
+.grid16 .h{justify-content:flex-start!important;text-align:left!important;font-size:13px;color:var(--cy);font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:4px 2px}
 .cell{min-height:78px;padding:6px;border-radius:12px;background:var(--bg2);border:1.5px dashed var(--line);font-size:14px;line-height:1.3;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font-weight:700;color:var(--mute)}
 .cell small{font-size:12px;font-weight:400}
 .cell.on{background:var(--cy);color:#06223f;border:1.5px solid var(--cy);box-shadow:0 0 0 3px rgba(159,216,255,.25)}
@@ -136,8 +141,8 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
   <div class="hero">
    <div>
     <div class="ppvb"><div class="pp"><small>パーパス</small>前向きに今日を生きる人の輪を広げる</div><div class="vals" id="vals"></div></div>
-    <div class="grid16" id="grid16" aria-label="16のモジュールの4×4のマス。試したモジュールは光る"></div>
-    <p class="note" style="margin-top:8px">16のモジュールを縦横4×4のマスに並べています。試したマスが光ります。マスを押すと詳しく見られます。並び順と見出しは仮で、「しくみ・引き継ぎ」タブで元の図どおりに書き換えられます。</p>
+    <div class="grid16" id="grid16" aria-label="16のモジュールの図。上の段が実現したい顧客体験、下の段がそれを支える要素。試したモジュールは光る"></div>
+    <p class="note" style="margin-top:8px">左の見出しが横軸のテーマ、いちばん上の段が実現したい顧客体験、その下の段が顧客体験を支える要素です。縦にたどると、どの要素がどの体験を支えているかが見えます。試したマスが光ります。並びと見出しは仮で、「しくみ・引き継ぎ」タブから元の図どおりに書き換えられます。</p>
    </div>
    <div>
     <div class="stats">
@@ -279,13 +284,10 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div><b>定着</b><br><span class="note">ふりかえりを職場の対話や制度につなげる</span></div>
    </div>
 
-   <details style="margin-top:20px"><summary>4×4のマスを元の図どおりに書き換える</summary>
-    <p class="note">列の見出し4つと行の見出し4つを、1行に1つずつ入力します（上から列1〜4、行1〜4の順）。</p>
-    <textarea id="axNames" style="min-height:220px"></textarea>
-    <div class="row" style="margin-top:8px"><button class="pri" id="saveAx">見出しを書き換える</button></div>
-    <p class="note" style="margin-top:14px">マスの名前は1行に1つ、16行で入力します。左上から右へ、1行目の4マス、2行目の4マス…の順です。記録はマスの位置ごとに引き継がれます。</p>
-    <textarea id="modNames" style="min-height:320px"></textarea>
-    <div class="row" style="margin-top:8px"><button class="pri" id="saveNames">差し替える</button><button id="resetNames">仮の名前に戻す</button></div>
+   <details style="margin-top:20px"><summary>16モジュールの図を元の図どおりに書き換える</summary>
+    <p class="note">1行が図の1段です。いちばん上の行が「実現したい顧客体験」の段、その下が顧客体験を支える段です。各行は「左の見出し｜マス、マス、マス」の形で書きます。マスは全部で16個にしてください。記録はマスの順番ごとに引き継がれます。</p>
+    <textarea id="layoutIn" style="min-height:220px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="saveLayout">図を書き換える</button><button id="resetLayout">仮の図に戻す</button></div>
    </details>
    <p class="note" style="margin-top:12px">モジュールのうち「情熱を分かち合う」「オープンマインドで接する」「認め合う」は報道で確認できた基本行動です。ほかの13個は、公開記事のキーワード（傾聴と対話、違いの尊重、横の共鳴、逆三角形の組織、Be a Driver など）とバリューズの説明文から置いた仮のものです。価値観への振り分けも仮です。</p>
    <details><summary>試作データを消して最初からやり直す</summary><button id="reset">この端末の記録をリセット</button></details>
@@ -452,13 +454,13 @@ $('pSkip').onclick=()=>{SY&&SY.cancel()};
 $('pStop').onclick=()=>{Q=[];$('player').hidden=true;SY&&SY.cancel()};
 
 /* 4x4 grid */
-const GDEF={cols:['列1','列2','列3','列4'],rows:['行1','行2','行3','行4']};
+const LDEF=[{h:'実現したい顧客体験（仮）',n:4,cx:1},{h:'横軸テーマA（仮）',n:4},{h:'横軸テーマB（仮）',n:4},{h:'横軸テーマC（仮）',n:4}];
+const LAY=()=>S.layout||LDEF;
 function renderGrid(){
- const g=S.grid||GDEF,tr=tried();
+ const tr=tried();let i=0;
  $('vals').innerHTML=VALS.map(v=>`<span style="background:${v.c}">${esc(v.n)}</span>`).join('');
- let h='<div></div>'+g.cols.map(c=>`<div class="h">${esc(c)}</div>`).join('');
- for(let r=0;r<4;r++){h+=`<div class="h rh">${esc(g.rows[r])}</div>`;for(let c=0;c<4;c++){const b=BH[r*4+c];const n=(tr[b.id]||[]).length;h+=`<button class="cell ${n?'on':''} ${b.id===S.sel?'sel':''}" data-m="${b.id}">${esc(b.n)}<small>${n?n+'回':'まだ'}</small></button>`}}
- $('grid16').innerHTML=h;
+ $('grid16').innerHTML=LAY().map((r,ri)=>{const cells=BH.slice(i,i+r.n);i+=r.n;
+  return (ri?'<div class="link" aria-hidden="true"></div>':'')+`<div class="gr ${ri===0?'cx':''}"><div class="h">${esc(r.h)}</div><div class="cells" style="grid-template-columns:repeat(${r.n},minmax(0,1fr))">${cells.map(b=>{const n=(tr[b.id]||[]).length;return `<button class="cell ${n?'on':''} ${b.id===S.sel?'sel':''}" data-m="${b.id}">${esc(b.n)}<small>${n?n+'回':'まだ'}</small></button>`}).join('')}</div></div>`}).join('');
 }
 function openMod(id){show('modules');const el=document.getElementById('m-'+id);if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}}
 $('grid16').onclick=e=>{const g=e.target.closest('[data-m]');if(g)openMod(g.dataset.m)};
@@ -588,11 +590,14 @@ $('exFile').onclick=()=>{try{const b=new Blob([JSON.stringify(S,null,1)],{type:'
 $('imCode').onclick=()=>{try{load(fromCode($('codeIn').value));$('codeIn').value=''}catch(e){toast('コードを読み込めませんでした。全部コピーできているか確認してください')}};
 $('imFile').onchange=async()=>{const f=$('imFile').files[0];if(!f)return;try{load(JSON.parse(await f.text()))}catch(e){toast('ファイルを読み込めませんでした')}$('imFile').value=''};
 $('undoIm').onclick=()=>{if(!undoS)return;S=undoS;undoS=null;applyNames();save();all();renderBooks();$('undoIm').hidden=true;toast('読み込む前の状態に戻しました')};
-$('modNames').value=BH.map(b=>b.n).join('\n');
-const g0=()=>S.grid||GDEF;$('axNames').value=[...g0().cols,...g0().rows].join('\n');
-$('saveAx').onclick=()=>{const l=$('axNames').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length!==8){toast('8行で入力してください（いま'+l.length+'行）');return}S.grid={cols:l.slice(0,4),rows:l.slice(4)};save();all();toast('見出しを書き換えました')};
-$('saveNames').onclick=()=>{const l=$('modNames').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length!==16){toast('16行で入力してください（いま'+l.length+'行）');return}S.names=l;applyNames();save();all();toast('モジュール名を差し替えました')};
-$('resetNames').onclick=()=>{S.names=null;applyNames();$('modNames').value=BH.map(b=>b.n).join('\n');save();all();toast('仮の名前に戻しました')};
+function layoutText(){let i=0;return LAY().map(r=>{const t=r.h+'｜'+BH.slice(i,i+r.n).map(b=>b.n).join('、');i+=r.n;return t}).join('\n')}
+$('layoutIn').value=layoutText();
+$('saveLayout').onclick=()=>{
+ const lines=$('layoutIn').value.split('\n').map(x=>x.trim()).filter(Boolean);const L=[],names=[];
+ for(const ln of lines){const k=ln.split(/[｜|]/);if(k.length<2){toast('「見出し｜マス、マス」の形で書いてください');return}const cs=k.slice(1).join('｜').split(/[、,，]/).map(x=>x.trim()).filter(Boolean);if(!cs.length){toast('マスのない行があります');return}L.push({h:k[0].trim(),n:cs.length});names.push(...cs)}
+ if(names.length!==16){toast('マスは16個にしてください（いま'+names.length+'個）');return}
+ if(L[0])L[0].cx=1;S.layout=L;S.names=names;applyNames();save();all();$('layoutIn').value=layoutText();toast('図を書き換えました')};
+$('resetLayout').onclick=()=>{S.layout=null;S.names=null;applyNames();save();all();$('layoutIn').value=layoutText();toast('仮の図に戻しました')};
 $('reset').onclick=()=>{undoS=JSON.parse(JSON.stringify(S));S=seed();applyNames();save();all();renderBooks();$('undoIm').hidden=false;toast('リセットしました（元に戻すこともできます）')};
 
 /* tabs */
