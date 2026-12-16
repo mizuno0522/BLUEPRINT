@@ -448,21 +448,49 @@ const jaVoices=()=>(SY?SY.getVoices():[]).filter(v=>/^ja/i.test(v.lang)).sort((a
 function pickVoice(lang){const all=SY?SY.getVoices():[];if(/^ja/.test(lang)){const L=jaVoices();return L.find(v=>v.voiceURI===S.voice)||L[0]||null}const L=all.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.slice(0,2))).sort((a,b)=>vScore(b)-vScore(a));return L[0]||null}
 function fillVoices(){const L=jaVoices();const sel=$('voiceSel');if(!sel)return;sel.innerHTML=L.length?L.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${vScore(v)>=40?'（自然）':''}</option>`).join(''):'<option value="">日本語の声が見つかりません</option>';const pv=pickVoice('ja-JP');if(pv)sel.value=pv.voiceURI}
 function chunks(t){const out=[];String(t).replace(/\s+/g,' ').split(/(?<=[。！？!?])/).forEach(x=>{x=x.trim();if(!x||/^[。、！？!?,.\s]+$/.test(x))return;if(x.length<=70){out.push(x);return}let buf='';x.split(/(?<=[、,])/).forEach(p=>{if((buf+p).length>70&&buf){out.push(buf);buf=''}buf+=p});if(buf)out.push(buf)});return out}
-function halt(){clearTimeout(tmr);if(cur&&cur._u)cur._u._x=1;SY&&SY.cancel()}
+function halt(){clearTimeout(tmr);if(cur&&cur._u)cur._u._x=1;if(AU){const a=AU;AU=null;a.pause()}SY&&SY.cancel()}
+/* fixed scripts for pre-generated audio (audio/scripts.json) */
+function buildScripts(){
+ const L=[];const rn=v=>ROWS.find(r=>r.id===v).n;
+ L.push({id:'ppv',text:`パーパス。${PPV.p}。プロミス。${PPV.pr}。バリューズ。${VALS.map(v=>v.n+'。'+v.d).join('')}`});
+ BASE.forEach(b=>{L.push({id:'box_'+b.id,text:`${b.n}。${rn(b.v)}のボックスです。${b.d}`});b.s.forEach((h,i)=>L.push({id:`hint_${b.id}_${i}`,text:`やってみるなら、${h}。`}))});
+ QUESTS.forEach(q=>L.push({id:'quest_'+q.id,text:`${q.t}。${q.d}`}));
+ ARTS.forEach((a,i)=>L.push({id:'art_'+i,text:`${a.t}。${a.r}`}));
+ [['greet','おはようございます。今日のボックスです。'],['today_close','やってみたら、どんな体験が届いたかをスタンプで残しましょう。'],['quest_intro','今週の対話クエストです。'],['art_intro','関連記事の要点です。'],['close','今日もいってらっしゃい。やってみたら、どんな体験が届いたかを、帰りにスタンプで残しましょう。']].forEach(([id,text])=>L.push({id,text}));
+ return L.map(x=>({...x,file:x.id+'.mp3'}));
+}
+const SC=Object.fromEntries(buildScripts().map(x=>[x.id,x]));
+const AV={};
+try{fetch('audio/available.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{(Array.isArray(a)?a:[]).forEach(x=>{if(x&&x.id)AV[x.id]=x.text})}).catch(()=>{})}catch(e){}
+const P=id=>{const x=SC[id];if(!x)return null;if(id.startsWith('box_')&&S.names)return {text:mod(id.slice(4)).n+'。'+val(mod(id.slice(4)).v).n+'のボックスです。'+mod(id.slice(4)).d};return {id,text:x.text}};
+const hasAudio=pt=>pt.id&&AV[pt.id]!==undefined&&AV[pt.id]===pt.text;
+let AU=null,PARTS=[];
 function speakQueue(items){
- if(!SY||typeof SpeechSynthesisUtterance==='undefined'){toast('このブラウザは読み上げに対応していません');return}
- halt();Q=items.slice();CH=[];cur=null;$('player').hidden=false;$('rate').value=String(S.rate||1);next();
+ if(!SY&&!items.some(it=>(it.parts||[]).some(hasAudio))){toast('このブラウザは読み上げに対応していません');return}
+ halt();Q=items.slice();CH=[];PARTS=[];cur=null;$('player').hidden=false;$('rate').value=String(S.rate||1);next();
+}
+function playAudio(pt){
+ const a=new Audio('audio/'+pt.id+'.mp3');AU=a;a.playbackRate=+$('rate').value;
+ a.onended=()=>{if(AU!==a)return;AU=null;if(!$('player').hidden)tmr=setTimeout(next,350)};
+ a.onerror=()=>{if(AU!==a)return;AU=null;delete AV[pt.id];CH=chunks(pt.text);next()};
+ a.play().catch(()=>{if(AU!==a)return;AU=null;CH=chunks(pt.text);next()});
 }
 function next(){
- if(!CH.length){cur=Q.shift();if(!cur){$('player').hidden=true;return}$('pNow').textContent='読み上げ中：'+cur.label;CH=chunks(cur.text)}
- const text=CH.shift();if(!text){next();return}
+ if(!CH.length){
+  if(!PARTS.length){cur=Q.shift();if(!cur){$('player').hidden=true;return}$('pNow').textContent='読み上げ中：'+cur.label;PARTS=(cur.parts||[{text:cur.text,lang:cur.lang}]).filter(Boolean).slice()}
+  const pt=PARTS.shift();if(!pt){next();return}
+  if(hasAudio(pt)){playAudio(pt);return}
+  if(!SY){next();return}
+  cur.lang=pt.lang||cur.lang;CH=chunks(pt.text);if(!CH.length){next();return}
+ }
+ const text=CH.shift();
  const u=new SpeechSynthesisUtterance(text);const lang=cur.lang||'ja-JP';u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;u.rate=+$('rate').value;u.pitch=1;
- const gap=CH.length?(/[。！？!?]$/.test(text)?260:120):600;
+ const gap=CH.length?(/[。！？!?]$/.test(text)?260:120):(PARTS.length?350:600);
  u.onend=()=>{if(u._x)return;if(!$('player').hidden)tmr=setTimeout(next,gap)};u.onerror=()=>{};cur._u=u;
  try{SY.speak(u)}catch(e){toast('読み上げを開始できませんでした')}
 }
-$('pSkip').onclick=()=>{halt();CH=[];next()};
-$('pStop').onclick=()=>{halt();Q=[];CH=[];$('player').hidden=true};
+$('pSkip').onclick=()=>{halt();CH=[];PARTS=[];next()};
+$('pStop').onclick=()=>{halt();Q=[];CH=[];PARTS=[];$('player').hidden=true};
 
 /* 4x4 grid */
 const LDEF=ROWS.map((r,i)=>({h:r.n,en:r.en,n:4,cx:i===0?1:0}));
@@ -507,7 +535,7 @@ function renderToday(){
 $('picks').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;S.sel=b.dataset.b;S.sug=0;renderToday();renderGrid();save()};
 $('anyMod').onchange=()=>{S.sel=$('anyMod').value;S.sug=0;renderToday();renderGrid();save()};
 $('sugg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.sug=+b.dataset.s;renderToday();save()};
-$('tMedia').onclick=e=>{if(e.target.id!=='tSpeak')return;const b=mod(S.sel);speakQueue([{label:b.n,text:`今日のボックスは、${b.n}。${b.d}。やってみるなら、${b.s[S.sug]}。やったら、どう感じたかをスタンプで残しましょう。`}])};
+$('tMedia').onclick=e=>{if(e.target.id!=='tSpeak')return;const b=mod(S.sel);speakQueue([{label:b.n,parts:[P('box_'+b.id),P(`hint_${b.id}_${S.sug}`),P('today_close')]}])};
 $('feel').onclick=e=>{
  const f=e.target.closest('[data-f]');if(!f)return;const b=mod(S.sel),note=$('actNote').value.trim();
  const first=!S.acts.some(a=>a.b===b.id);
@@ -531,9 +559,9 @@ function renderMods(){
   <div class="acts">${isCx?'':`<button class="sm pri" data-go="${b.id}">今日これを試す</button>`}<button class="sm" data-say="${b.id}">読み上げ</button></div></div>`}).join('')}</div>`).join('');
 }
 $('modules').onclick=e=>{
- if(e.target.id==='ppvSpeak'){speakQueue([{label:'理念',text:`パーパス。${PPV.p}。プロミス。${PPV.pr}。バリューズ。${VALS.map(v=>v.n+'。'+v.d).join('')}`}]);return}
+ if(e.target.id==='ppvSpeak'){speakQueue([{label:'理念',parts:[P('ppv')]}]);return}
  const g=e.target.closest('[data-go]');if(g){S.sel=g.dataset.go;S.sug=0;save();renderToday();$('today').scrollIntoView({block:'start'});return}
- const s=e.target.closest('[data-say]');if(s){const b=mod(s.dataset.say);speakQueue([{label:b.n,text:`${b.n}。${val(b.v).n}のボックスです。${b.d}。やってみるなら、${b.s.join('。または、')}。`}])}
+ const s=e.target.closest('[data-say]');if(s){const b=mod(s.dataset.say);speakQueue([{label:b.n,parts:[P('box_'+b.id),...b.s.map((h,i)=>P(`hint_${b.id}_${i}`))]}])}
 };
 
 /* reflection */
@@ -561,12 +589,13 @@ $('doReflect').onclick=()=>{const ws=weekStart(),r=S.reflect[ws]||{};if(!r.mo&&S
 function li(m){return `<li><div class="k">${esc(m.k||m.s)}</div><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>${m.d?`<div class="note">${esc(m.d)}</div>`:''}${m.m&&m.m.length?`<div class="note">つながるボックス：${m.m.map(x=>esc(mod(x).n)).join('、')}</div>`:''}${m.r?`<button class="sm" data-read="${esc(m.u)}" style="margin-top:6px">要点を読み上げ</button>`:''}</li>`}
 function renderMedia(){const f=$('podF').value;$('pods').innerHTML=PODS.filter(p=>!f||p.s===f).map(li).join('');$('vids').innerHTML=VIDS.map(li).join('');$('arts').innerHTML=ARTS.map(li).join('')}
 $('podF').onchange=renderMedia;
-$('arts').onclick=e=>{const b=e.target.closest('[data-read]');if(!b)return;const a=ARTS.find(x=>x.u===b.dataset.read);speakQueue([{label:a.t,text:a.t+'。'+a.r}])};
+$('arts').onclick=e=>{const b=e.target.closest('[data-read]');if(!b)return;const i=ARTS.findIndex(x=>x.u===b.dataset.read),a=ARTS[i];speakQueue([{label:a.t,parts:[P('art_'+i)]}])};
 $('commute').onclick=()=>{const b=mod(S.sel),ar=mediaFor(b.id).filter(m=>m.kind==='読む'&&m.r)[0]||ARTS[0],qs=QUESTS.filter(q=>q.r==='all'||q.r===S.role);
- speakQueue([{label:'今日のボックス',text:`おはようございます。今日のボックスは、${b.n}。${b.d}。やってみるなら、${b.s[S.sug]}。`},
-  {label:'今週のクエスト',text:'今週の対話クエストです。'+qs.map(q=>q.t+'。'+q.d).join('')},
-  {label:'関連記事',text:'関連記事の要点です。'+ar.t+'。'+ar.r},
-  {label:'おわり',text:'今日もいってらっしゃい。やってみたら、どう感じたかをスタンプで残しましょう。'}])};
+ const ai=ARTS.indexOf(ar);
+ speakQueue([{label:'今日のボックス',parts:[P('greet'),P('box_'+b.id),P(`hint_${b.id}_${S.sug}`)]},
+  {label:'今週のクエスト',parts:[P('quest_intro'),...qs.map(q=>P('quest_'+q.id))]},
+  {label:'関連記事',parts:[P('art_intro'),P('art_'+ai)]},
+  {label:'おわり',parts:[P('close')]}])};
 
 /* quests */
 function renderQuests(){$('role').value=S.role;$('quests').innerHTML=QUESTS.filter(q=>q.r==='all'||q.r===S.role).map(q=>{const d=S.quests[q.id];return `<div class="card q ${d?'done':''}"><span class="bh" style="align-self:flex-start">${esc(mod(q.b).n)}</span><h3 style="margin-top:6px">${esc(q.t)}</h3><p class="note">${esc(q.d)}</p><span class="pt">+${q.p}</span><button data-q="${q.id}">${d?'達成済み（取り消す）':'やった！'}</button></div>`}).join('')}
@@ -607,6 +636,7 @@ $('principles').innerHTML=PRIN.map(p=>`<div><h3>${esc(p[0])}</h3><p>${esc(p[1])}
 
 function all(){renderTop();renderToday();renderMods();renderReflect();renderQuests();renderSaved()}
 all();renderMedia();
+if(location.hash==='#scripts-json'){const pre=document.createElement('pre');pre.id='scriptsJson';pre.textContent=JSON.stringify(buildScripts(),null,1);document.body.prepend(pre)}
 $('rate').onchange=()=>{S.rate=+$('rate').value;$('rateSel').value=String(S.rate);save()};
 $('rateSel').value=String(S.rate||1);$('rateSel').onchange=()=>{S.rate=+$('rateSel').value;save()};
 $('voiceSel').onchange=()=>{S.voice=$('voiceSel').value;save()};
