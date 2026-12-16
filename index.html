@@ -286,9 +286,8 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
  <section class="band" id="quest" data-tab="対話クエスト">
   <div class="wrap">
    <div class="top"><h2>今週の対話クエスト <button class="sm" id="questSay">読み上げ</button></h2>
-    <div style="flex:0 1 260px"><label for="role">自分の立場</label><select id="role"><option value="m">メンバー</option><option value="l">管理職・リーダー</option></select></div>
    </div>
-   <p class="note">職場や暮らしの中で試す、少し大きめのお題です。管理職を選ぶと、支援役に回るクエストが加わります。</p>
+   <p class="note">職場や暮らしの中で試す、少し大きめのお題です。「支援役になる」クエストは、役職に関係なく誰でも選べます。後輩や同僚、家族など、相手によって支援役にまわる場面で試してみてください。</p>
    <div class="cards" id="quests"></div>
   </div>
  </section>
@@ -504,9 +503,9 @@ const QUESTS=[
  {id:'q3',r:'all',t:'3人に具体的なお礼を伝える',d:'うち1人は、ふだん話さない人に。何がうれしかったかまで言葉にする。',p:20,b:'ack'},
  {id:'q4',r:'all',t:'ポッドキャストを1本聴いて感想を話す',d:'聴く・観る・読むタブから1本選び、昼休みに誰かと感想を交換する。',p:20,b:'pas'},
  {id:'q5',r:'all',t:'小さな失敗をチームで笑って共有',d:'今週の「やってしまった」を1つ持ち寄り、学びに変える。',p:20,b:'itg'},
- {id:'q6',r:'l',t:'部下に「何を支援できる？」と聞く',d:'指示の前に1on1で聞く。答えを1つ、今週中に実行する。',p:30,b:'emp'},
- {id:'q7',r:'l',t:'自分の判断を1つ現場に任せる',d:'承認待ちになっていることを1つ選び、メンバーに決めてもらう。',p:30,b:'emp'},
- {id:'q8',r:'l',t:'役職をまぜた対話の場をひらく',d:'メンバーとリーダーが同じ問いで話す30分を設ける。進行はメンバーにお願いする。',p:30,b:'inl'}
+ {id:'q6',r:'all',sup:1,t:'「何を支援できる？」と聞いてみる',d:'後輩や同僚、家族など身近な人に、助言の前にまず聞く。答えを1つ、今週中に実行する。',p:30,b:'emp'},
+ {id:'q7',r:'all',sup:1,t:'いつも自分が決めていることを1つ任せる',d:'仕事でも家のことでもいい。自分が決めがちなことを1つ選び、相手に決めてもらって見守る。',p:30,b:'emp'},
+ {id:'q8',r:'all',sup:1,t:'立場をまぜた対話の場をひらく',d:'年次や役割の違う人が同じ問いで話す30分を設ける。進行は、ふだん進行しない人にお願いする。',p:30,b:'inl'}
 ];
 const PRIN=[
  ['「したい」から始める','朝、誰かに届けたい体験をひとつ選びます。行動して、その体験が届いたら「したい」がかなって★。あれもこれもでなくていい、1日ひとつで十分です。'],
@@ -657,7 +656,7 @@ $('thxShare').onclick=async()=>{const text=thxText();sfxThanks();
  }catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('この端末では共有メニューが使えないため、文をコピーしました')}catch(e){toast('この端末では共有できませんでした')}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;const parts=b.dataset.say.split(',').map(P).filter(Boolean);if(parts.length)speakQueue([{label:b.dataset.label||'読み上げ',parts}])});
-$('questSay').onclick=()=>{const qs=QUESTS.filter(q=>q.r==='all'||q.r===S.role);speakQueue([{label:'今週のクエスト',parts:[P('quest_intro'),...qs.map(q=>P('quest_'+q.id))]}])};
+$('questSay').onclick=()=>{const qs=QUESTS;speakQueue([{label:'今週のクエスト',parts:[P('quest_intro'),...qs.map(q=>P('quest_'+q.id))]}])};
 $('thxSay').onclick=()=>{const parts=[P('thx_'+TX.p)];if(TX.b)parts.push(P('box_'+TX.b));speakQueue([{label:'ありがとうカード',parts}])};
 /* request generation for missing audio */
 const REPO='https://github.com/mizuno0522/BLUEPRINT';
@@ -836,7 +835,7 @@ $('mkind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.mkind
 function renderMedia(){applyKind();const f=$('podF').value;$('pods').innerHTML=PODS.filter(p=>!f||p.s===f).map(li).join('');$('vids').innerHTML=VIDS.map(li).join('');$('arts').innerHTML=ARTS.map(li).join('')}
 $('podF').onchange=renderMedia;
 $('arts').onclick=e=>{const b=e.target.closest('[data-read]');if(!b)return;const i=ARTS.findIndex(x=>x.u===b.dataset.read),a=ARTS[i];speakQueue([{label:a.t,parts:[P('art_'+i)]}])};
-$('commute').onclick=()=>{const b=mod(S.sel),ar=mediaFor(b.id).filter(m=>m.kind==='読む'&&m.r)[0]||ARTS[0],qs=QUESTS.filter(q=>q.r==='all'||q.r===S.role);
+$('commute').onclick=()=>{const b=mod(S.sel),ar=mediaFor(b.id).filter(m=>m.kind==='読む'&&m.r)[0]||ARTS[0],qs=QUESTS;
  const ai=ARTS.indexOf(ar);
  speakQueue([{label:'今日のボックス',parts:[P('greet'),...((S.wish||{})[day()]?[]:[P('wish_q')]),P('box_'+b.id),P(`hint_${b.id}_${S.sug}`)]},
   ...(allBoxId()!==b.id?[{label:'今日のみんなのボックス',parts:[P('all_intro'),P('box_'+allBoxId())]}]:[]),
@@ -845,8 +844,7 @@ $('commute').onclick=()=>{const b=mod(S.sel),ar=mediaFor(b.id).filter(m=>m.kind=
   {label:'おわり',parts:[P('close')]}])};
 
 /* quests */
-function renderQuests(){$('role').value=S.role;$('quests').innerHTML=QUESTS.filter(q=>q.r==='all'||q.r===S.role).map(q=>{const d=S.quests[q.id];return `<div class="card q ${d?'done':''}"><span class="bh" style="align-self:flex-start">${esc(mod(q.b).n)}</span><h3 style="margin-top:6px">${esc(q.t)}</h3><p class="note">${esc(q.d)}</p><span class="pt">+${q.p}</span><button data-q="${q.id}">${d?'達成済み（取り消す）':'やった！'}</button></div>`}).join('')}
-$('role').onchange=()=>{S.role=$('role').value;save();renderQuests()};
+function renderQuests(){$('quests').innerHTML=QUESTS.map(q=>{const d=S.quests[q.id];return `<div class="card q ${d?'done':''}"><span class="bh" style="align-self:flex-start">${esc(mod(q.b).n)}</span>${q.sup?'<span class="note" style="font-size:12px">支援役になる</span>':''}<h3 style="margin-top:6px">${esc(q.t)}</h3><p class="note">${esc(q.d)}</p><span class="pt">+${q.p}</span><button data-q="${q.id}">${d?'達成済み（取り消す）':'やった！'}</button></div>`}).join('')}
 $('quests').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=QUESTS.find(x=>x.id===b.dataset.q);
  if(S.quests[q.id]){delete S.quests[q.id];S.pts-=q.p;toast('取り消しました')}else{S.quests[q.id]=day();add(q.p,q.b);sfxDone();toast('クエスト達成！ +'+q.p)}save();all()};
 
