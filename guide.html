@@ -49,8 +49,8 @@ p{margin:0 0 12px;max-width:68ch}
 .stats b{display:block;font-size:22px;color:var(--ink);line-height:1.1}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:26px}
 @media(max-width:820px){.feat{grid-template-columns:minmax(0,1fr)}}
-.feat div{border-top:3px solid var(--cy);padding-top:14px}
-.feat div:nth-child(2){border-color:var(--ac)}.feat div:nth-child(3){border-color:var(--gr)}
+.feat>div{border-top:3px solid var(--cy);padding-top:14px}
+.feat>div:nth-child(2){border-color:var(--ac)}.feat>div:nth-child(3){border-color:var(--gr)}
 .feat .big{font-size:40px;font-weight:900;line-height:1;margin-bottom:8px}
 .day{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:0;position:relative}
 .day li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -86,6 +86,10 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .gplayer[hidden]{display:none}
 .gplayer span,.gplayer button{white-space:nowrap}
 .gplayer button{min-height:40px;border-radius:99px;border:0;background:var(--ac);color:#2a0d02;font-weight:700;padding:6px 16px;cursor:pointer}
+.why{font-size:13px;color:var(--mute);border-left:3px solid var(--cy);padding:4px 0 4px 10px;margin:10px 0 0;line-height:1.7}
+.why b{color:var(--cy);margin-right:6px}
+.grid2b{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:18px}
+.refs{padding-left:1.2em;margin:8px 0 0;display:grid;gap:8px;font-size:14px;line-height:1.7}
 footer{border-top:1px solid var(--line)}
 </style>
 </head>
@@ -123,11 +127,12 @@ footer{border-top:1px solid var(--line)}
  <div class="wrap" data-sec="why">
   <h2>続けられる理由</h2>
   <div class="feat">
-   <div><div class="big">★×5</div><h3>「したい」をかなえる</h3><p>朝、だれかに届けたい体験をひとつ選び、それが届いたら★。1週間で5つ星をめざします。あれもこれもでなくていい、1日ひとつで十分です。</p></div>
-   <div><div class="big">1タップ</div><h3>書かずに、気持ちを残す</h3><p>やってみたら、自分や相手に届いた体験（大事にされた、ひらめいた、安心した、仲間だと思えた）を1つ押すだけで記録完了。ひとことは書きたい日だけで大丈夫です。</p></div>
-   <div><div class="big">16</div><h3>16のマスを光らせる</h3><p>BLUEPRINTの16ボックスを報告書の図と同じ形で並べています。行動を試すとそのマスが、届いた体験を押すと上の段のマスが光ります。試したマスがひとつずつ光り、レベルとバッジが育ちます。</p></div>
-   <div><div class="big">通勤中</div><h3>聴いて、観て、読む</h3><p>今日のお題や関連記事の要点を読み上げる通勤モード。社員が出演するポッドキャストや、役員が語る動画、関連記事にもすぐ飛べます。</p></div>
+   <div><div class="big">★×5</div><h3>「したい」をかなえる</h3><p>朝、だれかに届けたい体験をひとつ選び、それが届いたら★。1週間で5つ星をめざします。あれもこれもでなくていい、1日ひとつで十分です。</p><p class="why"><b>なぜ？</b>新しい習慣は、ごく小さな行動から始めると定着しやすい、という研究があります（<a href="https://www.ted.com/ideas/how-you-can-use-the-power-of-celebration-to-make-new-habits-stick/" target="_blank" rel="noopener">BJ・フォッグ「タイニー・ハビット」</a>）。だから1日ひとつで十分にしています。</p></div>
+   <div><div class="big">1タップ</div><h3>書かずに、気持ちを残す</h3><p>やってみたら、自分や相手に届いた体験（大事にされた、ひらめいた、安心した、仲間だと思えた）を1つ押すだけで記録完了。ひとことは書きたい日だけで大丈夫です。</p><p class="why"><b>なぜ？</b>行動のすぐあとに「できた」と感じることが習慣を育てる、とフォッグは言います（<a href="https://www.ted.com/ideas/how-you-can-use-the-power-of-celebration-to-make-new-habits-stick/" target="_blank" rel="noopener">出典</a>）。書く手間をなくし、押した瞬間に小さく祝える形にしています。</p></div>
+   <div><div class="big">16</div><h3>16のマスを光らせる</h3><p>BLUEPRINTの16ボックスを報告書の図と同じ形で並べています。行動を試すとそのマスが、届いた体験を押すと上の段のマスが光ります。試したマスがひとつずつ光り、レベルとバッジが育ちます。</p><p class="why"><b>なぜ？</b>7社238人・約1万2,000日分の日誌を調べた研究で、小さな前進でも、大きな成果とほぼ同じくらい仕事への意欲が高まることがわかりました（<a href="https://www.library.hbs.edu/working-knowledge/how-small-wins-unleash-creativity" target="_blank" rel="noopener">テレサ・アマビール「進捗の法則」</a>）。マスが光るのは、その小さな前進を目に見えるようにするためです。</p></div>
+   <div><div class="big">通勤中</div><h3>聴いて、観て、読む</h3><p>今日のお題や関連記事の要点を読み上げる通勤モード。社員が出演するポッドキャストや、役員が語る動画、関連記事にもすぐ飛べます。</p><p class="why"><b>なぜ？</b>理念は説明より物語で伝わります。マイクロソフトでは、CEOが毎月、自分の学びを動画で社員に共有しています（<a href="https://herminiaibarra.com/microsoft-instilling-a-growth-mindset/" target="_blank" rel="noopener">出典</a>）。社員や役員の声を聴けるようにしているのはそのためです。</p></div>
   </div>
+  <p class="why"><b>なぜ？</b><b>連続日数は、週に1日休んでも途切れません。</b>連続記録は続ける力になりますが、途切れたことを強調するとやめる人が増え、取り戻せる仕組みがあると影響が弱まる、という研究があります（<a href="https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive" target="_blank" rel="noopener">INSEAD</a>、<a href="https://blog.duolingo.com/how-duolingo-streak-builds-habit" target="_blank" rel="noopener">Duolingoの「お休み券」</a>）。</p>
  </div>
 </section>
 
@@ -139,7 +144,7 @@ footer{border-top:1px solid var(--line)}
    <li><time>7:40</time><div><div class="where">通勤の電車で</div><h3>通勤モードで聴く</h3><p>「聴く・観る・読む」タブの通勤モードを押すと、今日のボックス、やってみるヒント、今週の対話クエスト、関連記事の要点が順番に流れます。続けて「マツダ つくりたいラジオ」を1本。</p></div></li>
    <li><time>8:30</time><div><div class="where">始業前</div><h3>「したい」とボックスを選ぶ</h3><p>まず縦の列、つまり今日だれかに届けたい体験をひとつ選びます。今日は「大事にされている」。すると候補がその列の3つ（認め合う・違いを受け入れ合う・自分の事のように共に歓ぶ）に入れ替わります。今日は「違いを受け入れ合う」。ヒントは「会議で、まだ話していない人に意見を聞く」。迷う日は「16から自由に」で好きなマスを押したり、「サイコロ」で運にまかせたり、「今日のみんなのボックス」に乗ったりもできます。</p></div></li>
    <li><time>12:20</time><div><div class="where">昼休み</div><h3>やってみる</h3><p>食堂でとなりの部署の人に声をかけて、いま困っていることを聞いてみる。アプリは開かなくてかまいません。</p></div></li>
-   <li><time>15:00</time><div><div class="where">会議の終わりに</div><h3>会議の終わりの1問</h3><p>定例の最後に「この会議で光ったボックスは？」を画面に出して、みんなで1タップ。今日は「認め合う」。</p></div></li>
+   <li><time>15:00</time><div><div class="where">会議の終わりに</div><h3>会議の終わりの1問</h3><p>定例の最後に「この会議で光ったボックスは？」を画面に出して、みんなで1タップ。今日は「認め合う」。</p><p class="why"><b>なぜ？</b>マイクロソフトでは、会議の最後に「今日は成長マインドセットの会議だった？なぜ？」と問いかけ、価値観を毎日の会議の中で確かめています（<a href="https://herminiaibarra.com/microsoft-instilling-a-growth-mindset/" target="_blank" rel="noopener">出典</a>）。この問いかけを参考にしています。</p></div></li>
    <li><time>17:45</time><div><div class="where">帰る前に</div><h3>届いた体験を1タップ</h3><p>相手が「聞いてくれてうれしい」と言ってくれたので「大事にされた」を押す。それで記録完了です。朝の「したい」と同じ体験が届いたので、今週の★がひとつ増えました。初めて試したボックスは図のマスの中で光ります。</p></div></li>
    <li><time>金曜</time><div><div class="where">週に1回、1分</div><h3>ふりかえる</h3><p>1週間のスタンプの並びを見て、いちばん心が動いた瞬間を1つ選び、来週もう一度試したいボックスを決めます。</p></div></li>
   </ol>
@@ -152,8 +157,8 @@ footer{border-top:1px solid var(--line)}
   <div class="flow">
    <div class="mock"><span class="n">1 選ぶ</span><h3>今日のボックス</h3><div class="s-pick"><small>実現のための行動</small><b>思いやる</b></div><div class="s-pick" style="border-color:var(--line)"><small>理想のリーダーシップ</small><b>自分の事のように共に歓ぶ</b></div><p class="note">縦の列から、16から自由に、サイコロの3通りで選べます。</p></div>
    <div class="mock"><span class="n">2 やってみる</span><h3>ヒントとつながる情報</h3><div class="s-card">忙しそうな人に「何かできることある？」と声をかける</div><a href="#listen" style="font-size:14px">聴く：『人に寄り添う』をつくりたい</a><p class="note">ヒントの読み上げや、関連するポッドキャストへのリンク付き。</p></div>
-   <div class="mock"><span class="n">3 感じる</span><h3>届いた体験スタンプ</h3><div class="s-feel"><span><i class="d" style="background:#ffd166"></i>大事に</span><span class="on"><i class="d" style="background:#9fd8ff"></i>安心した</span><span><i class="d" style="background:#c3c9d4"></i>モヤモヤ</span></div><p class="note">うまく届かなかった日は「モヤモヤ」。それも大切な体験です。</p></div>
-   <div class="mock"><span class="n">4 ふりかえる</span><h3>今週の心の動き</h3><div class="week"><span>月<i class="d" style="background:#9fd8ff"></i></span><span>火<i class="d" style="background:#ffd166"></i></span><span>水<i class="d" style="background:#ffd166"></i><i class="d" style="background:#ff9f6e"></i></span><span>木</span><span>金<i class="d" style="background:#c3c9d4"></i></span><span>土</span><span>日</span></div><p class="note">心が動いた瞬間を1つ選んで、来週の自分へ。</p></div>
+   <div class="mock"><span class="n">3 感じる</span><h3>届いた体験スタンプ</h3><div class="s-feel"><span><i class="d" style="background:#ffd166"></i>大事に</span><span class="on"><i class="d" style="background:#9fd8ff"></i>安心した</span><span><i class="d" style="background:#c3c9d4"></i>モヤモヤ</span></div><p class="note">うまく届かなかった日は「モヤモヤ」。それも大切な体験です。</p><p class="why"><b>なぜ？</b>つまずきの影響は、前進の2〜3倍大きいこともわかっています（<a href="https://www.library.hbs.edu/working-knowledge/how-small-wins-unleash-creativity" target="_blank" rel="noopener">進捗の法則</a>）。うまくいかなかった日も残して、次の一手に変えられるようにしています。</p></div>
+   <div class="mock"><span class="n">4 ふりかえる</span><h3>今週の心の動き</h3><div class="week"><span>月<i class="d" style="background:#9fd8ff"></i></span><span>火<i class="d" style="background:#ffd166"></i></span><span>水<i class="d" style="background:#ffd166"></i><i class="d" style="background:#ff9f6e"></i></span><span>木</span><span>金<i class="d" style="background:#c3c9d4"></i></span><span>土</span><span>日</span></div><p class="note">心が動いた瞬間を1つ選んで、来週の自分へ。</p><p class="why"><b>なぜ？</b>日々の小さな出来事をふりかえることが、前進に気づく力になります。上の日誌研究と同じ考え方です。</p></div>
   </div>
  </div>
 </section>
@@ -178,9 +183,9 @@ footer{border-top:1px solid var(--line)}
   <h2>みんなと、会議で、ありがとうで</h2>
   <p class="note">アプリの中は自分だけの場所のまま、職場の毎日に小さく持ち出せる3つの仕掛けです。サーバーは使わず、相手の名前や内容も保存しません。</p>
   <div class="feat">
-   <div><h3>今日のみんなのボックス</h3><p>日付から1つのボックスが決まるので、同じ日にひらいた人はみんな同じボックスになります。「今日これを試す」で、そのまま自分の1アクションにできます。</p></div>
+   <div><h3>今日のみんなのボックス</h3><p>日付から1つのボックスが決まるので、同じ日にひらいた人はみんな同じボックスになります。「今日これを試す」で、そのまま自分の1アクションにできます。</p><p class="why"><b>なぜ？</b>リッツ・カールトンでは毎日15分、全部門が集まり、大切にする価値観の1つを実話で確かめます。世界中のホテルが同じ日に同じ話を聞きます（<a href="https://www.4hoteliers.com/features/article/1915" target="_blank" rel="noopener">出典</a>）。この仕組みを参考にしています。</p></div>
    <div><h3>会議の終わりの1問</h3><p>会議の最後に「この会議で光ったボックスは？」を画面いっぱいに出し、1タップで答えます。答えは「ふりかえり」に今週の集計として並びます。</p></div>
-   <div><h3>ありがとうカード</h3><p>感じたボックスと、ありがとうの言葉を選ぶとカードができます。共有メニューから Teams や LINE、メールで相手に送れます。</p></div>
+   <div><h3>ありがとうカード</h3><p>感じたボックスと、ありがとうの言葉を選ぶとカードができます。共有メニューから Teams や LINE、メールで相手に送れます。</p><p class="why"><b>なぜ？</b>東京ディズニーリゾートには、キャスト同士が良い行動をたたえるメッセージを送り合う仕組みがあります（<a href="https://castel.jp/p/1118" target="_blank" rel="noopener">ファンサイトの記事</a>）。ピアボーナスのUniposは、感謝を行動指針に結びつけて送ります（<a href="https://jinjibu.jp/hrt/article/detl/techsolution/2187/" target="_blank" rel="noopener">出典</a>）。感謝をボックスに結びつけるのは、理念を現場の言葉にするためです。</p></div>
   </div>
  </div>
 </section>
@@ -209,12 +214,35 @@ footer{border-top:1px solid var(--line)}
  </div>
 </section>
 
+<section class="band" id="bg">
+ <div class="wrap" data-sec="bg">
+  <h2>このアプリの背景</h2>
+  <p class="note">届けたい体験ノートのしくみは、ほかの会社の風土づくりと、習慣づくりの研究を参考にしています。名前を挙げた会社や研究者と、このアプリに関係はありません。どれも公開されている情報をもとにしています。</p>
+  <div class="grid2b">
+   <div><h3>参考にした取り組み</h3><ul class="refs">
+    <li><a href="https://www.mazda.com/en/mazda-mirai-base/articles/202607-reforming-culture/" target="_blank" rel="noopener">マツダ BLUEPRINT の対話セッション</a>：聴くことから始める、同じ立場どうしの対話</li>
+    <li><a href="https://www.4hoteliers.com/features/article/1915" target="_blank" rel="noopener">リッツ・カールトンのデイリーラインナップ</a>：毎日、全員で同じ価値観を実話で確かめる → 今日のみんなのボックス</li>
+    <li><a href="https://herminiaibarra.com/microsoft-instilling-a-growth-mindset/" target="_blank" rel="noopener">マイクロソフトの成長マインドセット</a>：会議の終わりの問いかけ、CEOの学びの共有、相対評価の廃止 → 会議の終わりの1問、ランキングなし</li>
+    <li><a href="https://castel.jp/p/1118" target="_blank" rel="noopener">東京ディズニーリゾートのスピリット・オブ・東京ディズニーリゾート</a>（ファンサイトの記事）：仲間どうしで良い行動をたたえ合う → ありがとうカード</li>
+    <li><a href="https://jinjibu.jp/hrt/article/detl/techsolution/2187/" target="_blank" rel="noopener">Unipos（ピアボーナス）</a>：感謝を行動指針に結びつける → ありがとうカード</li>
+    <li><a href="https://blog.duolingo.com/how-duolingo-streak-builds-habit" target="_blank" rel="noopener">Duolingo の連続記録とお休み券</a>：途切れにくい連続記録 → 週1休みOK</li>
+   </ul></div>
+   <div><h3>参考にした研究</h3><ul class="refs">
+    <li><a href="https://www.ted.com/ideas/how-you-can-use-the-power-of-celebration-to-make-new-habits-stick/" target="_blank" rel="noopener">BJ・フォッグ「タイニー・ハビット」（スタンフォード大学）</a>：小さく始めて、すぐ祝う → 1日ひとつ、1タップ</li>
+    <li><a href="https://www.library.hbs.edu/working-knowledge/how-small-wins-unleash-creativity" target="_blank" rel="noopener">テレサ・アマビール「進捗の法則」（ハーバード・ビジネス・スクール）</a>：小さな前進が意欲を高める → 光るマス、モヤモヤ、ふりかえり</li>
+    <li><a href="https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive" target="_blank" rel="noopener">連続記録の研究（INSEAD）</a>：途切れを強調しない → 週1休みOK</li>
+   </ul></div>
+  </div>
+ </div>
+</section>
+
 <section class="band alt">
  <div class="wrap" data-sec="faq">
   <h2>よくある質問</h2>
   <details><summary>記録はどこに保存されますか</summary><p>お使いのブラウザの中だけに自動で保存されます。サーバーには送りません。ブラウザの履歴やデータを消すと記録も消えるので、ときどき引き継ぎコードで控えておくと安心です。</p></details>
   <details><summary>マツダの社員でなくても使えますか</summary><p>はい、誰でも無料で使えます。BLUEPRINTの考え方を、自分の職場や暮らしの中で試すことができます。</p></details>
-  <details><summary>ほかの人と記録を共有できますか</summary><p>アプリの中は自分だけの場所にしています。感じたことを人と話すのは、職場や社内のコミュニティでどうぞ。</p></details>
+  <details><summary>ほかの人と記録を共有できますか</summary><p>アプリの中は自分だけの場所にしています。感じたことを人と話すのは、職場や社内のコミュニティでどうぞ。</p><p class="why"><b>なぜ？</b>BLUEPRINTの中心は、聴くことから始める対話です。マツダでは2年半で1,000回以上の対話セッションが開かれ、約2万3,000人の全員が参加しました（<a href="https://www.mazda.com/en/mazda-mirai-base/articles/202607-reforming-culture/" target="_blank" rel="noopener">MAZDA MIRAI BASE</a>）。アプリは対話の前後を支える道具で、対話そのものは職場で、という役割分担にしています。</p></details>
+  <details><summary>ランキングはないのですか</summary><p>ありません。比べるのは昨日の自分だけです。</p><p class="why"><b>なぜ？</b>マイクロソフトは、社員を順位づけする相対評価をやめ、継続的なフィードバックに切り替えました（<a href="https://herminiaibarra.com/microsoft-instilling-a-growth-mindset/" target="_blank" rel="noopener">出典</a>）。人と比べず、自分が感じたことに集中できるようにしています。</p></details>
   <details><summary>読み上げが聞こえません</summary><p>端末の消音設定を確認してください。読み上げは、用意してある音声ファイルがあればそれを再生し、なければブラウザの音声機能を使います。ブラウザの音声は、ブラウザによって声や対応状況が違います。</p></details>
   <details><summary>公式のアプリですか</summary><p>いいえ。マツダ株式会社のBLUEPRINTに着想を得た、非公式・個人制作のアプリです。</p></details>
  </div>
@@ -233,6 +261,7 @@ const NARR=[
  {id:'guide_share',sec:'share',label:'みんなと、会議で、ありがとうで',text:'アプリの中は自分だけの場所のまま、職場に持ち出せる仕掛けが3つあります。ひとつめは、今日のみんなのボックス。日付から決まるので、同じ日にひらいた人は、みんな同じボックスになります。ふたつめは、会議の終わりの1問。この会議で光ったボックスは？に、1タップで答えます。みっつめは、ありがとうカード。感じたボックスと言葉を選んでカードを作り、TeamsやLINEで相手に送れます。相手の名前や内容は、アプリに保存しません。'},
  {id:'guide_listen',sec:'listen',label:'聴く・観る・読む',text:'聴く、観る、読むのタブでは、社員が出演するポッドキャスト、役員が語る動画、関連記事にすぐ飛べます。聴く、観る、読むのボタンで、種類をしぼりこむこともできます。'},
  {id:'guide_start',sec:'start',label:'はじめ方',text:'はじめ方です。アプリをひらくだけで、登録もログインもいりません。スマホなら、ホーム画面に追加すると、アプリのように使えます。別の端末へは、しくみ・引き継ぎのタブから、引き継ぎコードで移せます。'},
+ {id:'guide_bg',sec:'bg',label:'このアプリの背景',text:'このアプリの背景です。しくみの多くは、ほかの会社の風土づくりと、習慣づくりの研究を参考にしています。今日のみんなのボックスは、毎日全員で同じ価値観を確かめる、リッツ・カールトンの朝の集まりに学びました。会議の終わりの1問と、ランキングを置かないことは、マイクロソフトの取り組みを参考にしています。1日ひとつ、1タップで祝う形は、小さく始めてすぐ祝うと習慣になる、という研究から。光るマスやモヤモヤのスタンプは、小さな前進が意欲を高め、つまずきの影響は大きい、という研究から来ています。名前を挙げた会社や研究者と、このアプリに関係はありません。'},
  {id:'guide_faq',sec:'faq',label:'よくある質問',text:'よくある質問です。記録はどこに保存されますか。お使いのブラウザの中だけに保存され、サーバーには送りません。ブラウザのデータを消すと記録も消えるので、ときどき引き継ぎコードで控えておくと安心です。マツダの社員でなくても使えますか。はい、誰でも無料で使えます。ほかの人と記録を共有できますか。アプリの中は自分だけの場所です。感じたことを人と話すのは、職場や社内のコミュニティでどうぞ。公式のアプリですか。いいえ、非公式・個人制作の試作です。'},
  {id:'guide_close',sec:'end',label:'おわりに',text:'説明は以上です。あれもこれもでなくていい。今日、ひとつだけ試してみましょう。'}
 ];
