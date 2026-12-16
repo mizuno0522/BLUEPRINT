@@ -326,11 +326,11 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
    </div>
 
    <details style="margin-top:20px"><summary>16ボックスの図を元の図どおりに書き換える</summary>
-    <p class="note">ふだんは書き換える必要はありません。和訳を正式な日本語名にしたいときに使います。1行が図の1段です。いちばん上の行が「届けたい体験」の段、その下が顧客体験を支える段です。各行は「左の見出し｜マス、マス、マス」の形で書きます。マスは全部で16個にしてください。記録はマスの順番ごとに引き継がれます。</p>
+    <p class="note">ふだんは書き換える必要はありません。自分の職場の言葉に置き換えたいときなどに使います。1行が図の1段です。いちばん上の行が「届けたい体験」の段、その下が顧客体験を支える段です。各行は「左の見出し｜マス、マス、マス」の形で書きます。マスは全部で16個にしてください。記録はマスの順番ごとに引き継がれます。</p>
     <textarea id="layoutIn" style="min-height:220px"></textarea>
-    <div class="row" style="margin-top:8px"><button class="pri" id="saveLayout">図を書き換える</button><button id="resetLayout">仮の図に戻す</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="saveLayout">図を書き換える</button><button id="resetLayout">もとの図に戻す</button></div>
    </details>
-   <p class="note" style="margin-top:12px">16ボックスの並び、段の見出し、英語名は、マツダ統合報告書2024（59〜60ページ）に載っている「MC BLUEPRINT」の図に合わせています。日本語名のうち「届けたい体験」の4つは報告書の本文から、「認め合う」「情熱を分かち合う」「オープンマインドで接する」は報道からとりました。「（和訳は仮）」と付いたものは、図の文字が小さくて読み取れなかったため英語名から訳したものです。説明文とヒントはこのアプリの独自のものです。</p>
+   <p class="note" style="margin-top:12px">16ボックスの並び、段の見出し、英語名は、マツダ統合報告書2024（59〜60ページ）に載っている「MC BLUEPRINT」の図に合わせています。日本語名は、公開されている講演資料の図に載っている正式な名前に合わせています。説明文とヒントはこのアプリの独自のものです。</p>
    <details><summary>試作データを消して最初からやり直す</summary><button id="reset">この端末の記録をリセット</button></details>
   </div>
  </section>
@@ -359,18 +359,18 @@ const BASE=[
  {id:'app',v:'cx',en:'I feel appreciated',n:'大事にされている',k:'大事にされている',d:'自分の存在や貢献が、ちゃんと見てもらえていると感じる体験。',s:[]},
  {id:'ins',v:'cx',en:'I feel inspired',n:'ひらめきを感じる',k:'ひらめき',d:'新しい視点や刺激をもらい、やってみたくなる体験。',s:[]},
  {id:'rea',v:'cx',en:'I feel reassured',n:'安心感がある',k:'安心感',d:'失敗しても大丈夫、話しても大丈夫と思える体験。',s:[]},
- {id:'inc',v:'cx',en:'I feel included',n:'ありのままで仲間でいられる',k:'仲間でいられる',d:'飾らない自分のままで、輪の中にいられる体験。',s:[]},
+ {id:'inc',v:'cx',en:'I feel included',n:'ありのままの仲間でいられる',k:'仲間でいられる',d:'飾らない自分のままで、輪の中にいられる体験。',s:[]},
  {id:'ack',v:'act',en:'Recognise',n:'認め合う',src:1,d:'相手の工夫や貢献を見つけて、言葉にして返す。',s:['今日助けてくれた人に、何がうれしかったかまで伝える','後輩や同僚の工夫を1つ見つけて言葉にする']},
  {id:'pas',v:'act',en:'Share your passion',n:'情熱を分かち合う',src:1,d:'自分が夢中なことを語り、人の夢中を面白がる。',s:['自分がワクワクしている仕事の話を1分だけ同僚にする','誰かの「好き」の話を最後まで聞いて質問を1つ返す']},
- {id:'itg',v:'act',en:'Deliver with integrity',n:'誠実にやり遂げる',tr:1,d:'約束を守り、相手に誠実に応えて最後までやり遂げる。',s:['今日の約束を1つ、期限より少し早く果たす','できないことは早めに正直に伝え、代わりの案を出す']},
- {id:'omo',v:'act',en:'Omoiyari',n:'思いやる',d:'相手の気持ちに想いを馳せて、ひと手間をかける。',s:['忙しそうな人に「何かできることある？」と声をかける','資料や連絡に、相手が読みやすくなるひと手間を足す']},
- {id:'inl',v:'cul',en:'Inclusive',n:'違いを受け入れる',tr:1,d:'属性ではなく、一人ひとりの背景に想像力を向け、違いを歓迎する。',s:['自分と違う意見に「なるほど、もう少し教えて」と返す','会議で、まだ話していない人に意見を聞く']},
- {id:'cur',v:'cul',en:'Curious',n:'好奇心をもつ',tr:1,d:'知らないことを面白がり、問いを持って動く。',s:['別の部署や職種の人に、仕事の面白いところを聞く','触ったことのない道具や手法を10分試す']},
- {id:'car',v:'cul',en:'Caring',n:'気にかけ合う',tr:1,d:'互いの様子に目を配り、困っている人に気づく。',s:['最近元気のなさそうな人に一声かける','自分の困りごとも1つ、誰かに打ち明けてみる']},
- {id:'con',v:'cul',en:'Connecting',n:'つながり合う',tr:1,d:'部署や階層の壁を越えて、人と人をつなぐ。',s:['他部署の人に今の困りごとを聞く','知り合いどうしを「この二人、話が合いそう」とつなぐ']},
- {id:'cel',v:'ldr',en:'Celebrate',n:'共に喜ぶ',tr:1,d:'人の成功を自分のことのように一緒に喜ぶ。',s:['同僚の「できた」を見つけて一緒に喜ぶ','チームの小さな前進を、朝会で1つ紹介する']},
- {id:'emp',v:'ldr',en:'Empower',n:'任せて後押しする',tr:1,d:'管理するのではなく、自主性を尊重して後押しする。',s:['いつも自分がやっている判断を1つ誰かに任せる','「何を手伝えばいい？」と先に聞く']},
- {id:'rch',v:'ldr',en:'Reach out',n:'自分から働きかける',tr:1,d:'待たずに、自分から声をかけ、手を差し伸べる。',s:['ふだん話さない人に自分から声をかける','気になっていることを、自分から関係者に相談しにいく']},
+ {id:'itg',v:'act',en:'Deliver with integrity',n:'誠実に対応する',d:'約束を守り、相手に誠実に応えて最後までやり遂げる。',s:['今日の約束を1つ、期限より少し早く果たす','できないことは早めに正直に伝え、代わりの案を出す']},
+ {id:'omo',v:'act',en:'Omoiyaru',n:'思いやる',d:'相手の気持ちに想いを馳せて、ひと手間をかける。',s:['忙しそうな人に「何かできることある？」と声をかける','資料や連絡に、相手が読みやすくなるひと手間を足す']},
+ {id:'inl',v:'cul',en:'Inclusive',n:'違いを受け入れ合う',d:'属性ではなく、一人ひとりの背景に想像力を向け、違いを歓迎する。',s:['自分と違う意見に「なるほど、もう少し教えて」と返す','会議で、まだ話していない人に意見を聞く']},
+ {id:'cur',v:'cul',en:'Curious',n:'好奇心あふれる',d:'知らないことを面白がり、問いを持って動く。',s:['別の部署や職種の人に、仕事の面白いところを聞く','触ったことのない道具や手法を10分試す']},
+ {id:'car',v:'cul',en:'Caring',n:'心くばりがある',d:'互いの様子に目を配り、困っている人に気づく。',s:['最近元気のなさそうな人に一声かける','自分の困りごとも1つ、誰かに打ち明けてみる']},
+ {id:'con',v:'cul',en:'Connecting',n:'自然に繋がり合う',d:'部署や階層の壁を越えて、人と人をつなぐ。',s:['他部署の人に今の困りごとを聞く','知り合いどうしを「この二人、話が合いそう」とつなぐ']},
+ {id:'cel',v:'ldr',en:'Celebrate',n:'自分の事のように共に歓ぶ',d:'人の成功を自分のことのように一緒に喜ぶ。',s:['同僚の「できた」を見つけて一緒に喜ぶ','チームの小さな前進を、朝会で1つ紹介する']},
+ {id:'emp',v:'ldr',en:'Empower',n:'周囲を後押しする・自主性を尊重する',d:'管理するのではなく、自主性を尊重して後押しする。',s:['いつも自分がやっている判断を1つ誰かに任せる','「何を手伝えばいい？」と先に聞く']},
+ {id:'rch',v:'ldr',en:'Reach-out',n:'自ら相手に働きかける',d:'待たずに、自分から声をかけ、手を差し伸べる。',s:['ふだん話さない人に自分から声をかける','気になっていることを、自分から関係者に相談しにいく']},
  {id:'opn',v:'ldr',en:'Be open-minded',n:'オープンマインドで接する',src:1,d:'違う意見や新しい人を、まず面白がって迎える。',s:['反対意見にまず「いいね、その視点」と返す','いつもと違う人とランチや休憩をとる']}
 ];
 const OLD={lis:'opn',dif:'inl',sup:'emp',bel:'emp',drv:'rch',try:'cur',fal:'itg',hon:'itg',ide:'pas',cus:'car',yok:'con',smi:'omo',thx:'ack'};
@@ -657,7 +657,7 @@ function renderMods(){
   const f=tr[b.id]||[];const fc={};f.forEach(x=>fc[x]=(fc[x]||0)+1);
   const md=mediaFor(b.id),col=colOf(b.id),isCx=b.v==='cx';
   const colMods=BH.filter(x=>x.v!=='cx'&&colOf(x.id)===col),cxm=BH.find(x=>x.v==='cx'&&colOf(x.id)===col);
-  return `<div class="card mod ${f.length?'got':''}" id="m-${b.id}" tabindex="-1"><h3>${esc(b.n)}${b.tr?' <span class="note">（和訳は仮）</span>':''}</h3><div class="note">${esc(b.en)}</div><p class="note">${esc(b.d)}</p>
+  return `<div class="card mod ${f.length?'got':''}" id="m-${b.id}" tabindex="-1"><h3>${esc(b.n)}</h3><div class="note">${esc(b.en)}</div><p class="note">${esc(b.d)}</p>
   ${isCx?`<div class="cnt">届いた回数 ${f.length}</div><div class="note">この体験を支える縦の列：${colMods.map(x=>esc(x.n)).join('・')}</div>`:
   `<div class="cnt">試した回数 ${f.length}　${Object.entries(fc).map(([k,n])=>`<span class="fs" style="background:${feel(k)?.c||'#ccc'}">${esc(feel(k)?.n||k)} ${n}</span>`).join(' ')}</div>${cxm?`<div class="note">縦の列で支える体験：${esc(cxm.n)}</div>`:''}`}
   <div class="links">${md.slice(0,4).map(m=>`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.kind)}：${esc(m.t.length>20?m.t.slice(0,20)+'…':m.t)}</a>`).join('')}</div>
@@ -725,7 +725,7 @@ $('saveLayout').onclick=()=>{
  for(const ln of lines){const k=ln.split(/[｜|]/);if(k.length<2){toast('「見出し｜マス、マス」の形で書いてください');return}const cs=k.slice(1).join('｜').split(/[、,，]/).map(x=>x.trim()).filter(Boolean);if(!cs.length){toast('マスのない行があります');return}L.push({h:k[0].trim(),n:cs.length});names.push(...cs)}
  if(names.length!==16){toast('マスは16個にしてください（いま'+names.length+'個）');return}
  if(L[0])L[0].cx=1;S.layout=L;S.names=names;applyNames();save();all();$('layoutIn').value=layoutText();toast('図を書き換えました')};
-$('resetLayout').onclick=()=>{S.layout=null;S.names=null;applyNames();save();all();$('layoutIn').value=layoutText();toast('仮の図に戻しました')};
+$('resetLayout').onclick=()=>{S.layout=null;S.names=null;applyNames();save();all();$('layoutIn').value=layoutText();toast('もとの図に戻しました')};
 $('reset').onclick=()=>{undoS=JSON.parse(JSON.stringify(S));S=seed();applyNames();save();all();$('undoIm').hidden=false;toast('リセットしました（元に戻すこともできます）')};
 
 /* tabs */
