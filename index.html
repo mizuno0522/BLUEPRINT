@@ -75,6 +75,24 @@ p{margin:0 0 10px}
 .pick[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
 .sugg button{display:block;width:100%;text-align:left;margin:6px 0;background:var(--bg2)}
 .sugg button[aria-pressed=true]{border-color:var(--cy);box-shadow:inset 4px 0 0 var(--cy)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:4px 0 6px}
+.seg button{border:0;background:transparent;font-weight:700;font-size:14px;padding:6px 4px;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--cy);color:#06223f}
+.mini16{display:grid;gap:4px;margin-top:6px}
+.mini16 .mr{display:grid;grid-template-columns:4.6em 1fr;gap:4px;align-items:stretch}
+.mini16 .mh{font-size:11px;color:var(--mute);display:flex;align-items:center;line-height:1.25}
+.mini16 .mc{display:grid;gap:4px}
+.mini16 button{min-height:52px;padding:4px;font-size:12.5px;line-height:1.25;font-weight:700;background:var(--bg2);text-align:left}
+.mini16 .cxr button{border-style:dashed}
+.mini16 button.wsh{background:var(--ac);border-color:var(--ac);color:#2a0d02}
+.mini16 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ac);border-color:var(--ac)}
+.mini16 button.roll{background:var(--cy);color:#06223f;border-color:var(--cy)}
+.mini16.locked button{pointer-events:none}
+.dice{width:100%;font-weight:700;font-size:17px;background:var(--ac);border-color:var(--ac);color:#2a0d02;min-height:52px}
+.dice span{display:inline-block}
+.dice.rolling span{animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dice.rolling span{animation:none}}
 .wish{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .wish button{font-weight:700;background:var(--bg2);font-size:15px}
 .wish button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#2a0d02}
@@ -158,6 +176,8 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div id="lv" style="margin-bottom:12px"></div>
     <div class="card" id="today">
      <h3 id="tTitle">今日の1アクション</h3>
+     <div class="seg" id="pmode" role="tablist" aria-label="ボックスの選び方"><button data-pm="col">縦の列から</button><button data-pm="free">16から自由に</button><button data-pm="dice">サイコロ</button></div>
+     <div id="pmCol">
      <div class="step"><i>0</i>縦の列を選ぶ：今日、誰かに届けたい体験は？</div>
      <div class="wish" id="wish"></div>
      <p class="note" id="wishNote" style="margin:4px 0 0"></p>
@@ -165,6 +185,17 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
      <p class="note" id="picksNote" style="margin:0 0 6px"></p>
      <div class="picks" id="picks"></div>
      <div class="row" style="margin-top:6px"><div><label for="anyMod">ほかのボックスから選ぶ</label><select id="anyMod"></select></div></div>
+     </div>
+     <div id="pmFree" hidden>
+     <div class="step"><i>1</i>16ボックスから自由に1つ選ぶ</div>
+     <p class="note" style="margin:0 0 6px">上の段（届けたい体験）を押すと今日の「したい」に、下の段を押すと今日試すボックスになります。</p>
+     </div>
+     <div id="pmDice" hidden>
+     <div class="step"><i>1</i>サイコロをふって、今日のボックスを決める</div>
+     <button class="dice" id="diceBtn"><span aria-hidden="true">🎲</span> サイコロをふる</button>
+     </div>
+     <div class="mini16" id="mini16" hidden></div>
+     <p class="note" id="pmNote" style="margin:6px 0 0"></p>
      <div class="step"><i>2</i>やってみる</div>
      <div class="sugg" id="sugg"></div>
      <div class="mini" id="tMedia"></div>
@@ -559,6 +590,26 @@ function picks(){
  return AROWS.map((v,i)=>{const list=BH.filter(b=>b.v===v.id);const fresh=list.filter(b=>!tr[b.id]);const pool=fresh.length?fresh:list;return pool[(wk+i)%pool.length]});
 }
 function colBoxes(cx){const c=colOf(cx);return AROWS.map(v=>BH.find(b=>b.v===v.id&&colOf(b.id)===c)).filter(Boolean)}
+function renderMode(){
+ const pm=S.pickMode||'col',wv=(S.wish||{})[day()];
+ $('pmode').querySelectorAll('[data-pm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pm===pm));
+ $('pmCol').hidden=pm!=='col';$('pmFree').hidden=pm!=='free';$('pmDice').hidden=pm!=='dice';
+ const m=$('mini16');m.hidden=pm==='col';m.classList.toggle('locked',pm==='dice');
+ if(pm!=='col'){let i=0;const tr=tried();m.innerHTML=LAY().map((r,ri)=>{const cs=BH.slice(i,i+r.n);i+=r.n;return `<div class="mr ${ri===0?'cxr':''}"><div class="mh">${esc(r.h)}</div><div class="mc" style="grid-template-columns:repeat(${r.n},minmax(0,1fr))">${cs.map(b=>b.v==='cx'?`<button data-mm="${b.id}" class="${b.id===wv?'wsh':''}">${esc(b.n)}</button>`:`<button data-mm="${b.id}" aria-pressed="${b.id===S.sel}">${esc(b.n)}${tr[b.id]?'':'<br><small style="font-weight:400;color:var(--mute)">まだ</small>'}</button>`).join('')}</div></div>`}).join('')}
+ const b=mod(S.sel);
+ $('pmNote').textContent=pm==='col'?'':`今日のボックス：${val(b.v).n}「${b.n}」`+(wv?`／届けたい体験：「${mod(wv).n}」`:'');
+}
+function setWishCol(id){const c=colOf(id),cx=BH.find(x=>x.v==='cx'&&colOf(x.id)===c);if(cx){S.wish=S.wish||{};S.wish[day()]=cx.id}}
+let ROLLING=false;
+function rollDice(){
+ if(ROLLING)return;const pool=BH.filter(b=>b.v!=='cx');if(!pool.length)return;
+ const fin=pool[Math.floor(Math.random()*pool.length)],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const btn=$('diceBtn');ROLLING=true;btn.classList.add('rolling');btn.disabled=true;
+ const hl=id=>$('mini16').querySelectorAll('[data-mm]').forEach(x=>x.classList.toggle('roll',x.dataset.mm===id));
+ let n=0;const steps=reduce?1:14;
+ const tick=()=>{if(n<steps-1){hl(pool[Math.floor(Math.random()*pool.length)].id);n++;setTimeout(tick,50+n*n*2)}else{hl(fin.id);setTimeout(()=>{ROLLING=false;btn.classList.remove('rolling');btn.disabled=false;S.sel=fin.id;S.sug=Math.floor(Math.random()*Math.max(1,fin.s.length));setWishCol(fin.id);save();renderToday();renderGrid();toast(`🎲 今日は「${fin.n}」。「${mod(S.wish[day()]).n}」を届けにいこう`)},reduce?0:350)}};
+ tick();
+}
 function weekStars(){const ws=weekStart();return Object.keys(S.stars||{}).filter(d=>d>=ws).length}
 function renderToday(){
  const wv=(S.wish||{})[day()];
@@ -571,6 +622,7 @@ function renderToday(){
  $('picksNote').textContent=wv?`「${mod(wv).n}」の列を支える3つです。どれか1つを選びましょう。`:'先に上で縦の列（届けたい体験）を選ぶと、その列のボックスに入れ替わります。今はおすすめを表示中。';
  $('picks').innerHTML=P.map(b=>`<button class="pick" aria-pressed="${b.id===S.sel}" data-b="${b.id}"><small>${esc(val(b.v).n)}${trd[b.id]?'':'・まだ試していない'}</small><b>${esc(b.n)}</b></button>`).join('');
  $('anyMod').innerHTML=AROWS.map(v=>`<optgroup label="${esc(v.n)}">${BH.filter(b=>b.v===v.id).map(b=>`<option value="${b.id}" ${b.id===S.sel?'selected':''}>${esc(b.n)}</option>`).join('')}</optgroup>`).join('');
+ renderMode();
  const b=mod(S.sel);
  $('sugg').innerHTML=b.s.map((s,i)=>`<button aria-pressed="${i===S.sug}" data-s="${i}">${esc(s)}</button>`).join('');
  const md=mediaFor(b.id).slice(0,3);
@@ -578,6 +630,11 @@ function renderToday(){
  $('feel').innerHTML=FEELS.map(f=>`<button data-f="${f.id}"><span class="dot" style="background:${f.c}"></span>${esc(f.n)}</button>`).join('');
 }
 $('wish').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;S.wish=S.wish||{};const d=day();S.wish[d]=S.wish[d]===b.dataset.w?undefined:b.dataset.w;if(S.wish[d]){const P=picks();const col=colOf(b.dataset.w);const m=BH.find(x=>x.v!=='cx'&&colOf(x.id)===col&&!tried()[x.id])||BH.find(x=>x.v==='act'&&colOf(x.id)===col);if(m){S.sel=m.id;S.sug=0}}save();renderToday();renderGrid()};
+$('pmode').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b||ROLLING)return;S.pickMode=b.dataset.pm;save();renderToday()};
+$('mini16').onclick=e=>{const b=e.target.closest('[data-mm]');if(!b||ROLLING||(S.pickMode||'col')!=='free')return;const id=b.dataset.mm;
+ if(mod(id).v==='cx'){S.wish=S.wish||{};const d=day();S.wish[d]=S.wish[d]===id?undefined:id}else{S.sel=id;S.sug=0;if(!(S.wish||{})[day()])setWishCol(id)}
+ save();renderToday();renderGrid()};
+$('diceBtn').onclick=rollDice;
 $('picks').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;S.sel=b.dataset.b;S.sug=0;renderToday();renderGrid();save()};
 $('anyMod').onchange=()=>{S.sel=$('anyMod').value;S.sug=0;renderToday();renderGrid();save()};
 $('sugg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.sug=+b.dataset.s;renderToday();save()};
