@@ -98,6 +98,8 @@ p{margin:0 0 10px}
 .sheet[hidden]{display:none}
 .sheet-in{background:var(--bg);border:1px solid var(--cy);border-radius:18px;padding:18px;width:min(720px,100%);max-height:calc(100dvh - 24px);overflow:auto}
 .sheet-in h2{margin:4px 0 6px;font-size:clamp(22px,5vw,32px)}
+.thxc{margin:0 0 8px}
+.thxc button{font-size:13px}
 .phr{display:flex;flex-wrap:wrap;gap:6px}
 .phr button{background:var(--bg2);font-size:14px;min-height:40px}
 .phr button[aria-pressed=true]{background:var(--cy);color:#06223f;border-color:var(--cy)}
@@ -396,6 +398,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
   <div class="step" style="margin-top:12px">どのボックスを感じた？</div>
   <div class="mini16" id="thxGrid"></div>
   <div class="step">どんなことに、ありがとう？ <button class="sm" id="thxSay">読み上げ</button></div>
+  <div class="seg seg4 thxc" id="thxCat" role="group" aria-label="ありがとうの種類"></div>
   <div class="phr" id="thxPhr"></div>
   <canvas id="thxCv" width="1200" height="675" aria-label="ありがとうカードのプレビュー"></canvas>
   <p class="note" id="thxText" style="white-space:pre-line"></p>
@@ -564,7 +567,13 @@ function fillVoices(){const L=jaVoices();const sel=$('voiceSel');if(!sel)return;
 function chunks(t){const out=[];String(t).replace(/\s+/g,' ').split(/(?<=[。！？!?])/).forEach(x=>{x=x.trim();if(!x||/^[。、！？!?,.\s]+$/.test(x))return;if(x.length<=70){out.push(x);return}let buf='';x.split(/(?<=[、,])/).forEach(p=>{if((buf+p).length>70&&buf){out.push(buf);buf=''}buf+=p});if(buf)out.push(buf)});return out}
 function halt(){RUN++;clearTimeout(tmr);if(cur&&cur._u)cur._u._x=1;if(AU){const a=AU;AU=null;a.pause()}SY&&SY.cancel()}
 /* fixed scripts (audio/scripts.json). Audio files are looked up by text hash: audio/<sha256(text) first 12 hex>.mp3 */
-const THX=['先に声をかけてくれて','話をじっくり聴いてくれて','任せてくれて','一緒に喜んでくれて','困ったときに助けてくれて','新しい見方をくれて','最後までやり切ってくれて','気づいて手を貸してくれて'];
+/* thank-you phrases: keep the order (index = audio id thx_i); add new ones at the end */
+const THX=['先に声をかけてくれて','話をじっくり聴いてくれて','任せてくれて','一緒に喜んでくれて','困ったときに助けてくれて','新しい見方をくれて','最後までやり切ってくれて','気づいて手を貸してくれて',
+ 'あいさつしてくれて','笑顔で迎えてくれて','「おつかれさま」と声をかけてくれて','名前を呼んでくれて','すぐに返事をくれて','連絡をくれて','時間を守ってくれて','片づけてくれて','ドアを押さえてくれて',
+ '教えてくれて','確認してくれて','資料を見やすくしてくれて','意見を言ってくれて','気づいたことを伝えてくれて','間に入って調整してくれて','会議を進めてくれて',
+ '相談にのってくれて','代わりに引き受けてくれて','フォローしてくれて','待っていてくれて',
+ '励ましてくれて','認めてくれて','心配してくれて','笑わせてくれて','話しかけやすくしてくれて','いつもそばにいてくれて'];
+const THXC=[{n:'毎日',ids:[8,9,10,0,11,12,13,14,15,16]},{n:'仕事で',ids:[1,2,6,17,18,19,20,21,22,23]},{n:'助けられて',ids:[4,7,24,25,26,27]},{n:'気持ち',ids:[3,5,28,29,30,31,32,33]}];
 function buildScripts(){
  const L=[];const rn=v=>ROWS.find(r=>r.id===v).n;
  L.push({id:'ppv',text:`パーパス。${PPV.p}。プロミス。${PPV.pr}。バリューズ。${VALS.map(v=>v.n+'。'+v.d).join('')}`});
@@ -638,7 +647,7 @@ $('meetGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;sfxS
  save();$('meetGrid').innerHTML=miniGrid(id);$('meetDone').textContent=`「${mod(id).n}」を記録しました。会議おつかれさまでした。`;renderTop();renderReflect()};
 $('meetClose').onclick=()=>closeSheet('meetSheet');
 /* thank-you card: nothing is saved */
-let TX={b:null,p:0};
+let TX={b:null,p:8,c:0};
 function thxText(){const to=$('thxTo').value.trim(),b=TX.b&&mod(TX.b);return `${to?to+'、':''}${THX[TX.p]}ありがとう。${b?`\n「${b.n}」を感じました。`:''}`}
 function drawThx(){const c=$('thxCv'),x=c.getContext('2d'),W=c.width,H=c.height,F="'Zen Kaku Gothic New',sans-serif";
  x.fillStyle='#123a6b';x.fillRect(0,0,W,H);x.strokeStyle='rgba(190,225,255,.12)';x.lineWidth=1;for(let i=0;i<W;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let j=0;j<H;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
@@ -649,9 +658,10 @@ function drawThx(){const c=$('thxCv'),x=c.getContext('2d'),W=c.width,H=c.height,
  if(b){x.fillStyle='rgba(14,47,88,.9)';x.strokeStyle='#ff7a59';x.lineWidth=3;const t=`「${b.n}」を感じました`;x.font=`700 38px ${F}`;const w=Math.min(W-160,x.measureText(t).width+60);x.beginPath();x.roundRect?x.roundRect(80,y+50,w,84,18):x.rect(80,y+50,w,84);x.fill();x.stroke();x.fillStyle='#ffb38a';x.font=`400 22px ${F}`;x.fillText(val(b.v).n,110,y+76);x.fillStyle='#f3f8ff';x.font=`700 38px ${F}`;x.fillText(t,110,y+120)}
  x.fillStyle='#b9cde6';x.font=`400 22px ${F}`;x.fillText('届けたい体験ノート（非公式・個人制作）',80,H-40);
  $('thxText').textContent=thxText()}
-function renderThx(){$('thxGrid').innerHTML=miniGrid(TX.b);$('thxPhr').innerHTML=THX.map((t,i)=>`<button data-p="${i}" aria-pressed="${i===TX.p}">${esc(t)}</button>`).join('');drawThx()}
-$('openThx').onclick=async()=>{sfxOpen();TX={b:S.sel&&mod(S.sel).v!=='cx'?S.sel:null,p:0};$('thxTo').value='';renderThx();openSheet('thxSheet');try{await document.fonts.load("900 92px 'Zen Kaku Gothic New'");await document.fonts.load("700 46px 'Zen Kaku Gothic New'");drawThx()}catch(e){}};
+function renderThx(){$('thxGrid').innerHTML=miniGrid(TX.b);$('thxCat').innerHTML=THXC.map((c,i)=>`<button data-c="${i}" aria-pressed="${i===TX.c}">${esc(c.n)}</button>`).join('');$('thxPhr').innerHTML=THXC[TX.c].ids.map(i=>`<button data-p="${i}" aria-pressed="${i===TX.p}">${esc(THX[i])}</button>`).join('');drawThx()}
+$('openThx').onclick=async()=>{sfxOpen();TX={b:S.sel&&mod(S.sel).v!=='cx'?S.sel:null,p:8,c:0};$('thxTo').value='';renderThx();openSheet('thxSheet');try{await document.fonts.load("900 92px 'Zen Kaku Gothic New'");await document.fonts.load("700 46px 'Zen Kaku Gothic New'");drawThx()}catch(e){}};
 $('thxGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;sfxTap();TX.b=TX.b===b.dataset.g?null:b.dataset.g;renderThx()};
+$('thxCat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;TX.c=+b.dataset.c;renderThx()};
 $('thxPhr').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;sfxTap();TX.p=+b.dataset.p;renderThx()};
 $('thxTo').oninput=drawThx;
 $('thxClose').onclick=()=>closeSheet('thxSheet');
