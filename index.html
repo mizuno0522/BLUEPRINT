@@ -66,6 +66,7 @@ p{margin:0 0 10px}
 .stat b{display:block;font-size:clamp(24px,4vw,34px);line-height:1.1}
 .stat span{font-size:13px;color:var(--mute)}
 .card{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:16px;padding:16px}
+.me{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;color:var(--mute)}.me b{color:#fff;font-size:16px}.me input{flex:1;min-width:120px;max-width:220px;padding:8px 10px;border-radius:10px;border:1px solid rgba(159,216,255,.4);background:rgba(255,255,255,.06);color:#fff;font:inherit}
 .step{display:flex;gap:10px;align-items:center;margin:14px 0 6px;font-weight:700}
 .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--cy);color:#06223f;font-size:14px;flex:none}
 .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -211,11 +212,12 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div id="lv" style="margin-bottom:12px"></div>
     <div class="allbox" id="allBox"></div>
     <div class="card" id="today">
+     <div class="me" id="me"></div>
      <h3 id="tTitle">今日の1アクション</h3>
      <div class="seg" id="pmode" role="tablist" aria-label="ボックスの選び方"><button data-pm="col">縦の列から</button><button data-pm="free">16から自由に</button><button data-pm="dice">サイコロ</button></div>
      <div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button class="sm" id="sfxBtn" aria-pressed="true">🔊 効果音と選んだときの読み上げ：オン</button></div>
      <div id="pmCol">
-     <div class="step"><i>0</i>縦の列を選ぶ：今日、誰かに届けたい体験は？ <button class="sm" data-say="wish_q" data-label="今日のしたい">読み上げ</button></div>
+     <div class="step"><i>0</i><span><span class="who"></span>今日、誰かに届けたい体験は？（縦の列を選ぶ）</span> <button class="sm" data-say="wish_q" data-label="今日のしたい">読み上げ</button></div>
      <div class="wish" id="wish"></div>
      <p class="note" id="wishNote" style="margin:4px 0 0"></p>
      <div class="step"><i>1</i>その列のボックスを選ぶ（行動・風土・リーダーシップ）</div>
@@ -235,7 +237,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
      <div class="step"><i>2</i>やってみる</div>
      <div class="sugg" id="sugg"></div>
      <div class="mini" id="tMedia"></div>
-     <div class="step"><i>3</i>自分や相手に、どんな体験が届いた？（押せば記録完了）</div>
+     <div class="step"><i>3</i><span><span class="who"></span>自分や相手に、どんな体験が届いた？（押せば記録完了）</span></div>
      <div class="feel" id="feel"></div>
      <details style="margin-top:6px"><summary>ひとことを添える（書きたい人だけ）</summary>
       <input id="actNote" maxlength="80" placeholder="例：思ったより相手がうれしそうだった">
@@ -262,7 +264,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
  <section class="band" id="reflect" data-tab="ふりかえり">
   <div class="wrap grid2">
    <div>
-    <h2>今週、心はどう動いた？</h2><button class="sm" data-say="reflect_intro" data-label="ふりかえり">読み上げ</button>
+    <h2><span class="who"></span>今週、心はどう動いた？</h2><button class="sm" data-say="reflect_intro" data-label="ふりかえり">読み上げ</button>
     <p class="note">書かなくても、押したスタンプが並ぶだけで1週間の体験が見えます。</p>
     <div class="week" id="week"></div>
     <div class="bars" id="feelBars" style="margin-top:14px"></div>
@@ -384,7 +386,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 <div class="sheet" id="meetSheet" hidden role="dialog" aria-modal="true" aria-labelledby="meetQ">
  <div class="sheet-in">
   <p class="note" style="margin:0">会議の終わりの1問</p>
-  <h2 id="meetQ">この会議で光ったボックスは？</h2><button class="sm" data-say="meet_q" data-label="会議の終わりの1問">問いを読み上げ</button>
+  <h2 id="meetQ"><span class="who"></span>この会議で光ったボックスは？</h2><button class="sm" data-say="meet_q" data-label="会議の終わりの1問">問いを読み上げ</button>
   <p class="note">いちばん「あった」と感じたものを1つタップ。画面を見せ合ってもOKです。</p>
   <div class="mini16" id="meetGrid"></div>
   <p class="bonus" id="meetDone" style="min-height:1.6em"></p>
@@ -785,7 +787,7 @@ function renderToday(){
  $('wish').innerHTML=BH.filter(b=>b.v==='cx').map(b=>`<button data-w="${b.id}" aria-pressed="${b.id===wv}">${esc(b.n)}</button>`).join('');
  $('wishNote').textContent=wv?((S.stars||{})[day()]?'今日の「したい」はかないました。':`やってみて「${feel(wv).n}」が届いたら、今日の「したい」がかなって★がひとつ増えます。`):'あれもこれもでなくていい。今日はひとつだけ選んでみましょう。';
  const done=S.days.includes(day());
- $('tTitle').textContent=done?'今日も記録できました。もう1つ試してもOK':'今日の1アクション';
+ $('tTitle').textContent=done?`${callName()?callName()+'、':''}今日も記録できました。もう1つ試してもOK`:`${callName()?callName()+'の':''}今日の1アクション`;
  const P=wv?colBoxes(wv):picks();if(!BH.some(b=>b.id===S.sel&&b.v!=='cx'))S.sel=P[0].id;
  const trd=tried();
  $('picksNote').textContent=wv?`「${mod(wv).n}」の列を支える3つです。どれか1つを選びましょう。`:'先に上で縦の列（届けたい体験）を選ぶと、その列のボックスに入れ替わります。今はおすすめを表示中。';
@@ -912,7 +914,18 @@ show(location.hash.slice(1));
 /* static */
 $('principles').innerHTML=PRIN.map(p=>`<div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>`).join('');
 
-function all(){renderTop();renderToday();renderMods();renderReflect();renderQuests();renderSaved()}
+/* name: questions are addressed to the user */
+const callName=()=>{const n=(S.name||'').trim();if(!n)return'';return /(さん|くん|君|ちゃん|さま|様|氏|先輩|殿)$/.test(n)?n:n+'さん'};
+let meEdit=false;
+function renderName(){
+ const c=callName();document.querySelectorAll('.who').forEach(e=>e.textContent=c?c+'、':'');
+ const m=$('me');if(!m)return;
+ if(meEdit||!c){m.innerHTML=`<label for="meName">${c?'呼び名を変える':'あなたの呼び名'}</label><input id="meName" maxlength="12" autocomplete="nickname" placeholder="例：ひろ" value="${esc(S.name||'')}"><button class="sm" id="meOk">${c?'これにする':'問いかけに使う'}</button>${c?'<button class="sm" id="meDel">名前を消す</button>':''}<span class="note" style="flex-basis:100%">問いかけが、あなた宛てになります。名前はこの端末の中だけに保存されます。</span>`;
+  const ok=()=>{S.name=$('meName').value.trim().slice(0,12);meEdit=false;save();all()};
+  $('meOk').onclick=ok;$('meName').onkeydown=e=>{if(e.key==='Enter')ok()};if($('meDel'))$('meDel').onclick=()=>{S.name='';meEdit=false;save();all()};
+ }else{const h=new Date().getHours();m.innerHTML=`<b>${esc(c)}、${h<10?'おはようございます':h<18?'こんにちは':'おつかれさまです'}</b><button class="sm" id="meChg" aria-label="呼び名を変える">呼び名を変える</button>`;$('meChg').onclick=()=>{meEdit=true;renderName();$('meName').focus()}}
+}
+function all(){renderName();renderTop();renderToday();renderMods();renderReflect();renderQuests();renderSaved()}
 all();renderMedia();
 renderMissing();
 $('missCopy').onclick=async()=>{const t=JSON.stringify(missingList(),null,1);$('missOut').hidden=false;$('missOut').value=t;$('missOut').select();try{await navigator.clipboard.writeText(t);toast('一覧をコピーしました')}catch(e){toast('下の欄から選んでコピーしてください')}};
