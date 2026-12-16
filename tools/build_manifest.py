@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """audio/manifest.json を作り直す。mp3 を追加・上書きしたら、push の前に必ず実行する。
-アプリと説明書は、このファイルにある音声だけを再生し、URL に ?v=<中身のハッシュ> を付けて読み込む。
+アプリと説明書は、このファイルにある音声の URL に ?v=<中身のハッシュ> を付けて読み込む。
 そのため、同じファイル名で上書きしても、ブラウザや GitHub Pages の古いキャッシュが使われない。"""
 import hashlib, json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent / 'audio'

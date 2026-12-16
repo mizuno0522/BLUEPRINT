@@ -255,7 +255,7 @@ function next(run){
  document.querySelectorAll('.say').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===cur.id));
  const s=document.querySelector(`[data-sec="${cur.sec}"]`);if(s&&Q.length+1>1)s.scrollIntoView({behavior:'smooth',block:'start'});
  const tts=()=>{if(run!==RUN)return;if(!SY){next(run);return}CH=chunks(cur.text);next(run)};
- (window.crypto&&crypto.subtle?hashOf(cur.text):Promise.reject()).then(h=>{if(run!==RUN)return;if(MAN&&!MAN[h]){tts();return}const a=new Audio('audio/'+h+'.mp3'+(MAN&&MAN[h]?'?v='+MAN[h]:''));AU=a;a.onended=()=>{if(AU===a){AU=null;tmr=setTimeout(()=>next(run),600)}};a.onerror=()=>{if(AU===a){AU=null;tts()}};a.play().catch(()=>{if(AU===a){AU=null;tts()}})}).catch(tts);
+ (window.crypto&&crypto.subtle?hashOf(cur.text):Promise.reject()).then(h=>{if(run!==RUN)return;const a=new Audio('audio/'+h+'.mp3'+(MAN&&MAN[h]?'?v='+MAN[h]:''));AU=a;a.onended=()=>{if(AU===a){AU=null;tmr=setTimeout(()=>next(run),600)}};a.onerror=()=>{if(AU===a){AU=null;tts()}};a.play().catch(()=>{if(AU===a){AU=null;tts()}})}).catch(tts);
 }
 NARR.forEach(n=>{const s=document.querySelector(`[data-sec="${n.sec}"]`);if(!s)return;const h=s.querySelector('h1,h2');if(!h)return;const b=document.createElement('button');b.className='say';b.dataset.n=n.id;b.setAttribute('aria-pressed','false');b.innerHTML='<span aria-hidden="true">▶</span> 聴く';b.title=n.label+'を読み上げる';b.onclick=()=>{if(b.getAttribute('aria-pressed')==='true'){stop();return}play([n])};h.after(b)});
 $('sayAll').onclick=()=>play(NARR);

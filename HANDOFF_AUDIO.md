@@ -1,6 +1,6 @@
 # 読み上げ音声の生成（引き継ぎ）
 
-> **重要**：mp3 を追加・上書きしたら、push の前に必ず `python3 tools/build_manifest.py` を実行してください。アプリと説明書は `audio/manifest.json` に載っている音声だけを、中身のハッシュ付きの URL（`?v=...`）で再生します。上書きしたファイルもキャッシュに邪魔されずにすぐ反映されます。
+> **重要**：mp3 を追加・上書きしたら、push の前に必ず `python3 tools/build_manifest.py` を実行してください。アプリと説明書は `audio/manifest.json` に載っている音声を、中身のハッシュ付きの URL（`?v=...`）で再生します。上書きしたファイルもキャッシュに邪魔されずにすぐ反映されます。
 
 「届けたい体験ノート」の読み上げを、Irodori TTS で作った自然な音声ファイルに置き換えるための手順です。
 
@@ -87,7 +87,7 @@ print(len(items) - len(miss), '/', len(items), 'missing:', miss)
 3. commit して push します。Issue から生成した場合は、その Issue を閉じます。
 
 ```bash
-python3 tools/build_manifest.py   # 必須：audio/manifest.json を更新（これがないと新しい音声が再生されない）
+python3 tools/build_manifest.py   # 必須：audio/manifest.json を更新（上書きした音声がキャッシュで古いままになるのを防ぐ）
 git add audio/
 git commit -m "読み上げ音声を追加（Irodori TTS）"
 git push origin main
