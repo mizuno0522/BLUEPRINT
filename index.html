@@ -212,6 +212,12 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
   <div class="wrap">
    <div class="top"><h2>聴く・観る・読む</h2><button class="pri" id="commute">通勤モードで聴く</button></div>
    <p class="note">通勤モードは、今日のボックスとヒント、今週のクエスト、関連記事の要点を順番に読み上げます。ポッドキャストや動画はリンク先で再生します。</p>
+   <details class="card" style="margin-top:12px"><summary>読み上げの声と速さ</summary>
+    <div class="row"><div><label for="voiceSel">声</label><select id="voiceSel"></select></div><div style="flex:0 1 200px"><label for="rateSel">速さ</label><select id="rateSel"><option value="0.85">ゆっくり</option><option value="1">ふつう</option><option value="1.2">はやめ</option><option value="1.4">とてもはやい</option></select></div></div>
+    <div class="row" style="margin-top:10px"><button id="voiceTest">この声で試す</button></div>
+    <p class="note" style="margin-top:8px">声は、お使いの端末とブラウザに入っているものから選びます。名前に Natural、Online、Enhanced、Premium、Siri などが付く声は、ほかより自然に聞こえます。最初は、いちばん自然そうな声を自動で選んでいます。</p>
+    <p class="note">もっと自然にしたいとき：Windows なら Edge で開くと「Microsoft Nanami Online (Natural)」などの声が使えます。iPhone や Mac なら、設定の「アクセシビリティ」→「読み上げコンテンツ」→「声」から、日本語の拡張音声（Kyoko 拡張、O-ren など）を追加すると選べるようになります。</p>
+   </details>
    <div class="grid2" style="margin-top:12px">
     <div>
      <h3>ポッドキャスト</h3>
@@ -283,7 +289,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 </main>
 
 <footer class="band"><div class="wrap note">届けたい体験ノートは、マツダ株式会社のBLUEPRINTに着想を得た非公式・個人制作の試作です。マツダ株式会社の公式アプリ・公式サービスではありません。理念の文言とリンクは公開されている情報によります。記録はこの端末のブラウザの中だけに保存されます。</div></footer>
-<div class="player" id="player" hidden><span id="pNow">読み上げ中</span><select id="rate" aria-label="読み上げの速さ" style="width:auto;color:var(--ink)"><option value="0.9">ゆっくり</option><option value="1" selected>ふつう</option><option value="1.25">はやめ</option><option value="1.5">とてもはやい</option></select><button id="pSkip">次へ</button><button id="pStop">止める</button></div>
+<div class="player" id="player" hidden><span id="pNow">読み上げ中</span><select id="rate" aria-label="読み上げの速さ" style="width:auto;color:var(--ink)"><option value="0.85">ゆっくり</option><option value="1" selected>ふつう</option><option value="1.2">はやめ</option><option value="1.4">とてもはやい</option></select><button id="pSkip">次へ</button><button id="pStop">止める</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -436,20 +442,27 @@ const colOf=id=>{let i=0;for(const r of LAY()){const cs=BH.slice(i,i+r.n);const 
 const tried=()=>{const m={};S.acts.forEach(a=>{m[a.b]=m[a.b]||[];m[a.b].push(a.f);if(CXID.includes(a.f)){m[a.f]=m[a.f]||[];m[a.f].push(a.b)}});return m};
 
 /* speech */
-const SY=window.speechSynthesis;let Q=[];
+const SY=window.speechSynthesis;let Q=[],CH=[],cur=null,tmr=0;
+const vScore=v=>{const n=v.name;let x=0;if(/natural|online|neural/i.test(n))x+=50;if(/premium|enhanced|拡張|siri/i.test(n))x+=40;if(/google/i.test(n))x+=25;if(/nanami|keita|kyoko|o-ren|otoya|hattori/i.test(n))x+=10;if(v.localService===false)x+=5;if(/compact|eloquence/i.test(n))x-=30;return x};
+const jaVoices=()=>(SY?SY.getVoices():[]).filter(v=>/^ja/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a));
+function pickVoice(lang){const all=SY?SY.getVoices():[];if(/^ja/.test(lang)){const L=jaVoices();return L.find(v=>v.voiceURI===S.voice)||L[0]||null}const L=all.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.slice(0,2))).sort((a,b)=>vScore(b)-vScore(a));return L[0]||null}
+function fillVoices(){const L=jaVoices();const sel=$('voiceSel');if(!sel)return;sel.innerHTML=L.length?L.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${vScore(v)>=40?'（自然）':''}</option>`).join(''):'<option value="">日本語の声が見つかりません</option>';const pv=pickVoice('ja-JP');if(pv)sel.value=pv.voiceURI}
+function chunks(t){const out=[];String(t).replace(/\s+/g,' ').split(/(?<=[。！？!?])/).forEach(x=>{x=x.trim();if(!x||/^[。、！？!?,.\s]+$/.test(x))return;if(x.length<=70){out.push(x);return}let buf='';x.split(/(?<=[、,])/).forEach(p=>{if((buf+p).length>70&&buf){out.push(buf);buf=''}buf+=p});if(buf)out.push(buf)});return out}
+function halt(){clearTimeout(tmr);if(cur&&cur._u)cur._u._x=1;SY&&SY.cancel()}
 function speakQueue(items){
  if(!SY||typeof SpeechSynthesisUtterance==='undefined'){toast('このブラウザは読み上げに対応していません');return}
- SY.cancel();Q=items.slice();$('player').hidden=false;next();
+ halt();Q=items.slice();CH=[];cur=null;$('player').hidden=false;$('rate').value=String(S.rate||1);next();
 }
 function next(){
- const it=Q.shift();if(!it){$('player').hidden=true;return}
- $('pNow').textContent='読み上げ中：'+it.label;
- const u=new SpeechSynthesisUtterance(it.text);u.lang=it.lang||'ja-JP';u.rate=+$('rate').value;
- u.onend=()=>{if(!$('player').hidden)next()};u.onerror=()=>{};
+ if(!CH.length){cur=Q.shift();if(!cur){$('player').hidden=true;return}$('pNow').textContent='読み上げ中：'+cur.label;CH=chunks(cur.text)}
+ const text=CH.shift();if(!text){next();return}
+ const u=new SpeechSynthesisUtterance(text);const lang=cur.lang||'ja-JP';u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;u.rate=+$('rate').value;u.pitch=1;
+ const gap=CH.length?(/[。！？!?]$/.test(text)?260:120):600;
+ u.onend=()=>{if(u._x)return;if(!$('player').hidden)tmr=setTimeout(next,gap)};u.onerror=()=>{};cur._u=u;
  try{SY.speak(u)}catch(e){toast('読み上げを開始できませんでした')}
 }
-$('pSkip').onclick=()=>{SY&&SY.cancel()};
-$('pStop').onclick=()=>{Q=[];$('player').hidden=true;SY&&SY.cancel()};
+$('pSkip').onclick=()=>{halt();CH=[];next()};
+$('pStop').onclick=()=>{halt();Q=[];CH=[];$('player').hidden=true};
 
 /* 4x4 grid */
 const LDEF=ROWS.map((r,i)=>({h:r.n,en:r.en,n:4,cx:i===0?1:0}));
@@ -594,6 +607,11 @@ $('principles').innerHTML=PRIN.map(p=>`<div><h3>${esc(p[0])}</h3><p>${esc(p[1])}
 
 function all(){renderTop();renderToday();renderMods();renderReflect();renderQuests();renderSaved()}
 all();renderMedia();
+$('rate').onchange=()=>{S.rate=+$('rate').value;$('rateSel').value=String(S.rate);save()};
+$('rateSel').value=String(S.rate||1);$('rateSel').onchange=()=>{S.rate=+$('rateSel').value;save()};
+$('voiceSel').onchange=()=>{S.voice=$('voiceSel').value;save()};
+if(SY){fillVoices();try{SY.addEventListener('voiceschanged',fillVoices)}catch(e){SY.onvoiceschanged=fillVoices}}
+$('voiceTest').onclick=()=>speakQueue([{label:'声のテスト',text:'おはようございます。今日も、届けたい体験をひとつ試してみましょう。どんな体験が届いたか、帰りにスタンプで残してくださいね。'}]);
 }
 </script>
 </body>
