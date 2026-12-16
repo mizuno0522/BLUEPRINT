@@ -78,6 +78,9 @@ p{margin:0 0 10px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:4px 0 6px}
 .seg button{border:0;background:transparent;font-weight:700;font-size:14px;padding:6px 4px;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--cy);color:#06223f}
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#mgrid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+#mgrid.one{grid-template-columns:minmax(0,1fr)}
 .mini16{display:grid;gap:4px;margin-top:6px}
 .mini16 .mr{display:grid;grid-template-columns:4.6em 1fr;gap:4px;align-items:stretch}
 .mini16 .mh{font-size:11px;color:var(--mute);display:flex;align-items:center;line-height:1.25}
@@ -157,9 +160,17 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 </style>
 </head>
 <body>
-<header class="band">
+<header class="band" style="padding-bottom:10px">
  <div class="wrap">
   <div class="top"><h1>届けたい体験ノート</h1><span class="tag">非公式・個人制作の試作</span></div>
+ </div>
+</header>
+
+<nav><div class="wrap" role="tablist" id="tabs"></div></nav>
+
+<main>
+ <section class="band" id="home" data-tab="今日">
+ <div class="wrap">
   <p class="note" style="margin-top:6px">「したい」を、かなえる毎日に。理念を覚えるより、やってみて感じる。パーパス・プロミス・バリューズ（PPV）から広がる16のボックスを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリの試作です。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。 <a href="guide.html" target="_blank" rel="noopener">使い方を見る</a></p>
   <div class="hero">
    <div>
@@ -208,11 +219,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
    </div>
   </div>
  </div>
-</header>
-
-<nav><div class="wrap" role="tablist" id="tabs"></div></nav>
-
-<main>
+ </section>
  <section class="band" id="modules" data-tab="16ボックス">
   <div class="wrap">
    <h2>パーパスから広がる16のボックス</h2>
@@ -248,6 +255,16 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
   </div>
  </section>
 
+ <section class="band" id="quest" data-tab="対話クエスト">
+  <div class="wrap">
+   <div class="top"><h2>今週の対話クエスト</h2>
+    <div style="flex:0 1 260px"><label for="role">自分の立場</label><select id="role"><option value="m">メンバー</option><option value="l">管理職・リーダー</option></select></div>
+   </div>
+   <p class="note">職場や暮らしの中で試す、少し大きめのお題です。管理職を選ぶと、支援役に回るクエストが加わります。</p>
+   <div class="cards" id="quests"></div>
+  </div>
+ </section>
+
  <section class="band" id="listen" data-tab="聴く・観る・読む">
   <div class="wrap">
    <div class="top"><h2>聴く・観る・読む</h2><button class="pri" id="commute">通勤モードで聴く</button></div>
@@ -266,33 +283,26 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <textarea id="missOut" readonly hidden style="margin-top:8px;font-size:13px" aria-label="音声がない文章の一覧"></textarea>
    </div>
    <div class="row" style="margin-top:10px"><button id="missScan">すべての決まった文章について、音声ファイルがあるか調べる</button></div>
-   <div class="grid2" style="margin-top:12px">
-    <div>
-     <h3>ポッドキャスト</h3>
+   <div class="seg seg4" id="mkind" role="group" aria-label="種類でしぼりこむ" style="margin-top:14px"><button data-k="">すべて</button><button data-k="pod">聴く</button><button data-k="vid">観る</button><button data-k="art">読む</button></div>
+   <div class="grid2" id="mgrid" style="margin-top:12px">
+    <div data-kind="pod">
+     <h3>聴く：ポッドキャスト</h3>
      <div class="row" style="margin-bottom:10px"><div><label for="podF">番組</label><select id="podF"><option value="">2番組すべて</option><option>マツダ つくりたいラジオ</option><option>9ジラジ マツダしごトーク</option></select></div></div>
      <ul class="media" id="pods"></ul>
     </div>
-    <div>
-     <h3>動画（役員が話している回など）</h3>
+    <div data-kind="vid">
+     <h3>観る：動画（役員が話している回など）</h3>
      <ul class="media" id="vids"></ul>
-     <h3 style="margin-top:18px">関連記事</h3>
+    </div>
+    <div data-kind="art">
+     <h3>読む：関連記事</h3>
      <ul class="media" id="arts"></ul>
-     <p class="note" style="margin-top:8px">どれも公開されている実在のページです。ボックスとの結びつけは試作としての仮のもので、動画の再生位置の指定は内容を確認してから加える予定です。</p>
     </div>
    </div>
+   <p class="note" style="margin-top:8px">どれも公開されている実在のページです。ボックスとの結びつけは試作としての仮のもので、動画の再生位置の指定は内容を確認してから加える予定です。</p>
   </div>
  </section>
 
-
- <section class="band" id="quest" data-tab="対話クエスト">
-  <div class="wrap">
-   <div class="top"><h2>今週の対話クエスト</h2>
-    <div style="flex:0 1 260px"><label for="role">自分の立場</label><select id="role"><option value="m">メンバー</option><option value="l">管理職・リーダー</option></select></div>
-   </div>
-   <p class="note">職場や暮らしの中で試す、少し大きめのお題です。管理職を選ぶと、支援役に回るクエストが加わります。</p>
-   <div class="cards" id="quests"></div>
-  </div>
- </section>
 
  <section class="band" id="about" data-tab="しくみ・引き継ぎ">
   <div class="wrap">
@@ -665,7 +675,7 @@ function renderMods(){
 }
 $('modules').onclick=e=>{
  if(e.target.id==='ppvSpeak'){speakQueue([{label:'理念',parts:[P('ppv')]}]);return}
- const g=e.target.closest('[data-go]');if(g){S.sel=g.dataset.go;S.sug=0;save();renderToday();$('today').scrollIntoView({block:'start'});return}
+ const g=e.target.closest('[data-go]');if(g){S.sel=g.dataset.go;S.sug=0;save();renderToday();show('home');$('today').scrollIntoView({block:'start'});return}
  const s=e.target.closest('[data-say]');if(s){const b=mod(s.dataset.say);speakQueue([{label:b.n,parts:[P('box_'+b.id),...b.s.map((h,i)=>P(`hint_${b.id}_${i}`))]}])}
 };
 
@@ -692,7 +702,9 @@ $('doReflect').onclick=()=>{const ws=weekStart(),r=S.reflect[ws]||{};if(!r.mo&&S
 
 /* media */
 function li(m){return `<li><div class="k">${esc(m.k||m.s)}</div><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>${m.d?`<div class="note">${esc(m.d)}</div>`:''}${m.m&&m.m.length?`<div class="note">つながるボックス：${m.m.map(x=>esc(mod(x).n)).join('、')}</div>`:''}${m.r?`<button class="sm" data-read="${esc(m.u)}" style="margin-top:6px">要点を読み上げ</button>`:''}</li>`}
-function renderMedia(){const f=$('podF').value;$('pods').innerHTML=PODS.filter(p=>!f||p.s===f).map(li).join('');$('vids').innerHTML=VIDS.map(li).join('');$('arts').innerHTML=ARTS.map(li).join('')}
+function applyKind(){const k=S.mkind||'';$('mkind').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('mgrid').querySelectorAll('[data-kind]').forEach(d=>d.hidden=!!k&&d.dataset.kind!==k);$('mgrid').classList.toggle('one',!!k)}
+$('mkind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.mkind=b.dataset.k;save();applyKind()};
+function renderMedia(){applyKind();const f=$('podF').value;$('pods').innerHTML=PODS.filter(p=>!f||p.s===f).map(li).join('');$('vids').innerHTML=VIDS.map(li).join('');$('arts').innerHTML=ARTS.map(li).join('')}
 $('podF').onchange=renderMedia;
 $('arts').onclick=e=>{const b=e.target.closest('[data-read]');if(!b)return;const i=ARTS.findIndex(x=>x.u===b.dataset.read),a=ARTS[i];speakQueue([{label:a.t,parts:[P('art_'+i)]}])};
 $('commute').onclick=()=>{const b=mod(S.sel),ar=mediaFor(b.id).filter(m=>m.kind==='読む'&&m.r)[0]||ARTS[0],qs=QUESTS.filter(q=>q.r==='all'||q.r===S.role);
@@ -732,7 +744,7 @@ $('reset').onclick=()=>{undoS=JSON.parse(JSON.stringify(S));S=seed();applyNames(
 const secs=[...document.querySelectorAll('main section')];
 $('tabs').innerHTML=secs.map(s=>`<button role="tab" data-t="${s.id}">${esc(s.dataset.tab)}</button>`).join('');
 function show(id){if(!secs.some(s=>s.id===id))id=secs[0].id;secs.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id))}
-$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;show(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(_){}};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;show(b.dataset.t);const nt=document.querySelector('nav').offsetTop;if(scrollY>nt)scrollTo(0,nt);try{history.replaceState(null,'','#'+b.dataset.t)}catch(_){}};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
 
