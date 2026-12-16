@@ -920,9 +920,11 @@ let meEdit=false;
 function renderName(){
  const c=callName();document.querySelectorAll('.who').forEach(e=>e.textContent=c?c+'、':'');
  const m=$('me');if(!m)return;
- if(meEdit||!c){m.innerHTML=`<label for="meName">${c?'呼び名を変える':'あなたの呼び名'}</label><input id="meName" maxlength="12" autocomplete="nickname" placeholder="例：ゲスト" value="${esc(S.name||'')}"><button class="sm" id="meOk">${c?'これにする':'問いかけに使う'}</button>${c?'<button class="sm" id="meDel">名前を消す</button>':''}<span class="note" style="flex-basis:100%">問いかけが、あなた宛てになります。名前はこの端末の中だけに保存されます。</span>`;
-  const ok=()=>{S.name=$('meName').value.trim().slice(0,12);meEdit=false;save();all()};
-  $('meOk').onclick=ok;$('meName').onkeydown=e=>{if(e.key==='Enter')ok()};if($('meDel'))$('meDel').onclick=()=>{S.name='';meEdit=false;save();all()};
+ if(meEdit||!c){m.innerHTML=`<label for="meName">あなたの呼び名</label><input id="meName" maxlength="12" autocomplete="nickname" enterkeyhint="done" placeholder="例：ゲスト" value="${esc(S.name||'')}"><span class="note" style="flex-basis:100%">入れるとすぐ、問いかけがあなた宛てになります。消せば元に戻ります。名前はこの端末の中だけに保存されます。</span>`;
+  const inp=$('meName');
+  inp.oninput=()=>{S.name=inp.value.trim().slice(0,12);save();const k=callName();document.querySelectorAll('.who').forEach(e=>e.textContent=k?k+'、':'');renderToday()};
+  const done=()=>{meEdit=false;if(callName())renderName()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){inp.blur()}};inp.onblur=done;
  }else{const h=new Date().getHours();m.innerHTML=`<b>${esc(c)}、${h<10?'おはようございます':h<18?'こんにちは':'おつかれさまです'}</b><button class="sm" id="meChg" aria-label="呼び名を変える">呼び名を変える</button>`;$('meChg').onclick=()=>{meEdit=true;renderName();$('meName').focus()}}
 }
 function all(){renderName();renderTop();renderToday();renderMods();renderReflect();renderQuests();renderSaved()}
