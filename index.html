@@ -158,10 +158,11 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div id="lv" style="margin-bottom:12px"></div>
     <div class="card" id="today">
      <h3 id="tTitle">今日の1アクション</h3>
-     <div class="step"><i>0</i>今日、誰かに届けたい体験は？</div>
+     <div class="step"><i>0</i>縦の列を選ぶ：今日、誰かに届けたい体験は？</div>
      <div class="wish" id="wish"></div>
      <p class="note" id="wishNote" style="margin:4px 0 0"></p>
-     <div class="step"><i>1</i>そのために試すボックスを選ぶ</div>
+     <div class="step"><i>1</i>その列のボックスを選ぶ（行動・風土・リーダーシップ）</div>
+     <p class="note" id="picksNote" style="margin:0 0 6px"></p>
      <div class="picks" id="picks"></div>
      <div class="row" style="margin-top:6px"><div><label for="anyMod">ほかのボックスから選ぶ</label><select id="anyMod"></select></div></div>
      <div class="step"><i>2</i>やってみる</div>
@@ -557,6 +558,7 @@ function picks(){
  const tr=tried(),wk=Math.floor(Date.now()/864e5);
  return AROWS.map((v,i)=>{const list=BH.filter(b=>b.v===v.id);const fresh=list.filter(b=>!tr[b.id]);const pool=fresh.length?fresh:list;return pool[(wk+i)%pool.length]});
 }
+function colBoxes(cx){const c=colOf(cx);return AROWS.map(v=>BH.find(b=>b.v===v.id&&colOf(b.id)===c)).filter(Boolean)}
 function weekStars(){const ws=weekStart();return Object.keys(S.stars||{}).filter(d=>d>=ws).length}
 function renderToday(){
  const wv=(S.wish||{})[day()];
@@ -564,8 +566,10 @@ function renderToday(){
  $('wishNote').textContent=wv?((S.stars||{})[day()]?'今日の「したい」はかないました。':`やってみて「${feel(wv).n}」が届いたら、今日の「したい」がかなって★がひとつ増えます。`):'あれもこれもでなくていい。今日はひとつだけ選んでみましょう。';
  const done=S.days.includes(day());
  $('tTitle').textContent=done?'今日も記録できました。もう1つ試してもOK':'今日の1アクション';
- const P=picks();if(!BH.some(b=>b.id===S.sel&&b.v!=='cx'))S.sel=P[0].id;
- $('picks').innerHTML=P.map(b=>`<button class="pick" aria-pressed="${b.id===S.sel}" data-b="${b.id}"><small>${esc(val(b.v).n)}</small><b>${esc(b.n)}</b></button>`).join('');
+ const P=wv?colBoxes(wv):picks();if(!BH.some(b=>b.id===S.sel&&b.v!=='cx'))S.sel=P[0].id;
+ const trd=tried();
+ $('picksNote').textContent=wv?`「${mod(wv).n}」の列を支える3つです。どれか1つを選びましょう。`:'先に上で縦の列（届けたい体験）を選ぶと、その列のボックスに入れ替わります。今はおすすめを表示中。';
+ $('picks').innerHTML=P.map(b=>`<button class="pick" aria-pressed="${b.id===S.sel}" data-b="${b.id}"><small>${esc(val(b.v).n)}${trd[b.id]?'':'・まだ試していない'}</small><b>${esc(b.n)}</b></button>`).join('');
  $('anyMod').innerHTML=AROWS.map(v=>`<optgroup label="${esc(v.n)}">${BH.filter(b=>b.v===v.id).map(b=>`<option value="${b.id}" ${b.id===S.sel?'selected':''}>${esc(b.n)}</option>`).join('')}</optgroup>`).join('');
  const b=mod(S.sel);
  $('sugg').innerHTML=b.s.map((s,i)=>`<button aria-pressed="${i===S.sug}" data-s="${i}">${esc(s)}</button>`).join('');
