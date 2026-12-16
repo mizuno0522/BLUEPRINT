@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>届けたい体験ノート</title>
-<meta name="claude:search" content="マツダのBLUEPRINTに着想を得て、風土改革を日々の体験として楽しむための、ゲーミフィケーション型Webアプリの試作です。パーパス・プロミス・バリューズと、4×4のマスに並ぶ16のボックスを毎日ひとつ試し、感じたことを気持ちスタンプで1タップ記録し、週に一度ふりかえります。ポッドキャストや動画・記事へのリンク、長文の読み上げ、端末間の引き継ぎもあります。青写真のような青い方眼の画面です。">
+<meta name="claude:search" content="マツダのBLUEPRINTに着想を得て、風土改革を日々の体験として楽しむための、ゲーミフィケーション型Webアプリです。パーパス・プロミス・バリューズと、4×4のマスに並ぶ16のボックスを毎日ひとつ試し、感じたことを気持ちスタンプで1タップ記録し、週に一度ふりかえります。ポッドキャストや動画・記事へのリンク、長文の読み上げ、端末間の引き継ぎもあります。青写真のような青い方眼の画面です。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
@@ -183,7 +183,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 <body>
 <header class="band" style="padding-bottom:10px">
  <div class="wrap">
-  <div class="top"><h1>届けたい体験ノート</h1><div class="hdr"><span class="tag">非公式・個人制作の試作</span><a class="howto" href="guide.html" target="_blank" rel="noopener"><span aria-hidden="true">？</span> 使い方</a></div></div>
+  <div class="top"><h1>届けたい体験ノート</h1><div class="hdr"><span class="tag">非公式・個人制作</span><a class="howto" href="guide.html" target="_blank" rel="noopener"><span aria-hidden="true">？</span> 使い方</a></div></div>
  </div>
 </header>
 
@@ -192,7 +192,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 <main>
  <section class="band" id="home" data-tab="今日">
  <div class="wrap">
-  <p class="note" style="margin-top:6px">「したい」を、かなえる毎日に。理念を覚えるより、やってみて感じる。パーパス・プロミス・バリューズ（PPV）から広がる16のボックスを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリの試作です。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。 <a href="guide.html" target="_blank" rel="noopener">使い方を見る</a></p>
+  <p class="note" style="margin-top:6px">「したい」を、かなえる毎日に。理念を覚えるより、やってみて感じる。パーパス・プロミス・バリューズ（PPV）から広がる16のボックスを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリです。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。 <a href="guide.html" target="_blank" rel="noopener">使い方を見る</a></p>
   <div class="hero">
    <div>
     <div class="ppvb"><div class="pp"><small>Purpose パーパス</small>前向きに今日を生きる人の輪を広げる</div><div class="pm"><small>Promise 私たちの提供するもの</small><b>いきいきとする体験をお届けする</b><span>どこへでも行けて、新たな出逢いがあって、好奇心、活力、感動、そして歓びが生まれる</span></div><div class="vals" id="vals"></div></div>
@@ -300,16 +300,19 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div class="row"><div><label for="voiceSel">声</label><select id="voiceSel"></select></div><div style="flex:0 1 200px"><label for="rateSel">速さ</label><select id="rateSel"><option value="0.85">ゆっくり</option><option value="1">ふつう</option><option value="1.2">はやめ</option><option value="1.4">とてもはやい</option></select></div></div>
     <div class="row" style="margin-top:10px"><button id="voiceTest">この声で試す</button></div>
     <p class="note" style="margin-top:8px">声は、お使いの端末とブラウザに入っているものから選びます。名前に Natural、Online、Enhanced、Premium、Siri などが付く声は、ほかより自然に聞こえます。最初は、いちばん自然そうな声を自動で選んでいます。</p>
-    <p class="note">いちばん自然なのは、あらかじめ作っておいた音声ファイルです。文章ごとに音声ファイルがあればそれを再生し、なければこの声で読み上げます。</p>
+    <p class="note">用意してある音声がある文章はその声で、ない文章はここで選んだ声で読み上げます。</p>
     <p class="note">もっと自然にしたいとき：Windows なら Edge で開くと「Microsoft Nanami Online (Natural)」などの声が使えます。iPhone や Mac なら、設定の「アクセシビリティ」→「読み上げコンテンツ」→「声」から、日本語の拡張音声（Kyoko 拡張、O-ren など）を追加すると選べるようになります。</p>
    </details>
+   <details style="margin-top:12px"><summary>音声がまだない文章を知らせる</summary>
+   <p class="note">一部の文章は、まだ音声が用意されていないため、端末の声で読み上げています。下のボタンで、音声がない文章を調べて作者に知らせることができます。</p>
    <div class="card" id="missBox" style="margin-top:12px" hidden>
     <h3>音声ファイルがまだない文章：<span id="missN">0</span>件</h3>
-    <p class="note">これらはブラウザの声で読み上げています。生成を依頼して音声ファイルが入ると、次からは自然な声で再生されます。</p>
-    <div class="row"><a class="pri lnk" id="missIssue" href="#" target="_blank" rel="noopener">GitHubで生成を依頼する</a><button id="missCopy">一覧をコピー</button><button id="missClear">一覧を空にする</button></div>
+    <p class="note">これらの文章は、いまは端末の声で読み上げています。知らせてもらえると、自然な音声を追加します。</p>
+    <div class="row"><a class="pri lnk" id="missIssue" href="#" target="_blank" rel="noopener">作者に知らせる（GitHub）</a><button id="missCopy">一覧をコピー</button><button id="missClear">一覧を空にする</button></div>
     <textarea id="missOut" readonly hidden style="margin-top:8px;font-size:13px" aria-label="音声がない文章の一覧"></textarea>
    </div>
-   <div class="row" style="margin-top:10px"><button id="missScan">すべての決まった文章について、音声ファイルがあるか調べる</button></div>
+   <div class="row" style="margin-top:10px"><button id="missScan">音声がまだない文章を調べる</button></div>
+   </details>
    <div class="seg seg4" id="mkind" role="group" aria-label="種類でしぼりこむ" style="margin-top:14px"><button data-k="">すべて</button><button data-k="pod">聴く</button><button data-k="vid">観る</button><button data-k="art">読む</button></div>
    <div class="grid2" id="mgrid" style="margin-top:12px">
     <div data-kind="pod">
@@ -326,7 +329,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
      <ul class="media" id="arts"></ul>
     </div>
    </div>
-   <p class="note" style="margin-top:8px">どれも公開されている実在のページです。ボックスとの結びつけは試作としての仮のもので、動画の再生位置の指定は内容を確認してから加える予定です。</p>
+   <p class="note" style="margin-top:8px">どれも公開されているページへのリンクです。各ボックスとの組み合わせは、このアプリが選んだおすすめです。</p>
   </div>
  </section>
 
@@ -337,15 +340,15 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
    <div class="grid2">
     <div class="card">
      <h3>この端末に自動で保存</h3>
-     <p>記録は操作のたびに、このブラウザの中（localStorage）に自動で保存されます。同じ端末・同じブラウザで開けば続きから使えます。サーバーには送りません。</p>
+     <p>記録は操作のたびに、このブラウザの中に自動で保存されます。同じ端末・同じブラウザで開けば続きから使えます。サーバーには送りません。</p>
      <p class="note">最終保存：<span id="saved">まだありません</span></p>
      <h3 style="margin-top:14px">ほかの端末へ書き出す</h3>
-     <div class="row"><button id="exFile">ファイルに保存（JSON）</button><button id="exCode">引き継ぎコードをコピー</button></div>
+     <div class="row"><button id="exFile">ファイルに保存</button><button id="exCode">引き継ぎコードをコピー</button></div>
      <textarea id="codeOut" readonly style="margin-top:8px;font-size:13px" aria-label="引き継ぎコード"></textarea>
     </div>
     <div class="card">
      <h3>ほかの端末から読み込む</h3>
-     <label for="imFile">JSONファイルを選ぶ</label><input type="file" id="imFile" accept=".json,application/json">
+     <label for="imFile">保存したファイルを選ぶ</label><input type="file" id="imFile" accept=".json,application/json">
      <label for="codeIn">または引き継ぎコードを貼り付ける</label><textarea id="codeIn" style="font-size:13px"></textarea>
      <button class="pri" id="imCode" style="margin-top:8px">コードを読み込む</button>
      <p class="note" style="margin-top:8px">読み込むと、この端末の記録は読み込んだ内容に置き換わります。直前の状態は「元に戻す」で1回だけ戻せます。</p>
@@ -353,7 +356,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     </div>
    </div>
 
-   <h2 style="margin-top:32px">夢中になれる理由のしくみ <button class="sm" data-say="prin_0,prin_1,prin_2,prin_3,prin_4,prin_5,prin_6,prin_7,prin_8,prin_9" data-label="しくみ">読み上げ</button></h2>
+   <h2 style="margin-top:32px">このアプリが大切にしていること <button class="sm" data-say="prin_0,prin_1,prin_2,prin_3,prin_4,prin_5,prin_6,prin_7,prin_8,prin_9" data-label="しくみ">読み上げ</button></h2>
    <div class="pr" id="principles"></div>
    <h3 style="margin-top:24px">風土改革の段階とこのアプリの役割 <button class="sm" data-say="phase" data-label="風土改革の段階">読み上げ</button></h3>
    <div class="phase">
@@ -362,18 +365,18 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div><b>定着</b><br><span class="note">ふりかえりを職場の対話や制度につなげる</span></div>
    </div>
 
-   <details style="margin-top:20px"><summary>16ボックスの図を元の図どおりに書き換える</summary>
-    <p class="note">ふだんは書き換える必要はありません。自分の職場の言葉に置き換えたいときなどに使います。1行が図の1段です。いちばん上の行が「届けたい体験」の段、その下が顧客体験を支える段です。各行は「左の見出し｜マス、マス、マス」の形で書きます。マスは全部で16個にしてください。記録はマスの順番ごとに引き継がれます。</p>
+   <details style="margin-top:20px"><summary>ボックスの名前を、自分の職場の言葉に変える</summary>
+    <p class="note">そのままでも使えます。チームでふだん使っている言葉にしたいときだけ、名前を書き換えてください。1行が図の1段で、「段の見出し｜ボックス、ボックス、ボックス、ボックス」の形です。いちばん上の行は「届けたい体験」の段です。ボックスは全部で16個にしてください。これまでの記録は、そのまま引き継がれます。</p>
     <textarea id="layoutIn" style="min-height:220px"></textarea>
-    <div class="row" style="margin-top:8px"><button class="pri" id="saveLayout">図を書き換える</button><button id="resetLayout">もとの図に戻す</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="saveLayout">この名前にする</button><button id="resetLayout">もとの名前に戻す</button></div>
    </details>
    <p class="note" style="margin-top:12px">16ボックスの並び、段の見出し、英語名は、マツダ統合報告書2024（59〜60ページ）に載っている「MC BLUEPRINT」の図に合わせています。日本語名は、公開されている講演資料の図に載っている正式な名前に合わせています。説明文とヒントはこのアプリの独自のものです。</p>
-   <details><summary>試作データを消して最初からやり直す</summary><button id="reset">この端末の記録をリセット</button></details>
+   <details><summary>記録を消して、はじめからやり直す</summary><p class="note">この端末の記録をすべて消します。消したあとでも、1回だけ元に戻せます。</p><button id="reset">記録を消す</button></details>
   </div>
  </section>
 </main>
 
-<footer class="band"><div class="wrap note">届けたい体験ノートは、マツダ株式会社のBLUEPRINTに着想を得た非公式・個人制作の試作です。マツダ株式会社の公式アプリ・公式サービスではありません。理念の文言とリンクは公開されている情報によります。記録はこの端末のブラウザの中だけに保存されます。</div></footer>
+<footer class="band"><div class="wrap note">届けたい体験ノートは、マツダ株式会社のBLUEPRINTに着想を得た、非公式・個人制作のアプリです。マツダ株式会社の公式アプリ・公式サービスではありません。理念の文言とリンクは公開されている情報によります。記録はこの端末のブラウザの中だけに保存されます。</div></footer>
 <div class="player" id="player" hidden><span id="pNow">読み上げ中</span><select id="rate" aria-label="読み上げの速さ" style="width:auto;color:var(--ink)"><option value="0.85">ゆっくり</option><option value="1" selected>ふつう</option><option value="1.2">はやめ</option><option value="1.4">とてもはやい</option></select><button id="pSkip">次へ</button><button id="pStop">止める</button></div>
 <div class="sheet" id="meetSheet" hidden role="dialog" aria-modal="true" aria-labelledby="meetQ">
  <div class="sheet-in">
@@ -872,11 +875,11 @@ function layoutText(){let i=0;return LAY().map(r=>{const t=r.h+'｜'+BH.slice(i,
 $('layoutIn').value=layoutText();
 $('saveLayout').onclick=()=>{
  const lines=$('layoutIn').value.split('\n').map(x=>x.trim()).filter(Boolean);const L=[],names=[];
- for(const ln of lines){const k=ln.split(/[｜|]/);if(k.length<2){toast('「見出し｜マス、マス」の形で書いてください');return}const cs=k.slice(1).join('｜').split(/[、,，]/).map(x=>x.trim()).filter(Boolean);if(!cs.length){toast('マスのない行があります');return}L.push({h:k[0].trim(),n:cs.length});names.push(...cs)}
- if(names.length!==16){toast('マスは16個にしてください（いま'+names.length+'個）');return}
- if(L[0])L[0].cx=1;S.layout=L;S.names=names;applyNames();save();all();$('layoutIn').value=layoutText();toast('図を書き換えました')};
-$('resetLayout').onclick=()=>{S.layout=null;S.names=null;applyNames();save();all();$('layoutIn').value=layoutText();toast('もとの図に戻しました')};
-$('reset').onclick=()=>{undoS=JSON.parse(JSON.stringify(S));S=seed();applyNames();save();all();$('undoIm').hidden=false;toast('リセットしました（元に戻すこともできます）')};
+ for(const ln of lines){const k=ln.split(/[｜|]/);if(k.length<2){toast('「段の見出し｜ボックス、ボックス」の形で書いてください');return}const cs=k.slice(1).join('｜').split(/[、,，]/).map(x=>x.trim()).filter(Boolean);if(!cs.length){toast('ボックスが1つもない行があります');return}L.push({h:k[0].trim(),n:cs.length});names.push(...cs)}
+ if(names.length!==16){toast('ボックスは16個にしてください（いま'+names.length+'個）');return}
+ if(L[0])L[0].cx=1;S.layout=L;S.names=names;applyNames();save();all();$('layoutIn').value=layoutText();toast('ボックスの名前を変えました')};
+$('resetLayout').onclick=()=>{S.layout=null;S.names=null;applyNames();save();all();$('layoutIn').value=layoutText();toast('もとの名前に戻しました')};
+$('reset').onclick=()=>{undoS=JSON.parse(JSON.stringify(S));S=seed();applyNames();save();all();$('undoIm').hidden=false;toast('記録を消しました（元に戻すこともできます）')};
 
 /* tabs */
 const secs=[...document.querySelectorAll('main section')];
