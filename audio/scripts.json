@@ -1,7 +1,6 @@
 {
  "version": 2,
  "hash": "SHA-256 of the UTF-8 text (Unicode NFC, trimmed), first 12 hex characters",
- "voice_note": "落ち着いた、やさしい日本語の声。全ファイルで同じ声にそろえる。",
  "items": [
   {
    "id": "ppv",
