@@ -35,7 +35,7 @@ h = hashlib.sha256(unicodedata.normalize('NFC', text).strip().encode('utf-8')).h
 
 `text` はそのまま合成し、ファイル名には `file`（＝ハッシュ）を使ってください。
 
-`scripts.json` はアプリの中身から作っています。アプリの文章を変えたときは、`index.html#scripts-json`（説明書の文章は `guide.html#scripts-json`）をブラウザで開いてください。最新の文章一覧が表示されるので、上の式で `hash` と `file` を付けて `scripts.json` を更新します。
+`scripts.json` はアプリの中身から作っています。アプリや説明書の文章を変えたときは、リポジトリのルートで `node tools/build_scripts.js` を実行します（Playwright が必要）。`index.html#scripts-json` と `guide.html#scripts-json` から文章を集め、`hash`、`file`、`reading` を付けて `scripts.json` を作り直します。
 
 ## 2. Irodori TTS について（確認済みの範囲）
 
@@ -53,9 +53,11 @@ h = hashlib.sha256(unicodedata.normalize('NFC', text).strip().encode('utf-8')).h
 1. Irodori TTS の README に沿ってセットアップします。
 2. 声質の指定はありません。生成する環境の判断で選んでください。
    - 参照音声を使う場合は、自分の声か、利用が許可された声だけを使います。
-3. 各 `text` を合成して WAV を作ります。
-   - 読み間違えやすい語は、**合成に渡す文だけ**ひらがなにしてかまいません。ハッシュとファイル名は、元の `text` から作ったものを使います。
-     例：歓ぶ→よろこぶ、繋がり→つながり、歓び→よろこび、出逢い→であい、想い→おもい、馳せ→はせ、飽くなき→あくなき、主査→しゅさ。
+3. 各項目を合成して WAV を作ります。
+   - **項目に `reading` があれば、合成には `reading` を渡します。** なければ `text` を渡します。
+   - ハッシュとファイル名は、どちらの場合も `text` から作ったもの（項目の `hash`）を使います。`reading` を変えてもハッシュは変わりません。
+   - `reading` は `audio/readings.json` の規則から自動で付きます。英語名、記号（★）、数字と助数詞（1分、1タップ など）、読み間違えやすい漢字（出逢い、歓ぶ、想い、繋がり、心くばり など）が対象です。
+   - 規則にない語で誤読に気づいたら、`audio/readings.json` の `rules` に `["表記", "読み"]` を足し、`node tools/build_scripts.js` で `scripts.json` を作り直してから、その項目の mp3 を上書きで作り直します。
    - 絵文字で話し方を指定できる場合は、明るすぎない穏やかなトーンにします。
 4. MP3 に変換し、音量をそろえます。
 
