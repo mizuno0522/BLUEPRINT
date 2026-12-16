@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>風土ループ 試作</title>
+<meta name="claude:search" content="マツダのBLUEPRINTに着想を得て、風土改革を日々の体験として楽しむための、ゲーミフィケーション型Webアプリの試作です。パーパス・プロミス・バリューズから広がる16のモジュールを毎日ひとつ試し、感じたことを気持ちスタンプで1タップ記録し、週に一度ふりかえります。ポッドキャストや動画・記事へのリンク、長文の読み上げ、端末間の引き継ぎもあります。青写真のような青い方眼の画面です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#123a6b;--bg2:#0e2f58;--card:#1a4a82;--line:rgba(190,225,255,.18);--ink:#f3f8ff;--mute:#b9cde6;--cy:#9fd8ff;--ac:#ff7a59}
+:root[data-theme=light]{--bg:#16457d;--bg2:#113a6a;--card:#1e5291}
+:root[data-theme=dark]{--bg:#0d2a4f;--bg2:#0a2142;--card:#143a68}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(rgba(190,225,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(190,225,255,.07) 1px,transparent 1px);
+background-size:80px 80px,80px 80px,16px 16px,16px 16px}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--cy)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);border-color:var(--ac);color:#2a0d02;font-weight:700}
+.sm{min-height:36px;padding:4px 12px;font-size:14px}
+input,select,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:72px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 12px}
+h3{margin:0 0 6px;font-size:18px;line-height:1.3}
+p{margin:0 0 10px}
+.note{font-size:13px;color:var(--mute)}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--ac);color:var(--ac);border-radius:99px;padding:2px 10px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start;margin-top:16px}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+svg.ppv{width:100%;aspect-ratio:1/1;max-height:540px;display:block}
+svg.ppv g[data-m]{cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.stat{border-top:2px solid var(--cy);padding-top:6px}
+.stat b{display:block;font-size:clamp(24px,4vw,34px);line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.card{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step{display:flex;gap:10px;align-items:center;margin:14px 0 6px;font-weight:700}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--cy);color:#06223f;font-size:14px;flex:none}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.picks{grid-template-columns:minmax(0,1fr)}}
+.pick{text-align:left;background:var(--bg2);display:flex;flex-direction:column;gap:2px;padding:10px}
+.pick small{font-size:12px;color:var(--mute)}
+.pick[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
+.sugg button{display:block;width:100%;text-align:left;margin:6px 0;background:var(--bg2)}
+.sugg button[aria-pressed=true]{border-color:var(--cy);box-shadow:inset 4px 0 0 var(--cy)}
+.feel{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.feel button{font-weight:700;padding:8px 6px;white-space:nowrap;display:flex;align-items:center;gap:8px;justify-content:center}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
+.mini{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg2);border-block:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
+nav button{flex:none;background:transparent;border-color:transparent}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg2);font-weight:700}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+@media(max-width:800px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.feed li{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.who{font-weight:700}
+.meta{font-size:13px;color:var(--mute)}
+.bh{display:inline-block;font-size:13px;background:var(--cy);color:#06223f;border-radius:6px;padding:0 8px;font-weight:700}
+.fs{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;border-radius:6px;padding:0 8px;color:#10233d}
+.bonus{color:var(--ac);font-size:14px;font-weight:700}
+.acts{display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mod{display:flex;flex-direction:column;gap:6px}
+.mod.got{border-color:var(--cy)}
+.mod .cnt{font-size:13px;color:var(--mute)}
+.vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:22px 0 10px;border-bottom:2px solid var(--cy);padding-bottom:6px}
+.vh h3{font-size:22px;margin:0}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.q.done{opacity:.6}
+.q .pt{color:var(--ac);font-weight:700}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.book{display:flex;flex-direction:column;gap:6px}
+.cover{height:84px;border-radius:10px;display:flex;align-items:flex-end;padding:10px;font-weight:900;line-height:1.15;color:#fff;font-size:17px}
+.book p{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.book.open p{display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>*{flex:1 1 180px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px;min-height:96px;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:13px}
+.week .today{border-color:var(--ac)}
+.week .dot{width:18px;height:18px}
+.bars div{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--cy)}
+.moment{display:grid;gap:8px}
+.moment button{text-align:left;background:var(--bg2)}
+.moment button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 4px 0 0 var(--ac)}
+.lvbar{height:10px;background:var(--bg2);border-radius:6px;overflow:hidden;margin-top:4px}.lvbar i{display:block;height:100%;background:var(--ac)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{border:1.5px dashed var(--line);border-radius:99px;padding:6px 12px;font-size:14px;color:var(--mute)}.badge.got{border:1.5px solid var(--ac);color:var(--ink);background:rgba(255,122,89,.15)}
+.media{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.media li{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.media .k{font-size:12px;color:var(--mute)}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg2);padding:10px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.player button{background:var(--bg2);color:var(--ink)}
+.player span{flex:1 1 200px;font-weight:700;font-size:15px}
+.pr{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.pr div{border-left:3px solid var(--cy);padding-left:12px}
+.phase{display:flex;flex-wrap:wrap}
+.phase div{flex:1 1 150px;padding:12px;border:1px solid var(--line);background:var(--bg2)}
+.phase .now{background:var(--ac);color:#2a0d02}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ac);color:#2a0d02;padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+footer{border-top:1px solid var(--line);padding-bottom:90px!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><h1>風土ループ</h1><span class="tag">非公式・個人制作の試作</span></div>
+  <p class="note" style="margin-top:6px">理念を覚えるより、やってみて感じる。パーパスから広がる16のモジュールを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリの試作です。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。</p>
+  <div class="hero">
+   <div>
+    <svg class="ppv" id="ppv" role="img" aria-label="パーパスを中心に、3つの価値観と16のモジュールが広がる図。試したモジュールは光る"></svg>
+    <p class="note" style="text-align:center">中心がパーパス、まわりが3つの価値観、外側の点が16のモジュール。試したモジュールが光ります。点を押すと詳しく見られます。</p>
+   </div>
+   <div>
+    <div class="stats">
+     <div class="stat"><b id="sTried">0/16</b><span>試したモジュール</span></div>
+     <div class="stat"><b id="sStreak">0日</b><span>連続日数（週1休みOK）</span></div>
+     <div class="stat"><b id="sFelt">0</b><span>感じた回数</span></div>
+    </div>
+    <div id="lv" style="margin-bottom:12px"></div>
+    <div class="card" id="today">
+     <h3 id="tTitle">今日の1アクション</h3>
+     <div class="step"><i>1</i>今日のモジュールを選ぶ</div>
+     <div class="picks" id="picks"></div>
+     <div class="row" style="margin-top:6px"><div><label for="anyMod">ほかのモジュールから選ぶ</label><select id="anyMod"></select></div></div>
+     <div class="step"><i>2</i>やってみる</div>
+     <div class="sugg" id="sugg"></div>
+     <div class="mini" id="tMedia"></div>
+     <div class="step"><i>3</i>やってみて、どう感じた？（押せば記録完了）</div>
+     <div class="feel" id="feel"></div>
+     <details style="margin-top:6px"><summary>ひとことを添える（書きたい人だけ）</summary>
+      <input id="actNote" maxlength="80" placeholder="例：思ったより相手がうれしそうだった">
+     </details>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav><div class="wrap" role="tablist" id="tabs"></div></nav>
+
+<main>
+ <section class="band" id="modules" data-tab="16モジュール">
+  <div class="wrap">
+   <h2>パーパスから広がる16のモジュール</h2>
+   <p id="ppvText"></p>
+   <p class="note">試すと「試した回数」と「そのとき感じたこと」がたまっていきます。モジュール名は「しくみ・引き継ぎ」タブで正式名に差し替えられます。</p>
+   <div id="modList"></div>
+  </div>
+ </section>
+
+
+ <section class="band" id="reflect" data-tab="ふりかえり">
+  <div class="wrap grid2">
+   <div>
+    <h2>今週、心はどう動いた？</h2>
+    <p class="note">書かなくても、押したスタンプが並ぶだけで1週間の体験が見えます。</p>
+    <div class="week" id="week"></div>
+    <div class="bars" id="feelBars" style="margin-top:14px"></div>
+   </div>
+   <div class="card">
+    <h3>週1回、1分のふりかえり</h3>
+    <p class="note">今週の記録から「いちばん心が動いた瞬間」を1つ選ぶだけです。選んだ瞬間は来週の自分へのメモになります。</p>
+    <div class="moment" id="moments"></div>
+    <label for="nextMod">来週もう一度試したいモジュール</label><select id="nextMod"></select>
+    <button class="pri" id="doReflect" style="margin-top:12px">ふりかえり完了（+20）</button>
+    <p class="bonus" id="reflectDone" style="margin-top:8px"></p>
+    <h3 style="margin-top:18px">バッジ</h3><div class="badges" id="badges"></div>
+   </div>
+  </div>
+  <div class="wrap" style="margin-top:24px">
+   <h3>3つの価値観の体験バランス（これまで）</h3>
+   <p class="note">少ない価値観のモジュールを来週試すと、体験がまんべんなく広がります。</p>
+   <div class="bars" id="teamBars"></div>
+   <h3 style="margin-top:20px">本棚の気づきメモ</h3>
+   <ul class="media" id="memos"></ul>
+  </div>
+ </section>
+
+ <section class="band" id="listen" data-tab="聴く・観る・読む">
+  <div class="wrap">
+   <div class="top"><h2>聴く・観る・読む</h2><button class="pri" id="commute">通勤モードで聴く</button></div>
+   <p class="note">通勤モードは、今日のモジュールとヒント、今週のクエスト、今週の1冊の紹介文を順番に読み上げます。ポッドキャストや動画はリンク先で再生します。</p>
+   <div class="grid2" style="margin-top:12px">
+    <div>
+     <h3>ポッドキャスト</h3>
+     <div class="row" style="margin-bottom:10px"><div><label for="podF">番組</label><select id="podF"><option value="">2番組すべて</option><option>マツダ つくりたいラジオ</option><option>9ジラジ マツダしごトーク</option></select></div></div>
+     <ul class="media" id="pods"></ul>
+    </div>
+    <div>
+     <h3>動画（役員が話している回など）</h3>
+     <ul class="media" id="vids"></ul>
+     <h3 style="margin-top:18px">関連記事</h3>
+     <ul class="media" id="arts"></ul>
+     <p class="note" style="margin-top:8px">どれも公開されている実在のページです。モジュールとの結びつけは試作としての仮のもので、動画の再生位置の指定は内容を確認してから加える予定です。</p>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="band" id="books" data-tab="本棚">
+  <div class="wrap">
+   <h2>学びの本棚</h2>
+   <p class="note">Book Introduction の <span id="bkN"></span> 冊です。紹介文は英語のまま表示し、読み上げもできます。読んだら一行の気づきをメモできます（+10）。メモは「ふりかえり」に並びます。</p>
+   <div class="row" style="margin-bottom:14px">
+    <div><label for="bq">さがす</label><input id="bq" placeholder="書名やキーワード"></div>
+    <div><label for="bg">ジャンル</label><select id="bg"></select></div>
+   </div>
+   <div class="books" id="bookList"></div>
+  </div>
+ </section>
+
+ <section class="band" id="quest" data-tab="対話クエスト">
+  <div class="wrap">
+   <div class="top"><h2>今週の対話クエスト</h2>
+    <div style="flex:0 1 260px"><label for="role">自分の立場</label><select id="role"><option value="m">メンバー</option><option value="l">管理職・リーダー</option></select></div>
+   </div>
+   <p class="note">職場や暮らしの中で試す、少し大きめのお題です。管理職を選ぶと、支援役に回るクエストが加わります。</p>
+   <div class="cards" id="quests"></div>
+  </div>
+ </section>
+
+ <section class="band" id="about" data-tab="しくみ・引き継ぎ">
+  <div class="wrap">
+   <h2>記録の保存と、ほかの端末への引き継ぎ</h2>
+   <div class="grid2">
+    <div class="card">
+     <h3>この端末に自動で保存</h3>
+     <p>記録は操作のたびに、このブラウザの中（localStorage）に自動で保存されます。同じ端末・同じブラウザで開けば続きから使えます。サーバーには送りません。</p>
+     <p class="note">最終保存：<span id="saved">まだありません</span></p>
+     <h3 style="margin-top:14px">ほかの端末へ書き出す</h3>
+     <div class="row"><button id="exFile">ファイルに保存（JSON）</button><button id="exCode">引き継ぎコードをコピー</button></div>
+     <textarea id="codeOut" readonly style="margin-top:8px;font-size:13px" aria-label="引き継ぎコード"></textarea>
+    </div>
+    <div class="card">
+     <h3>ほかの端末から読み込む</h3>
+     <label for="imFile">JSONファイルを選ぶ</label><input type="file" id="imFile" accept=".json,application/json">
+     <label for="codeIn">または引き継ぎコードを貼り付ける</label><textarea id="codeIn" style="font-size:13px"></textarea>
+     <button class="pri" id="imCode" style="margin-top:8px">コードを読み込む</button>
+     <p class="note" style="margin-top:8px">読み込むと、この端末の記録は読み込んだ内容に置き換わります。直前の状態は「元に戻す」で1回だけ戻せます。</p>
+     <button id="undoIm" hidden>読み込む前に戻す</button>
+    </div>
+   </div>
+
+   <h2 style="margin-top:32px">夢中になれる理由のしくみ</h2>
+   <div class="pr" id="principles"></div>
+   <h3 style="margin-top:24px">風土改革の段階とこのアプリの役割</h3>
+   <div class="phase">
+    <div><b>導入</b><br><span class="note">研修で目指す風土を共有する</span></div>
+    <div class="now"><b>浸透（いまここ）</b><br>職場で日々の体験にする。アプリの主な役割</div>
+    <div><b>定着</b><br><span class="note">ふりかえりを職場の対話や制度につなげる</span></div>
+   </div>
+
+   <details style="margin-top:20px"><summary>16モジュールの名前を正式名に差し替える</summary>
+    <p class="note">1行に1つ、16行で入力します。順番は「ひと中心」6つ、「飽くなき挑戦」5つ、「おもてなしの心」5つです。記録はそのまま引き継がれます。</p>
+    <textarea id="modNames" style="min-height:320px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="saveNames">差し替える</button><button id="resetNames">仮の名前に戻す</button></div>
+   </details>
+   <p class="note" style="margin-top:12px">モジュールのうち「情熱を分かち合う」「オープンマインドで接する」「認め合う」は報道で確認できた基本行動です。ほかの13個は、公開記事のキーワード（傾聴と対話、違いの尊重、横の共鳴、逆三角形の組織、Be a Driver など）とバリューズの説明文から置いた仮のものです。価値観への振り分けも仮です。</p>
+   <details><summary>試作データを消して最初からやり直す</summary><button id="reset">この端末の記録をリセット</button></details>
+  </div>
+ </section>
+</main>
+
+<footer class="band"><div class="wrap note">風土ループは、マツダ株式会社のBLUEPRINTに着想を得た非公式・個人制作の試作です。マツダ株式会社の公式アプリ・公式サービスではありません。理念の文言とリンクは公開されている情報によります。記録はこの端末のブラウザの中だけに保存されます。</div></footer>
+<div class="player" id="player" hidden><span id="pNow">読み上げ中</span><select id="rate" aria-label="読み上げの速さ" style="width:auto;color:var(--ink)"><option value="0.9">ゆっくり</option><option value="1" selected>ふつう</option><option value="1.25">はやめ</option><option value="1.5">とてもはやい</option></select><button id="pSkip">次へ</button><button id="pStop">止める</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const BOOKS=[{"t": "Good Strategy/Bad Strategy", "g": "Business & Management", "d": "Good Strategy/Bad Strategy: The Difference and Why It Matters\n\n\"Grow revenue by 10%\" or \"become the industry leader\"—these are not strategies, merely wishes and financial goals. In this international bestseller, strategy giant Richard P. Rumelt exposes the hallmarks of \"bad strategy\"—such as fluff and mistaking goals for strategy—and reveals the true essence of a \"good strategy\" that actually works.\n\nRumelt argues that every effective strategy contains \"the kernel\", consisting of three essential elements: a diagnosis (identifying the critical nature of the challenge), a guiding policy (an overall approach to overcoming the obstacles), and coherent action (coordinated steps that focus resources).\n\nHe also introduces practical tools such as setting proximate objectives and harnessing sources of power like leverage and focus. Drawing on vivid examples ranging from Apple's turnaround and NVIDIA's rise to the Battle of Trafalgar, Rumelt brilliantly illustrates how to design a winning strategy without relying on rigid frameworks. It is an essential read that clears the fog for any leader or practitioner frustrated by muddled organizational plans.", "u": "https://amzn.asia/d/031FU8lV", "v": ["https://youtu.be/UZrTl16hZdk?si=ii6LtaqUSC2qMRA3", "https://youtu.be/4uWKEG0s9Kc?si=mTlhzMyQ_YxG9D6C"]}, {"t": "The Theory of Economic Development", "g": "Innovation & Technology", "d": "Written by Joseph Schumpeter, the economist who coined the concept of \"innovation,\" this landmark work uncovers the origins of entrepreneurship and economic development.\n\nHe argues that what brings discontinuous change to a static economy—trapped in a repetitive circular flow of production and consumption—is not external forces, but the entrepreneur who dares to carry out new combinations of existing resources.\n\nFrom developing new products and opening new markets to reorganizing industries, the book presents five types of innovation that remain highly relevant in modern business.\n\nIt is a must-read for executives and new business developers seeking to understand, from first principles, the fundamental difference between mere technical invention and commercialization, and why entrepreneurs—rather than managers of established corporations—drive true transformation.", "u": "https://amzn.asia/d/06jGGHHV", "v": ["https://youtu.be/-pCfJOj8QSo?si=mG3fenQiMY4arTe9", "https://youtu.be/l-soJGRgAAQ?si=lrurFIFR0yd727S2"]}, {"t": "The Chrysanthemum and the Spirit of the Sword", "g": "Society & Thought", "d": "The Aesthetic of the \"Chrysanthemum\" and the Spirit of the \"Sword\": An Enduring Classic of Cultural Anthropology Uncovering the \"Patterns\" of Japanese Culture\n\nOriginally written during World War II as a research report for the U.S. government to understand the behavior of wartime Japan, this landmark book by American cultural anthropologist Ruth Benedict stands as a triumph of \"anthropology at a distance.\"Without ever setting foot in Japan, Benedict probed the depths of Japanese society through its history, literature, films, and interviews with Japanese immigrants.\n \nHer insights—into a hierarchical mindset centered on \"taking one's proper station,\" an intricate web of indebtedness (on) divided into limitless duty (gimu) and reciprocal obligation (giri), and a \"shame culture\" contrasted with the Western \"guilt culture\"—profoundly shaped postwar U.S. occupation policy and Japanese self-perception. It remains an essential classic for cross-cultural understanding today.", "u": "https://amzn.asia/d/0aEbdl4W", "v": ["https://youtu.be/hYh1YSLvxoU?si=DeRTWyOauIHG64dO", "https://youtu.be/PMIx6Tno8AQ?si=Fp1VFpBeV0PxqSVK"]}, {"t": "Factfulness", "g": "Society & Thought", "d": "Factfulness: Ten Reasons We're Wrong About the World – and Why Things Are Better Than You Think\n\"The world is much better than we think\"—a global bestseller that challenges our overdramatic worldview with hard data.\n \nHow accurately do we actually understand the state of the world? Author Hans Rosling reveals a startling truth: when asked simple questions about global poverty, education, and healthcare, even experts score worse than chimpanzees guessing at random.\n\nThis happens because our brains are wired with ten instincts—such as the gap instinct that divides the world into \"rich and poor,\" the negativity instinct that fixates on bad news, and the fear and urgency instincts that distort our perception of risk—creating an overdramatic worldview driven by emotion rather than facts.\n\nReplacing outdated binary labels with a clear framework of four income levels, this book introduces factfulness: the stress-reducing habit of only carrying opinions for which you have strong supporting facts. Rather than promoting blind optimism or baseless pessimism, it empowers readers to become possibilists who see the world clearly and act on real progress.", "u": "https://amzn.asia/d/03LuF6ZU", "v": ["https://youtu.be/Sm5xF-UYgdg?si=uliyfJYAMTI8k4uK", "https://youtu.be/fTznEIZRkLg?si=FW0vjz8fvja-tkQM"]}, {"t": "Who We Are and How We Got Here", "g": "Society & Thought", "d": "In Who We Are and How We Got Here: Ancient DNA and the New Science of the Human Past, Harvard Medical School geneticist David Reich chronicles how the genome revolution—driven by breakthroughs in extracting and sequencing ancient DNA from skeletal remains tens of thousands of years old—has fundamentally rewritten the story of human origins and migration.\n\nFor decades, anthropologists and archaeologists had to infer prehistoric population movements from fragmentary fossils and material artifacts. Since the 2010s, however, whole-genome sequencing of ancient individuals has transformed human prehistory, allowing scientists to read the past directly from biological records. Drawing on pioneering work from his own laboratory and collaborations with archaeologists worldwide, Reich guides readers through three major themes:\n\nDeep History and Archaic Mixture (Part I): Reich traces how modern humans expanded out of Africa into Eurasia and interbred with archaic hominins—specifically Neanderthals and the enigmatic Denisovans—leaving lasting genetic signatures in present-day populations.\n\nHow We Got to Where We Are Today (Part II): Moving across Europe, India, East Asia, and the Americas, Reich demonstrates that modern human populations are not the direct, unmixed descendants of single ancestral groups. Instead, human history is defined by repeated waves of migration, replacement, and mixture, including the discovery of \"ghost populations\"—ancient groups that no longer exist in unmixed form today but whose existence is revealed through statistical patterns in DNA.\n\nThe Disruptive Genome (Part III): While ancient DNA dismantles simplistic notions of racial or ancestral \"purity,\" Reich also confronts the ethical, social, and scientific controversies sparked by the field—from respectful engagement with Indigenous communities over ancestral remains to navigating sensitive debates around human variation and biological differences.\n\nCombining the immediacy of front-line scientific discovery with candid reflection on its societal implications, Who We Are and How We Got Here offers an essential, paradigm-shifting account of human diversity and shared ancestry.", "u": "https://a.co/d/0aVkXW2R", "v": ["https://youtu.be/a0uKLW07Jlg?si=nthLmP77nPWlqzkv", "https://youtu.be/ra6sKKDvA3M?si=jYwbZuwBIrdskJA1"]}, {"t": "The Protestant Ethic and the Spirit of Capitalism", "g": "Society & Thought", "d": "Published in 1904–1905 by sociologist Max Weber, The Protestant Ethic and the Spirit of Capitalism is an enduring classic of social science that illuminates the origins of modern society.\n\nIn this seminal work, Weber uncovers a striking historical paradox: how the ascetic ethic of Protestantism—particularly Calvinism—which originally condemned the pursuit of worldly wealth, inadvertently gave rise to the spirit of modern capitalism. Driven by anxiety over salvation under the doctrine of predestination, believers dedicated themselves to their worldly \"calling\" (Beruf) with rigorous self-discipline. By working diligently while refraining from lavish consumption and reinvesting their gains, they cultivated a rational conduct of life that became the driving force of modern economic development.\n\nTracing the evolution of the profit motive—epitomized by Benjamin Franklin’s famous maxim, \"Time is money\"—Weber also delivers a profound warning for the modern era. Even after its religious roots have faded, modern individuals remain bound to an \"iron cage\" of economic rationality, compelled to work relentlessly as \"specialists without spirit, sensualists without heart.\" This masterpiece remains essential reading for anyone seeking to understand the true nature of capitalism and the meaning of work today.", "u": "https://a.co/d/0cO5lJGp", "v": ["https://youtu.be/3VeE93CcGKk?si=5XLXMjDSkqVfSxJR", "https://music.youtube.com/watch?v=mPwIXe-932M&si=41yB8wsUXarP81zB&drli=1"]}, {"t": "The Human Tide", "g": "Society & Thought", "d": "Viewed through the lens of demography, the mysteries of modern history come into sharp focus.\n \nAround 1800, the global population stood at roughly one billion. In just over two centuries, that \"human tide\" surged past seven billion—yet today, much of the world faces rapid aging and declining birth rates. In The Human Tide: How Population Shaped the Modern World, Paul Morland argues that this dramatic demographic transition—the shift from high birth and death rates to low ones—has been the true driving force behind the outcomes of wars, the rise and fall of empires, economic booms, and modern political upheaval.\n\nSweeping across the globe, Morland examines case studies ranging from Industrial Revolution-era Britain and Cold War superpowers to postwar \"economic miracles\" in Japan and Germany, China under its one-child policy, and the rapidly growing populations of Africa and the Middle East.\n\nThe Shift of Global Hegemony: How did population dynamics allow the British Empire to dominate the globe, and later shift that supremacy to the United States?\nThe Roots of Modern Unrest: What role did \"youth bulges\" and shifting age structures play in sparking the Arab Spring and fueling Western populism?\nThe Future of Nations: What lies ahead for rapidly aging societies like Japan and Europe compared to the rising demographic powers of Asia and Africa?\n\nMoving far beyond dry statistics, Morland vividly illustrates how fluctuations in fertility, mortality, and life expectancy have shaped national destinies and transformed human societies. Essential reading for history enthusiasts, business leaders, and anyone seeking to understand global affairs, The Human Tide offers a compelling new perspective on where humanity has been—and where it is headed next.", "u": "https://amzn.asia/d/08ED0a8a", "v": ["https://youtu.be/aW3TiqEJCtM?si=Ec9IpH9-4DRs97de", "https://youtu.be/9TusC0_h100?si=qKHpK74TcK0Ril9m"]}, {"t": "The Fearless Organization", "g": "Leadership & People", "d": "Written by Harvard Business School Professor Amy C. Edmondson, The Fearless Organization is the definitive guide to creating \"psychological safety\" in the workplace.\n\nIn today’s uncertain and fast-paced knowledge economy, organizational learning and innovation depend on the collective wisdom and candid voices of every team member. Yet in too many workplaces, interpersonal fear—the fear of appearing ignorant, incompetent, or critical—silences employees, leading to missed warning signs, preventable failures, and stifled creativity.\n\nDrawing on extensive empirical research and real-world case studies—ranging from Google’s \"Project Aristotle\" and healthcare settings to high-profile corporate scandals—Edmondson explains why psychological safety is essential for high performance. Clarifying that it is not simply about \"being nice,\" this book provides a practical blueprint for leaders through three actionable steps: setting the stage, inviting participation, and responding productively. It is an essential read for every manager and leader looking to unlock their team's full potential.", "u": "https://amzn.asia/d/05kwWCsf", "v": ["https://youtu.be/LhoLuui9gX8?si=K04ifkkTqVrGsLqT", "https://youtu.be/b395WrEQbeU?si=tXENnAQZCs7itkrB"]}, {"t": "Japanese Society", "g": "Society & Thought", "d": "First published in 1967 by social anthropologist Chie Nakane and widely read around the world in its English edition, Japanese Society, this landmark work remains a foundational classic on Japanese social structure.\n \nNakane contrasts two fundamental principles of group formation: \"attribute\" (shikaku), based on an individual's profession, skills, or qualifications, and \"frame\" (ba), based on shared institutional or situational boundaries such as a company, school, or community. She demonstrates that in Japan, \"frame\" overwhelmingly takes precedence over \"attribute\"—a dynamic clearly reflected in the everyday habit of introducing oneself by organizational affiliation (\"I belong to Company X\") rather than by occupation.\n\nThe book further illustrates how relationships within a shared \"frame\" are organized primarily along vertical lines—exemplified by sempai–kōhai (senior–junior) and oyabun–kobun (patron–protégé) ties—making horizontal solidarity across similar professions or peers far weaker. Within these tightly knit groups, a sharp distinction between \"uchi\" (insiders) and \"soto\" (outsiders) emerges, and emotional unity and group harmony often outweigh formal contracts or pure logic. Consequently, Japanese leaders are valued less for specialized technical expertise than for their ability to sense members' feelings and maintain cohesion.\n\nDrawing on cross-cultural comparisons to uncover the underlying mechanics of Japanese collective behavior across corporations, bureaucracies, schools, and local communities, Japanese Society remains essential reading more than half a century after its publication for anyone seeking to understand the enduring nature of Japanese organizational culture and interpersonal dynamics.", "u": "https://amzn.asia/d/0iJ8Q0mv", "v": ["https://youtu.be/Jz6iSRtpMUg?si=8_EPYAIe-1dANDKy"]}, {"t": "The Four", "g": "Innovation & Technology", "d": "Amazon, Apple, Facebook (now Meta), and Google—the four tech giants dominating modern capitalism. Scott Galloway, a professor at NYU’s Stern School of Business, dubs them the \"Four Horsemen\" and ruthlessly dissects why we are so captivated by, and dependent on, their ecosystems.\n\nWhat makes this book stand out is how it reframes their dominance not merely as technological innovation or business strategy, but as a \"Hidden DNA\" wired directly into human instincts and primal desires—mapped onto our brain, heart, and reproductive drive. \n\nAmazon taps into our insatiable urge to consume; Apple commands the allure of luxury and status; Facebook feeds our craving for connection and validation; and Google answers our every question like a \"modern god.\" Galloway also sounds the alarm on how these companies have rewritten the rules of competition and concentrated unprecedented wealth. \n\nWritten with sharp wit and unfiltered candor, The Four exposes the true anatomy of big tech while concluding with practical career advice on how individuals can thrive and build lasting value in this new economic era.", "u": "https://a.co/d/0bXprbVH", "v": ["https://www.ted.com/talks/scott_galloway_how_amazon_apple_facebook_and_google_manipulate_our_emotions", "https://youtu.be/0vIEe_E3VDQ?si=0imE1U8BtwYKOIGl"]}, {"t": "Lead and Disrupt", "g": "Business & Management", "d": "Lead and Disrupt: How to Solve the Innovator's Dilemma, by Charles A. O'Reilly III and Michael L. Tushman, is a practical management guide that systematizes organizational ambidexterity as a prescription for incumbent firms to overcome disruptive change and achieve sustained growth in response to Clayton Christensen’s \"innovator's dilemma.\"\n \nWhile The Innovator's Dilemma illustrated how successful companies decline because they are bound by the demands of existing customers and high profit margins, this book takes the stance that incumbents are not inevitably doomed to fail. Instead, it presents an organizational design and leadership framework that enables companies to simultaneously exploit existing businesses and explore new opportunities.\n\nWhile the core business prioritizes efficiency, control, and incremental improvement, emerging ventures require flexibility, autonomy, and experimentation. The key lies not in forcing both under a single organizational culture or evaluation system, but in practicing \"consistent inconsistency\"—maintaining structural separation with distinct cultures, architectures, and incentives tailored to each strategy, while ensuring senior leadership integration at the top.\n\nPractically illustrating the principles of organizational design and leadership needed to balance exploitation and exploration through rich real-world case studies, this book is essential reading for any organizational leader facing the imperative to transform.", "u": "https://a.co/d/0ecvJgTw", "v": ["https://youtu.be/4RDwHdsXOA0?si=CI6ODwSvZL_typmT", "0"]}, {"t": "Organization and Environment", "g": "Business & Management", "d": "\"There is no one best way to organize.\" — A Timeless Classic on Designing Adaptive Organizations\n \nPublished in 1967 by Harvard Business School professors Paul R. Lawrence and Jay W. Lorsch, Organization and Environment: Managing Differentiation and Integration laid the foundation for Contingency Theory in modern management. Challenging the traditional search for a universal \"one best way\" to manage, the authors demonstrated through empirical research across industries—from fast-changing plastics to stable containers—that effective organizations must align their internal states and processes with external environmental demands.\n\nAt the heart of the book is the dynamic balance between two interdependent forces: differentiation and integration. As departments such as R&D, production, and sales adapt to their specific sub-environments, they naturally undergo differentiation, which the authors notably define not merely as task division, but as \"the difference in cognitive and emotional orientation among managers in different functional departments.\" Yet the more specialized these orientations become, the more vital integration becomes—defined in the book as \"the quality of the state of collaboration that exists among departments that are required to achieve unity of effort by the demands of the environment.\"\n\nInstead of viewing friction between R&D and business units as a personality clash, this book reframes it as a natural consequence of healthy differentiation—and shows how leaders can build effective integration mechanisms to bridge the gap. As Lawrence and Lorsch emphasize, high-performing organizations do not sacrifice differentiation for harmony; rather, they achieve both high differentiation and high integration simultaneously. It remains an essential read for leaders and HR professionals navigating rapid technological and market shifts today.", "u": "https://a.co/d/01dpekZO", "v": ["https://youtu.be/k4STqPi2rss?si=fPDlKf-5EtWs23G4", "https://youtu.be/K7My9mZUUVs?si=dKXgHrhtrEgHv5Hq", "0"]}, {"t": "The Human-Agent Orchestrator", "g": "Innovation & Technology", "d": "Book Introduction: The Human-Agent Orchestrator: Leading and Scaling AI-Driven Organizations\n\nMany organizations are hitting a wall when it comes to adopting generative AI and autonomous agents. The root cause is rarely technological immaturity; rather, it lies in carrying an overly narrow, Industrial Revolution-era mindset of top-down command and control directly into the age of AI.\nFalling into the \"Supervision Trap\"—where leaders become bottlenecks by micromanaging every detail of an agent's output—or pursuing hollow efficiency that drains the tacit knowledge and pride of frontline teams will never build a resilient organization. True leadership is not about policing tasks; it is about designing a vibrant ecosystem where humans and AI agents leverage their distinct strengths in autonomous harmony.\n \nRather than offering a mere manual on task automation, this book presents a new design philosophy for organizations where people and AI co-create. The authors first chart a path for building deeply human collaborative workflows through the \"Orchestration Design Canvas,\" structured around six layers: Source, Success, Safety, Steering, Switch, and Sharpen. Building on this foundation, they introduce the \"Autonomy Dial\" to establish flexible boundaries—determining when to delegate autonomous authority to agents and when human leaders must step in to exercise deep insight and judgment, depending on the nature and risk of the task. What truly sets this work apart, however, is its commitment to safeguarding human dignity: through the \"Human Layer Index,\" it helps leaders detect early signs of role erosion or purpose drift that often lurk behind efficiency gains, protecting an environment where team members can immerse themselves in genuine creativity and the art of asking meaningful questions.\n \nThe role of a leader is evolving from executing tasks and issuing granular instructions (\"clicking\") to conducting a stage where diverse intelligences thrive (\"orchestrating\").\n\nViewing AI not merely as a tool for efficiency, but as a partner that elevates the collective intellect of an organization, this is essential reading for anyone seeking to envision a new, human-centered organizational design.", "u": "https://amzn.asia/d/0flocCnv", "v": ["https://youtu.be/nedAIci4C44?si=KfCWltoRCk_mqcgd", "0"]}, {"t": "The Next Global Stage", "g": "Society & Thought", "d": "The book I would like to introduce today is \"The Next Global Stage: The Challenges and Opportunities in Our Borderless World,\" written by Kenichi Ohmae and published in 2005.\n \nIn the 21st-century global economy, the traditional framework of the \"nation-state\" has become a \"bit of a dinosaur,\" no longer functioning as a meaningful economic unit. Instead, a vast, borderless economic space—what Ohmae calls the \"invisible continent\"—has emerged as the primary arena of competition. Building upon his previous work, \"The Invisible Continent (2000),\" this volume presents a comprehensive portrait of the new world economy shaped by advances in IT and communications, the free flow of capital, and the rapid rise of China and India, while outlining actionable strategies for individuals, corporations, and regions to thrive on this \"next global stage.\"\n \nWhat makes this book particularly compelling is its framing of globalization not merely as an expansion of markets, but as a fundamental paradigm shift in which the very rules of economics are rewritten. In an era where the borderless \"four Cs\"—communications, capital, corporations, and consumers—roam freely across the globe, Ohmae argues that the key to prosperity lies not with centralized national governments, but with dynamic \"region states\" such as Silicon Valley, the Pearl River Delta (Southern China), and Bangalore. Although published in 2005, this remarkably prescient strategic work anticipated many defining features of today's business landscape, from platform-based economies to the optimal orchestration of global value chains.", "u": "https://amzn.asia/d/05MB8uRP", "v": ["https://youtu.be/0XXp4pXc10Q", "0"]}, {"t": "The Third Wave", "g": "Society & Thought", "d": "\"The Third Wave\" by Alvin Toffler, despite being published in 1980, is widely acclaimed as a classic work of futurism that foresaw today's information society and modern work styles with remarkable accuracy.\n\nThe book frames human civilization through three major waves—the First Wave (the Agricultural Revolution), the Second Wave (the Industrial Revolution), and the Third Wave (the Information Revolution)—and examines how the transition from a standardized, industrial society to an information-driven one radically transforms politics, economics, family structures, and the nature of work.\n\nWhat stands out most is the astonishing precision of its predictions. Written more than four decades ago, it accurately anticipated modern phenomena such as telecommuting—which Toffler envisioned as the \"electronic cottage\"—the \"demassification\" of the media (foreshadowing the rise of user-generated platforms like YouTube and the double-edged nature of social media), and the emergence of the \"prosumer,\" where consumers actively participate in the production process.\n\nFurthermore, the book offers profound depth as a study of civilization and economic history. Covering everything from primitive market economies to the modern global economy, as well as the breakdown of the nuclear family and the diversification of family structures, it serves as an insightful guide to understanding the roots of today’s social upheaval and rapid change.\n\nEven over 40 years after its release, The Third Wave remains an essential masterpiece for anyone seeking to grasp the true essence of our digital age and evolving ways of working.", "u": "https://amzn.asia/d/01EgoTtB", "v": ["https://youtu.be/pTvDHYvME3U", "https://youtu.be/B8bpcUmCq3k", "0"]}, {"t": "Drive", "g": "Leadership & People", "d": "The book I am introducing this time is \"Drive: The Surprising Truth About What Motivates Us\" by Daniel H. Pink.\n \nWritten by Daniel H. Pink, the global bestselling author of A Whole New Mind and To Sell Is Human, this masterpiece brilliantly uncovers \"the surprising truth about what motivates us,\" drawing on decades of behavioral science and psychological research.\n\nIn many business and educational settings, people still believe that \"carrots and sticks\" (rewards and punishments) are the best ways to motivate individuals (what the author refers to as Motivation 2.0). However, the book sharply points out that in today's complex, creative world, traditional \"if-then\" rewards often do more harm than good. Instead, intrinsic motivation—fueled by autonomy, mastery, and purpose—is what truly drives the highest levels of performance and achievement.\n\nWhile financial incentives can provide a short-term boost for routine, mechanical tasks, science proves that they can actually dull creativity and impair problem-solving in conceptual work. Consequently, shifting away from a top-down, command-and-control society toward \"Type I behavior\" (which is fueled by intrinsic drives rather than external rewards) is the key to leading individuals, teams, and enterprises to enduring success.\n\nPacked with insights that upend conventional wisdom on \"why people truly act,\" this book offers a powerful framework to fundamentally transform how you work and live from tomorrow onward.", "u": "https://a.co/d/088n2OJe", "v": ["https://youtu.be/t9wDmRMtPnA?si=kqYD7zY_p_YbJ5lV", "0"]}, {"t": "Leadership Without Easy Answers", "g": "Leadership & People", "d": "Ronald A. Heifetz's acclaimed book, \"Leadership Without Easy Answers,\" unpacks the essence of leadership in tackling complex modern social issues through a unique framework known as \"adaptive challenges.\"\n \nThe book distinguishes between \"technical challenges,\" which can be resolved using existing expertise and management methods, and \"adaptive challenges,\" which have no easy answers because they require shifts in people's values and behaviors, arguing that true leadership involves tackling the latter.\n\nIt defines leadership not as a \"title or authority,\" but as an \"action and process\" that mobilizes others and promotes learning. This demonstrates that leadership can be exercised not only by top executives, but also by frontline members and citizens alike.\n\nThe book emphasizes the importance of meta-cognition—stepping away from the center of the action (the dance floor) to observe the situation with an overarching view (the \"balcony perspective\").\n\nIt is a must-read, providing a practical guide for anyone facing difficult challenges such as economic uncertainty and social division.", "u": "https://a.co/d/0gL5iMDF", "v": ["https://youtu.be/cwGHnDuXYiY?si=d92gzinicmF4vFM3", "https://youtu.be/gLUPjOnMjN8", "0"]}, {"t": "The 7 Habits of Highly Effective People", "g": "Personal Growth & Life", "d": "The book introduced this time is the global bestseller, ”The 7 Habits of Highly Effective People” by Stephen R. Covey.\n \nThis book is not merely about efficiency techniques or time management. It is a set of universal principles that addresses the root of the daily challenges we face in relationships, work, and life, bringing true success and trust through a profound transformation of character. Rather than relying on superficial, short-term fixes, its \"Inside-Out\" approach—changing from the inside out—yields powerful results not only in business but in families and all areas of life. It is an essential read for anyone who wants to \"develop a firm inner compass and build deep, cooperative relationships with others.\"\n\nSince its publication in 1989, it has sold tens of millions of copies worldwide, remaining a timeless classic on self-improvement and human relations that continues to gain overwhelming support from business professionals, leaders, and students alike. The author argues that true success requires an internal foundation of character—such as integrity, humility, and courage—rather than temporary techniques or superficial skills (the Personality Ethic).\n\nThis book is highly recommended for those who want to build a strong personal core and proactively carve out their own career and life; for leaders in teams and organizations looking to deepen trust with their members; and for anyone struggling with interpersonal friction who wishes to cultivate better communication and synergy.", "u": "https://a.co/d/03YrpvhK", "v": ["https://youtu.be/l8Jll83UaSE?si=YTlrLarvNu0jgGva", "https://youtu.be/auoAN9oJmVg", "0"]}, {"t": "Blue Ocean Strategy", "g": "Business & Management", "d": "The book we are introducing this time is the world-renowned business classic and strategy bible, \"Blue Ocean Strategy, Expanded Edition: How to Create Uncontested Market Space and Make the Competition Irrelevant\" by W. Chan Kim and Renée Mauborgne.\n \nThis book presents a strategic framework for breaking away from brutal head-to-head competition—which the authors call a \"bloody red ocean\" where rivals fight over a shrinking profit pool—to create an untapped new market space known as a \"blue ocean.\" \nBased on a study of 150 strategic moves spanning more than 100 years across various industries, the authors from INSEAD reveal a systematic, repeatable approach to making the competition irrelevant.\n\nIt provides a comprehensive framework and practical tools to help organizations escape crowded existing markets and successfully create their own uncontested market space (blue oceans). Personally, I'm quite interested in DMM's 'pink ocean' strategy.", "u": "https://a.co/d/0icAKicE", "v": ["https://youtu.be/Ecw-Emv7WQE?si=FwiQ93KOKcDcyThi", "https://youtu.be/8ExRnpy4rPE?si=KOuNWd-UOumxsunX", "0"]}, {"t": "Free", "g": "Society & Thought", "d": "The book we are introducing today is Free: The Future of a Radical Price by Chris Anderson.\n \nTraditional free strategies—such as Gillette's safety razor model (selling the handle cheaply and making a profit on the replacement blades) or the advertising model used by radio and television—have evolved on an unprecedented scale in today's world, where the advancement of digital technology (the \"bit economy\") has driven marginal costs close to zero. This book systematically analyzes how modern companies like Google, Flickr, and Linux have built enormous wealth using \"free\" as a weapon.\n \nIt explores the core of 21st-century business models, notably the paradox of \"Freemium,\" where services are provided for free to the vast majority of customers (for example, 95%), while the entire ecosystem is sustained by paid upgrades from a small minority of heavy users or premium subscribers.\n\nFurthermore, it examines the competition against a \"zero price\" that every industry faces. The wave of \"free\" is no longer confined to the internet. Competition against a price of zero has become an inescapable reality across all sectors, offering a sharp prophecy of a future where every enterprise is forced to confront the question: How do you leverage \"free,\" or how do you compete against it?\n\nIn an era where a \"zero price\" has become the norm, this is a must-read for modern business, showing how companies can generate profits and how consumers should navigate this new economic sphere.", "u": "https://a.co/d/0aekpALF", "v": ["https://youtu.be/p8l64NpaCnE", "https://youtu.be/rPJuoziJaE4", "0"]}, {"t": "Reinventing Organizations", "g": "Business & Management", "d": "The book introduced here is \"Reinventing Organizations: A Guide to Creating Organizations Inspired by the Next Stage in Human Consciousness\" by Frederic Laloux. It is a global bestseller that offers a new paradigm for organizational management for the modern era, breaking free from traditional pyramid structures and hierarchies.\n\nBased on the premise that organizational forms have historically evolved alongside shifts in human consciousness, this book thoroughly explores \"next-stage organizational models\" capable of navigating today's complex societies and environments. The author researched pioneering organizations around the world—ranging from for-profit companies and nonprofits to schools and hospitals—and systematized the innovative mechanisms and philosophies they share.\n\nAt the cutting edge of this evolution is the \"Teal Organization,\" which is primarily supported by three breakthrough pillars:\n\nSelf-management\nWholeness\nEvolutionary Purpose\nWhile many business books focus on \"how to win the market\" or \"how to increase efficiency,\" this book addresses a more fundamental question: \"How can we reclaim meaning, passion, and community at work?\" Rather than presenting mere utopian theory, it provides a practical handbook filled with concrete practices from functioning enterprises (such as peer-based evaluation and compensation systems, meeting protocols, and hiring processes), making it an invaluable guide for leaders and practitioners striving to build a new kind of organization.", "u": "https://a.co/d/08N823ob", "v": ["https://youtu.be/gcS04BI2sbk", "0"]}, {"t": "Diffusion of Innovations", "g": "Innovation & Technology", "d": "The book I am introducing today is ”Diffusion of Innovations” by Everett M. Rogers.\n\nThis classic work in social psychology and communication has had a profound and ongoing impact across a wide range of fields, including marketing, sociology, and business administration.\n \n\nSince its first publication in 1962, the book has undergone successive revisions grounded in thousands of diffusion research studies. The later editions also cover modern topics, exploring how the rise of the internet and digital technologies has influenced human communication and the adoption of new ideas.\n\n\nAt its core, the book addresses the fundamental question: \"Why do superior technologies and ideas spread rapidly in one social system while completely failing to diffuse and disappearing in another?\" It unravels this mystery through the interaction of four key elements: innovation, communication channels, time, and the social system.\n\n\nThe book systematically outlines these four elements of diffusion, alongside the five perceived attributes of innovations (relative advantage, compatibility, complexity, trialability, and observability) that determine the rate of adoption, the innovativeness categories (divided into five segments), and the innovation-decision process (five stages).\n\n\nThis book is highly recommended for business professionals looking to smoothly introduce and embed new products, services, systems, or organizational reforms into markets and enterprises.", "u": "https://a.co/d/0dUI6kYK", "v": ["https://youtu.be/j1uc7yZH6eU", "0"]}, {"t": "The Lean Startup", "g": "Business & Management", "d": "The book featured today is ”The Lean Startup by Eric Ries. It is a global bestseller that outlines practical methodologies for driving new ventures and innovation to success in highly uncertain environments.\n \nInstead of relying on traditional, elaborate business plans, the book systemizes the Lean Startup methodology—a framework that adapts flexibly to market changes and customer needs by rapidly executing the \"Build-Measure-Learn\" feedback loop. It provides a detailed explanation of how to build an MVP (Minimum Viable Product) with minimal resources, scientifically validate customer reactions, and repeatedly \"pivot\" when necessary. \nToday, it is widely embraced not only by startups but also as a definitive playbook for new business development and organizational transformation within established enterprises.\n\nAvailable in Japanese translations and new editions, it remains an essential read for entrepreneurs and business professionals alike.", "u": "https://a.co/d/07V35cfF", "v": ["https://youtu.be/fEvKo90qBns?si=Zp5GyUZCa7-eao1h", "https://youtu.be/joViUzhTDk0?si=FnoeiCnNhZJD3AY1", "0"]}, {"t": "The Hard Thing About Hard Things", "g": "Leadership & People", "d": "The book I am introducing today is the global bestseller \"The Hard Thing About Hard Things: Building a Business When There Are No Easy Answers\" by renowned entrepreneur and venture capitalist Ben Horowitz.\n \nWhile many business and management books tend to focus on \"how to grow a company during good times\" or \"neat frameworks for success,\" this book takes the exact opposite approach. It is a raw, real-world survival manual for executives, depicting how to endure and navigate the brutal crucible of \"hard things\"—situations where conventional politeness and easy answers do not apply at all.\n \nDrawing from his own harrowing experiences of facing near-death moments for his company—such as the collapse of the dot-com bubble, severe cash shortages, major customer bankruptcies, and massive layoffs—Horowitz candidly chronicles the messy, unpredictable reality of business that textbooks never teach.\n \nStripping away corporate platitudes and teaching us that \"embracing 'The Struggle' instead of running away from hardship is the essence of leadership,\" this book serves as an indispensable bible for all innovators and leaders.", "u": "https://a.co/d/0hM4XTJG", "v": ["https://youtu.be/F2e3RqL4VWs?si=luQAk81JDw-K-Id3", "https://youtu.be/XSUIFA3j2Vo?si=54lJdcCmnzc2iK47", "0"]}, {"t": "Justice", "g": "Society & Thought", "d": "The book I am introducing today is the global bestseller \"Justice: What's the Right Thing to Do?\" by Harvard Professor Michael J. Sandel, which became a major sensation in Japan when it was broadcast by NHK in 2010 as Harvard Justice (Harvard Hakunetsu Kyoshitsu).\n \nThis book is based on Professor Sandel's legendary \"Justice\" course, which he has taught at Harvard for over 30 years, captivating more than 14,000 students. By connecting abstract philosophy to concrete contemporary social issues and everyday dilemmas—such as price gouging, military service, and same-sex marriage—the book clearly unravels these concepts and challenges readers with the questions: \"What is the right thing to do?\" and \"What is a good society?\"\n\nTo navigate the moral and political dilemmas we face, the book centers its discussion around three primary approaches to justice:\n\nMaximizing happiness (Utilitarianism): \nThe idea of maximizing overall societal happiness based on majorities or cost-benefit analysis (associated with thinkers like Bentham and Mill).\n \nRespecting freedom (Libertarianism and Kantian ethics): \nThe perspective emphasizing individual rights, freedom, self-determination, or unconditional categorical imperatives independent of others.\n \nCultivating virtue and the common good (Communitarianism and Aristotle): \nAn approach that questions \"what constitutes a good way of life\" and discusses issues from the perspective of community purpose and the common good.\n\nWhile Western notions of justice may feel quite different from traditional Japanese sensibilities in some ways, I believe this book provides a wonderful opportunity to reexamine one's own sense of justice and values. It is highly recommended for anyone looking to develop the ability to think deeply and debate with their own personal compass when facing \"problems without clear-cut answers.\"", "u": "https://a.co/d/0d2iT1DP", "v": ["https://youtu.be/kBdfcR-8hEY?si=knv5LgmFoB3Kz35s", "https://youtu.be/kBdfcR-8hEY?si=knv5LgmFoB3Kz35s", "0"]}, {"t": "Exhalation", "g": "Narrative & Fiction", "d": "\"Exhalation\" is a collection of nine deeply intellectual and emotionally resonant stories that explore the fundamental questions of human existence and consciousness through exquisite storytelling.\n \nTed Chiang is a treasure in the world of science fiction. On every page, intellectual wonder coexists with profound emotional depth. A thought-provoking, beautifully crafted collection of short stories—and one of the most memorable reading experiences of my life.\n\nThrough technology and speculative mechanics, it poses timeless questions: \"What is consciousness?\", \"Is free will merely an illusion?\", and \"What do memory and time truly mean to us?\" It is an unmissable collection full of intellectual excitement. The Japanese translation is published by Hayakawa Publishing under the title \"Ibuki (Exhalation)\".", "u": "https://www.amazon.com/dp/B07GD46PQZ/", "v": ["https://youtu.be/pKEsft7Bfxg?si=QRercNW_hjrqFk4S", "0"]}, {"t": "Resource-Based Theory", "g": "Innovation & Technology", "d": "In this book review, I introduce \"Resource-Based Theory: Creating and Sustaining Competitive Advantage.”\n\nThis book provides an in-depth exploration of how a firm's internal resources and capabilities serve as the foundation for achieving and sustaining superior performance.\n\nIt offers a clear and comprehensive framework for evaluating firm resources—such as value, rarity, inimitability, and organization—and explains how to build and maintain a competitive advantage over rivals.\n\nFurthermore, moving beyond mere academic theory, the book demonstrates how these theoretical insights can be applied and extended across research, teaching, and business practice.\n\nI believe this book is an invaluable read not only for students and researchers of strategic management, but also for business professionals and executives who seek to identify their firm's core strengths and master the essential approach for building long-term competitive advantage.", "u": "https://amzn.asia/d/0eKp6NcO", "v": ["https://youtu.be/6RHyIpX7EtA?si=S1DYoA-lQieEHHat", "0"]}, {"t": "The Innovator's Dilemma", "g": "Innovation & Technology", "d": "The book I am introducing today addresses a fundamental question: Why do well-managed, market-leading companies fail when confronted with new technology?\n\nThis seminal work of management theory unravels the mechanism by which industry leaders—companies that listened carefully to their customers, invested aggressively in \"sustaining innovations,\" and executed sound management practices—were ultimately swept away by the emergence of \"disruptive technologies.\" It is an absolute must-read for business professionals and executives alike.\n\nGreat companies, bound by their resource allocation processes, naturally prioritize their \"most profitable customers\" and higher profit margins. As a rational business decision, they end up ignoring disruptive technologies that initially appear inferior, cheaper, and targeted at small markets. However, as these new technologies \"improve on a steep trajectory\" and eventually invade the mainstream market, the incumbents find themselves paralyzed—this is the very essence of the \"Innovator’s Dilemma.\"\n\nDrawing on rich historical case studies from industries such as disk drives and mechanical excavators, Clayton M. Christensen dissects this structural paradox and provides strategic frameworks for organizations to navigate and survive disruption. It serves as a definitive bible for every business leader today.", "u": "https://amzn.asia/d/00rzDPq0", "v": ["https://youtu.be/tearTPlPbaw?si=brV-DPxDUASbXZt-", "https://youtu.be/6OIYyYX5oWc?si=zfnOw2aUVwajlmWb", "0"]}, {"t": "Pour Your Heart Into It", "g": "Narrative & Fiction", "d": "The book I am introducing today, ”Pour Your Heart Into It” (Japanese title: Starbucks Seiko Monogatari), is an inspiring business memoir by former CEO Howard Schultz, detailing how he transformed Starbucks from a modest Seattle coffee bean store into a global iconic brand.\n \nLeaving behind a secure corporate career, Schultz took a leap of faith to join a small coffee company in Seattle. Deeply inspired by the vibrant Italian espresso bar culture he experienced in Milan, his journey began with a vision to create not just a place to buy coffee, but a comforting \"Third Place\" between home and work.\n\nWhat drove Starbucks’ rapid growth was far more than mere profit-seeking or aggressive expansion. Built on a firm belief in putting people first, Schultz established a philosophy that treated every employee with dignity. Starbucks referred to all employees as \"partners\" and pioneered groundbreaking benefits—such as comprehensive healthcare coverage for part-time workers and equity ownership through the \"Bean Stock\" program.\n\nFrom uncompromising quality standards to fostering a warm, welcoming community, the book reveals that building genuine, heart-to-heart connections with customers and partners is the true foundation of brand loyalty.\n\nWhether you are interested in leadership, branding, or building a values-driven company culture, this book offers timeless courage and essential business insights for everyone.", "u": "https://www.amazon.co.jp/dp/B00JJ9GD9A/", "v": ["https://youtu.be/A0fvX-wV70Y", "https://youtu.be/-h3xqIrX8QM", "0"]}, {"t": "Happiness", "g": "Society & Thought", "d": "The book I am featuring today is \"Happiness: A Guide to Developing Life’s Most Important Skill.\"\n \nMany of us naturally assume that happiness will follow if our \"outer conditions\"—such as wealth, recognition, or professional accomplishment—improve. Yet, as the author and contemporary science demonstrate, the satisfaction drawn from external circumstances is fleeting at best.\n\nAt the heart of this book is the conviction that happiness is an optimal state of mind and a \"skill\" that can be developed. Much like learning to play a musical instrument or mastering a sport, our mind can be systematically trained and transformed through practice.\n\nMoving beyond abstract theory and philosophy, the author introduces actionable practices and exercises designed to guide readers toward training their minds in everyday life. This mind-training enables us to nurture a deep, enduring sense of well-being (what the author refers to as genuine flourishing) that remains steadfast amidst life's ups and downs.\n\nExploring what genuine happiness truly means and how to cultivate the mind from both scientific and spiritual perspectives, this book serves as an indispensable guide for modern living.", "u": "https://amzn.asia/d/0bQva4yt", "v": ["https://youtu.be/vbLEf4HR74E?si=tpzfnG6VeXqrF3IN", "https://youtu.be/Eunfz90U_LQ?si=DW4tRcFirkY3Mfm2", "0"]}, {"t": "Finger Lickin' Good!", "g": "Narrative & Fiction", "d": "This one-man play offers a vivid biography of Colonel Harland Sanders, the founder of the globally beloved Kentucky Fried Chicken (KFC), charting the dramatic ups and downs of his remarkable life.\n \nWritten as a solo performance script, the book draws readers in with an intimate, humorous narrative voice that makes it feel as though the Colonel himself is sitting in the room, sharing his story directly with you.\n\n“You’re never too old to start over.”—From devastating set-backs in his sixties to an unprecedented triumph, this is the untold story of passion behind the world’s most recognizable grandfather.\n\nThis book is highly recommended for anyone who feels it might be \"too late\" to pursue a dream, wishes to learn about grit and entrepreneurship, or wants to discover the true story behind KFC and Colonel Sanders.", "u": "https://amzn.asia/d/0aInFm7O", "v": ["http://www.youtube.com/watch?v=Ly079z05O2o", "0"]}, {"t": "Competitive Strategy", "g": "Business & Management", "d": "The book introduced this time is ”Competitive Strategy: Techniques for Analyzing Industries and Competitors”, published by Michael E. Porter in 1980. It continues to be read worldwide as a definitive bible in the fields of business strategy and competitive strategy.\n \nMichael Porter is best known for introducing systematic analytical tools, most notably the Five Forces Model. This allows us to move beyond mere intuition and experience, enabling an objective grasp of the fundamental drivers that determine industry profitability.\nThe primary focus of Porter’s competitive strategy lies in \"positioning within the market and industry structure.\" By paying close attention to profitability, value chains, cost structures, and competitive advantage, his approach builds strategic positions and creates sustainable defenses (or \"barriers\") in business.\n\nIn modern corporate strategy, the \"ambidextrous perspective\"—combining Porterian external environment analysis to discern market rules and opportunities with Barney-esque internal resource analysis to leverage a firm's unique strengths—has become the standard. This naturally makes one want to dive into Barney’s Resource-Based View (RBV).", "u": "https://a.co/d/08I5eEmE", "v": ["https://youtu.be/mYF2_FBCvXw?si=YmsEoHRzEzG-uIDO", "0"]}, {"t": "The Willpower Instinct", "g": "Personal Growth & Life", "d": "The book I am introducing today is the bestseller \"The Willpower Instinct: How Self-Control Works, Why It Matters, and What You Can Do to Get More of It\" by health psychologist Kelly McGonigal.\n \nMany people labor under the misconception that willpower is an innate talent or a fixed personality trait, and that giving into temptation means you are simply lazy. However, this book argues that willpower is actually a \"biological instinct\" shared by everyone, one that can be strengthened through proper training.\n\nThe book scientifically uncovers the mechanisms behind why we succumb to temptation and procrastination. Rather than relying on mere moralizing or willpower myth, it offers a wealth of concrete, actionable techniques that you can put into practice starting today.\n\nThis book is highly recommended for anyone looking to master habit-building backed by science and neuroscience, rather than empty pep talks.", "u": "https://a.co/d/04BcuAuux", "v": ["https://www.youtube.com/watch?v=W_fQvcBCNbA", "0"]}, {"t": "Capital in the Twenty-First Century", "g": "Society & Thought", "d": "The book featured this time is Capital in the Twenty-First Century, a global bestseller on economics by the French economist Thomas Piketty.\n \nDrawing from an extensive body of historical tax data and statistical series on income and wealth spanning Europe and the United States since the eighteenth century (roughly 250 years), this groundbreaking work thoroughly analyzes the structures and mechanisms of economic inequality in modern society.\n \nThe central thesis of the book is that the rate of return on capital consistently tends to exceed the overall rate of economic growth ($r > g$). Furthermore, it points out that since the 1970s, alongside a shift toward economic liberalization and sluggish growth, the inherent \"dynamics of divergence\" and inequality amplification intrinsic to capitalism have staged a ferocious comeback.\n \nPiketty sounds a serious alarm that if left unchecked, unbridled capitalism will undermine the foundations of democratic societies. As concrete remedies to correct these disparities, he proposes measures such as a \"global wealth tax\", progressive income taxation with higher top marginal tax rates, and ensuring international financial transparency. This is undeniably a defining, must-read book of our time that has reignited vital debates on how to reconcile democracy with capitalism.", "u": "https://a.co/d/07ySxbVO", "v": ["https://www.ted.com/talks/thomas_piketty_new_thoughts_on_capital_in_the_twenty_first_century", "0"]}, {"t": "Steve Jobs", "g": "Narrative & Fiction", "d": "The book I am introducing today is Steve Jobs. Because Jobs cooperated with the biography on the condition that he \"exercised no control over it and demanded no censorship,\" the book paints an unvarnished portrait of not only his hallowed achievements, but also the fierce conflicts driven by his uncompromising nature and his deeply complex humanity.\n \nReaders can relive Jobs’s turbulent life as he revolutionized six major industries: personal computers, animated movies (Pixar), music, phones, tablets, and digital publishing. The book dramatically chronicles his journey from co-founding Apple and being ousted from the company, to his triumphant return and the birth of the iPhone.\n \nIt also explores the origins of his unique aesthetic, perfectionism, and intuition-driven philosophy—epitomized by his belief that \"simplicity is the ultimate sophistication\". Furthermore, it vividly captures the dualities of his character: the intense harshness that pushed those around him to their absolute limits, paired with the magnetic charisma that continued to draw people to him.\n\nThis is a powerful, deeply moving biography that captures both the light and shadow of Steve Jobs as a human being, making it a compelling read not only for those in the tech and business worlds, but for anyone.", "u": "https://a.co/d/012V2hZI", "v": ["https://www.ted.com/talks/steve_jobs_how_to_live_before_you_die", "0"]}, {"t": "Who Moved My Cheese?", "g": "Personal Growth & Life", "d": "The book I am introducing today is a presentation of the global bestseller, Who Moved My Cheese?: An A-Mazing Way to Deal with Change in Your Work and in Your Life (Japanese title: Cheese wa Doko e Kieta?).\n \nRevealing \"universal truths about dealing with change\" hidden within a simple narrative, this classic self-help and business book teaches us how to navigate change in work and life through a straightforward allegory of two mice (Sniff and Scurry) and two littlepeople (Hem and Haw) searching for \"Cheese\" inside a \"Maze.\"\n \nHere, \"Cheese\" is a metaphor for whatever we want to have in life—be it a job, a career, relationships, family, wealth, health, or peace of mind. The \"Maze\" represents where we look for what we want—our organization, community, or life's journey. One day, when the vast supply of cheese they have taken for granted suddenly vanishes, the characters react in starkly different ways. While some quickly sense the change in their situation and take immediate action, others are unable to accept it, standing frozen in place and shouting, \"Who moved my Cheese? ... It's not fair!\"\n \nWhy does this book continue to be read today? Whether it is organizational changes at work, career transitions, or shifts in our personal environment, we live in constant proximity to anxiety and conflict. This book asks us a fundamental question: Will we cling to change and stand still, or will we flexibly adapt and go in search of \"New Cheese\"? Though it is a short read that takes only about an hour, it is a powerful book capable of dramatically shifting your mindset.", "u": "https://www.amazon.com/gp/product/B004CR6AM4/", "v": ["https://www.ted.com/talks/tim_harford_how_frustration_can_make_us_more_creative", "0"]}, {"t": "Hierarchy of Needs", "g": "Leadership & People", "d": "The paper I’m introducing today is A Theory of Human Motivation, published by Abraham Maslow in 1943. It is the original work behind the famous \"Hierarchy of Needs,\" which explains human desires through a tiered structure.\n \nIts biggest appeal lies in how it intuitively breaks down human psychology—answering questions like, \"Why do we crave safety and stability so much?\" or \"Why do we naturally want to pursue higher goals once our basic needs are met?\" through a remarkably simple framework. It makes complete sense why it continues to be applied across so many fields today, serving as the foundation for career development, marketing, and organizational motivation design.\n \nI feel that A Theory of Human Motivation is a masterpiece that offers a universal framework for the fundamental question: \"What do human beings seek in life, and what truly drives us?\"\n \nBeyond the field of psychology, I believe it stands as a truly invaluable piece of intellectual heritage that quietly supports the foundation of our thinking—from modern marketing and leadership to personal career design.", "u": "https://www.amazon.com/gp/product/B004JKMUKU/", "v": ["https://www.ted.com/talks/dan_pink_the_puzzle_of_motivation", "0"]}, {"t": "The Guru Guide to Entrepreneurship", "g": "Business & Management", "d": "The book I'm introducing today is The Guru Guide to Entrepreneurship: A Concise Guide to the Best Ideas from the World's Top Entrepreneurs by Joseph H. Boyett and Jimmie T. Boyett. It's a practical, concise guide that condenses the wisdom and best practices of the world's leading entrepreneurs and management thinkers.\n\nThe book systematically extracts and compiles the words, strategies, and mindsets of globally successful leaders—such as Microsoft's Bill Gates, Apple's Steve Jobs, Amazon's Jeff Bezos, and Walmart's Sam Walton.\n\nIt's a very practical and insightful guidebook where you can learn from multiple angles how the world's top entrepreneurs have actually thought and acted.", "u": "https://www.amazon.com/dp/0471390844/", "v": ["https://www.ted.com/talks/adam_grant_the_surprising_habits_of_original_thinkers", "0"]}, {"t": "A Genie's Wisdom", "g": "Business & Management", "d": "Today, I would like to introduce the business fable A Genie's Wisdom: A Fable of How a CEO Learned to Be a Marketing Genius by Jack Trout.\n \nWritten by Jack Trout—a marketing legend renowned for classics such as Positioning—this book uses a fable format to clearly demystify the essence of marketing that CEOs and executives must understand.\n\nNewly appointed CEO P.J. Bigdome is grappling with the intense pressure of how to market his company’s products and improve performance. Amidst his struggle, a genie emerges from a magic lamp. Through insightful dialogue, the Genie leads CEO Bigdome through a series of lessons, untangling complex marketing misconceptions and guiding him toward simple, fundamental truths.\n\nIt was a wonderful book that allows you to learn the true essence of marketing while enjoying an exciting and delightfully sharp story.", "u": "https://a.co/d/03k5SuVg", "v": ["https://www.ted.com/talks/seth_godin_how_to_get_your_ideas_to_spread", "0"]}, {"t": "The Goal", "g": "Business & Management", "d": "Today, I would like to introduce the acclaimed classic The Goal: A Process of Ongoing Improvement by Eliyahu M. Goldratt.\n\nWritten as a dramatic business novel, it is a success story following the protagonist, Alex Rogo, as he works alongside his plant team to achieve a dramatic turnaround.\n\nThe Goal is a book that trains your ability to think logically and see through to the true nature of problems.\n\nIt is highly recommended for anyone who feels, \"We are always busy on the shop floor, yet we see no results,\" \"Local efficiencies are prioritized over the big picture,\" or \"I want to gain a holistic perspective to optimize the entire system.\"", "u": "https://a.co/d/0b6pfTGJ", "v": ["https://www.youtube.com/watch?v=Y_0mgkpZrDc", "0"]}, {"t": "Working Out Loud", "g": "Personal Growth & Life", "d": "The book I would like to introduce today is \"Working Out Loud: A 12-Week Method to Build New Connections, a Better Career, and a More Fulfilling Life\" by John Stepper. It is a practical guide to building meaningful relationships and enriching your career and life by making your work process, results, and ideas visible—known as Working Out Loud (or WOL).\n \nThis book provides a 12-week practical program designed to help you make your work and learning visible, connect with others, and design your career yourself. It is widely embraced not just as a standard skill-building book, but as a bible for personal growth that transforms your daily approach to working and relating to others.\n\nFurthermore, at Bosch, WOL circles were introduced from the bottom up to foster a more agile and connected organization. Following translation into German, they expanded into numerous circles, contributing not only to individual growth but also to the transformation of the entire company.\n\nThis post of mine is also a part of my Working Out Loud activities.", "u": "https://www.amazon.co.jp/dp/B085D89KWT/", "v": ["https://www.youtube.com/watch?v=XpjNl3Z10uc", "0"]}, {"t": "The 100-Year Life", "g": "Personal Growth & Life", "d": "The book I would like to introduce today is \"The 100-Year Life: Living and Working in an Age of Longevity\" by Lynda Gratton and Andrew Scott. The Japanese edition, titled \"LIFE SHIFT: The 100-Year Life Strategy\" (LIFE SHIFT), became a massive bestseller.\n \nThis masterpiece explores both the economic and psychological dimensions of how we should live and work in the inevitable future of longevity.\n\nIt argues that we must shift away from the traditional, linear \"three-stage life\" of education, work, and retirement, moving instead toward a \"multi-stage life\" where individuals repeatedly cycle through re-education, career changes, and transitions, regardless of age.\n\nFurthermore, the book offers fresh and practical insights into career development by emphasizing the importance of \"intangible assets\"—not just \"tangible assets\" like money and real estate, but also productive assets (such as skills and networks), vitality assets (such as health and relationships), and transformative assets to help navigate change.\n\nFor me personally, when this book was published 10 years ago, it was an impactful read that brought about a paradigm shift in how I think about my career.", "u": "https://a.co/d/012qBIU4", "v": ["https://www.ted.com/talks/lynda_gratton_redesigning_your_work_is_important_because", "0"]}, {"t": "Management", "g": "Business & Management", "d": "The book I'm introducing today is Management: Tasks, Responsibilities, Practices by Peter F. Drucker. Yes, this is the original Management that became a huge bestseller in Japan after a high school baseball team manager picked it up.\n\nPublished back in 1974, it’s a substantial book that dives into how organizations achieve results and contribute to society, looking at it through three core lenses: Tasks, Responsibilities, and Practices. It's truly a remarkable work that keeps addressing the fundamental question of how people can bring out their best through an organization.\n\nI believe it is a book that acts as a foundational \"starting point\" to which we can always return whenever we need to re-examine our footing or make the right decisions as leaders or professionals.", "u": "https://www.amazon.com/gp/product/B000FC12PU/", "v": ["https://www.ted.com/talks/peter_fader_the_customer_isn_t_always_right_but_some_customers_are_better_than_others", "https://www.ted.com/talks/marco_van_der_werf_innovation_invention_business_case", "0"]}, {"t": "Bushido the Soul of Japan", "g": "Society & Thought", "d": "The book I am introducing today is Bushido: The Soul of Japan by the Japanese author Inazo Nitobe.\n\nNitobe reportedly wrote this book after being asked by a foreigner, 'How do Japanese people maintain such high morals without receiving religious education?' Rather than simply listing Japanese traditions, the book compares them with Roman history, Greek philosophy, and even Western chivalry and Christian values. This makes it deeply relatable even to Western readers from different cultural and religious backgrounds.\n\nIt carefully portrays how ideas such as Shinto, Buddhism, and Confucianism merged into Bushido to shape the Japanese view of life and death, human relationships, and social norms. As a result, it allows us to rediscover our own culture and virtues—which Japanese people often overlook—from a very objective and proud perspective.\n\nEven today, more than 120 years since its publication, it remains a truly special book that I personally cherish and want to keep close as a guide for rethinking our identity and ethics as Japanese people in a global society.", "u": "https://www.amazon.com/dp/B00KRV6PLA/", "v": ["https://www.youtube.com/watch?v=CMIuFT3U-z8", "0"]}, {"t": "The Art of Choosing", "g": "Leadership & People", "d": "The book I am introducing today is The Art of Choosing by Sheena Iyengar. It is a remarkable work that sheds light on how we make choices—from everyday decisions to major life-altering events—and what influences them, explored through the lenses of psychology and behavioral economics.\n \nDepicting both the science and the human side of how people choose and how those choices shape our lives, it is a wonderful book recommended for everyone living in today's world. Whenever you find yourself hesitating over a decision or seeking to understand the mechanism of choice that moves people's hearts in business, it provides profound guidance.\n\nFor me, it offered invaluable insights into the fundamental mindset of career autonomy—how I should navigate and choose my own path—and gave a reassuring push to this lost sheep just when I needed it most.", "u": "https://www.amazon.com/dp/B00FOUP20O/", "v": ["https://www.ted.com/talks/sheena_iyengar_the_art_of_choosing", "0"]}, {"t": "The Knowledge-Creating Company", "g": "Business & Management", "d": "The book I am introducing today is The Knowledge-Creating Company: How Japanese Companies Create the Dynamics of Innovation by Ikujiro Nonaka and Hirotaka Takeuchi. It is an important and influential classic in the fields of business administration and organizational theory that explores the source of Japanese companies' strengths through the lens of the \"knowledge creation process.\"\n\nSince its publication in the early 1990s, the book has profoundly impacted global management studies. The authors delved deeply into the front lines of numerous Japanese corporations—such as Honda, Canon, and Matsushita—to examine how they consistently generate exceptional innovation.\n\nAs I searched for what truly drives Japanese corporate presence and how we can transform human wisdom and experience into organizational power to spark innovation, this book served as the catalyst that ignited my interest in people and organizations, marking a true turning point in my career.\n\nI believe that concepts such as the SECI model, Ba, and middle-up-down management remain deeply insightful and practical for any businessperson or leader who wishes to unite the knowledge of individuals and organizations to drive innovation today.", "u": "https://www.amazon.com/gp/product/B0028N6MIG/", "v": ["https://www.ted.com/talks/margaret_heffernan_forget_the_pecking_order_at_work", "0"]}, {"t": "Kotler On Marketing", "g": "Business & Management", "d": "Rather than focusing on everyday trivia (like \"what day is today\"), I’d like to start a slightly more in-depth series of book recommendations. I’d also love for you to share some of your favorite books with me!\n\nThe book I am introducing today is the very first English book I ever bought: Kotler On Marketing: How To Create, Win, and Dominate Markets by Philip Kotler. Back when I was working in the electronics industry, I watched Japanese companies struggling fiercely in red oceans and couldn't help feeling that something might be fundamentally wrong with their marketing strategies. Driven by that sense of urgency, I found myself devouring books on marketing to search for answers.\n\nWritten by the father of modern marketing, this classic concisely and practically explains how to bridge the gap between theory and practice—showing how businesses can create, win, and dominate markets on the ground.\nWhile it does not go into detail about today's mainstream trends—such as AI, big data, social media, or the integration of physical and digital channels (areas Kotler addresses in his later works like Marketing 5.0 or 6.0)—the foundational core of strategy presented here remains completely timeless, even after a quarter of a century since its publication.\n\nIt serves as an invaluable compass for stepping back from day-to-day operations that often get bogged down in surface-level tactics (like social media management or ad optimization). It helps us elevate our perspective and redraw our overarching strategy: \"In which market should we compete, and how can we emerge as the winner?\" This is truly a masterwork well worth reading even today.", "u": "https://www.amazon.com/gp/product/B000FC0QPC/", "v": ["https://www.ted.com/talks/simon_sinek_how_great_leaders_inspire_action", "0"]}];
+const PPV={p:'前向きに今日を生きる人の輪を広げる',pr:'いきいきとする体験をお届けする',vd:'価値創造の源泉はひとの力。ひとの力を信じ、ひとの可能性を引き出す。'};
+const VALS=[
+ {id:'hum',n:'ひと中心',d:'価値創造の源泉はひとの力。ひとの力を信じ、ひとの可能性を引き出す。',c:'#9fd8ff'},
+ {id:'chl',n:'飽くなき挑戦',d:'広島で育まれたマツダのチャレンジ精神。どんな困難があっても、決してあきらめず、理想を追求する。',c:'#ffb38a'},
+ {id:'omo',n:'おもてなしの心',d:'相手の気持ちに想いを馳せ、笑顔を願って、心をつくす。',c:'#b9f0c9'}
+];
+const BASE=[
+ {id:'pas',k:'情熱',v:'hum',n:'情熱を分かち合う',src:1,d:'自分が夢中なことを語り、人の夢中を面白がる。',s:['自分がワクワクしている仕事の話を1分だけ同僚にする','誰かの「好き」の話を最後まで聞いて質問を1つ返す']},
+ {id:'ack',k:'認め合う',v:'hum',n:'認め合う',src:1,d:'相手の工夫や貢献を見つけて、言葉にして返す。',s:['今日助けてくれた人に具体的にお礼を伝える','後輩や部下の工夫を1つ見つけて言葉にする']},
+ {id:'lis',k:'傾聴',v:'hum',n:'耳を傾ける',d:'否定せず、発言の奥にある想いまで聴く。',s:['会議で一度、自分の意見の前に相手の想いを聞く','否定せずに最後まで聞く時間を5分つくる']},
+ {id:'dif',k:'違いの想像',v:'hum',n:'違いを想像する',d:'属性ではなく、その人の背景に想像力を向ける。',s:['相手の立場や背景を想像してから返事をする','別の職種の人の1日を聞いてみる']},
+ {id:'sup',k:'支援',v:'hum',n:'支援する',d:'指示より先に、相手が力を出せるように手を貸す。',s:['「何を手伝えばいい？」と先に聞く','答えを言う代わりに、相手と一緒に解決策を考える']},
+ {id:'bel',k:'可能性',v:'hum',n:'人の可能性を信じる',d:'任せて、待って、相手の伸びしろに賭ける。',s:['いつも自分がやっている仕事を1つ誰かに任せる','相手の「できた」を一緒に喜ぶ']},
+ {id:'drv',k:'自分で選ぶ',v:'chl',n:'自分で選んで動く',d:'やらされではなく、自分で決めて一歩を踏み出す。',s:['「やらされ仕事」を1つ、自分なりの目的に言い換える','許可を待たずにできる小さな改善を1つやる']},
+ {id:'try',k:'新しい挑戦',v:'chl',n:'新しいことを試す',d:'いつものやり方を一か所だけ変えてみる。',s:['いつもの会議のやり方を1つだけ変えてみる','触ったことのない道具や手法を10分試す']},
+ {id:'fal',k:'失敗に学ぶ',v:'chl',n:'失敗から学ぶ',d:'うまくいかなかったことを隠さず、次の糧にする。',s:['最近の小さな失敗と学びをチームに話す','誰かの失敗談に「教えてくれてありがとう」と返す']},
+ {id:'hon',k:'本音',v:'chl',n:'本音で話す',d:'忖度より、相手を想った率直なひとことを。',s:['会議で「実はこう思う」を1回言う','上司やリーダーに困りごとを1つ正直に伝える']},
+ {id:'ide',k:'理想を語る',v:'chl',n:'理想を語る',d:'「本当はこうしたい」を声に出して仲間を集める。',s:['「本当はこうしたい」を1つ同僚に話す','今の仕事の理想の姿を3行で書いて誰かに見せる']},
+ {id:'opn',k:'オープン',v:'omo',n:'オープンマインドで接する',src:1,d:'違う意見や新しい人を、まず面白がって迎える。',s:['自分と違う意見に「なるほど、もう少し教えて」と返す','いつもと違う人とランチや休憩をとる']},
+ {id:'cus',k:'お客様目線',v:'omo',n:'お客様の目線で考える',d:'自分の仕事の先にいる人の体験を思い浮かべる。',s:['今の仕事がお客様の体験にどうつながるか1行で考える','販売や現場の声を1つ読んで同僚と話す']},
+ {id:'yok',k:'横のつながり',v:'omo',n:'横とつながる',d:'部署や階層の壁を越えて、先に声をかける。',s:['他部署の人に今の困りごとを聞く','自分の部署の情報を隣の部署に先に共有する']},
+ {id:'smi',k:'笑顔を想う',v:'omo',n:'相手の笑顔を想う',d:'相手の気持ちに想いを馳せて、ひと手間をかける。',s:['資料や連絡に、相手が読みやすくなるひと手間を足す','忙しそうな人に「何かできることある？」と声をかける']},
+ {id:'thx',k:'感謝',v:'omo',n:'感謝を伝える',d:'当たり前に見えることにも「ありがとう」を届ける。',s:['毎日当たり前にしてくれていることにお礼を言う','社外の取引先や協力者に感謝を一言伝える']}
+];
+const FEELS=[{id:'joy',n:'うれしい',c:'#ffd166'},{id:'wak',n:'ワクワク',c:'#ff9f6e'},{id:'aha',n:'気づき',c:'#9fd8ff'},{id:'clr',n:'すっきり',c:'#b9f0c9'},{id:'thr',n:'ドキドキ',c:'#f4a6d0'},{id:'hmm',n:'モヤモヤ',c:'#c3c9d4'}];
+const AP='https://podcasts.apple.com/jp/podcast/id';
+const T='マツダ つくりたいラジオ',K='9ジラジ マツダしごトーク';
+const PODS=[
+ [T,1896927127,'#1『走りたい』をつくりたい 前編','CTOの原点。ドア開発、ロードスターとの出会い',1000772708905,['pas','ide']],
+ [T,1896927127,'#2『走りたい』をつくりたい 後編','「走る歓び」につながる技術とデザインの考え方',1000774665368,['pas']],
+ [T,1896927127,'#3『行動がかわる』をつくりたい 前編','主査の入社経緯と新型CX-5への想い',1000776547445,['cus','drv']],
+ [T,1896927127,'#4『行動がかわる』をつくりたい 後編','走りと乗り心地、ドアの開閉音づくり',1000778497571,['cus']],
+ [T,1896927127,'#5『誰もが幸せになる』をつくりたい 前編','チーフデザイナーの憧れと転職理由',1000781361831,['smi','drv']],
+ [T,1896927127,'#6『誰もが幸せになる』をつくりたい 後編','らしさを守りつつ進化させるデザイン哲学',1000785398766,['try']],
+ [T,1896927127,'#7『人に寄り添う』をつくりたい 前編','HMIリーダーの原体験とものづくりの面白さ',1000788230537,['lis','pas']],
+ [T,1896927127,'#8『人に寄り添う』をつくりたい 後編','HMIの進化の歴史とコマンダー開発',1000790872789,['lis','cus']],
+ [T,1896927127,'#9『優しく見守る』をつくりたい 前編','ドライバーモニタリングの基礎',1000793192220,['sup']],
+ [T,1896927127,'#10『優しく見守る』をつくりたい 後編','開発の苦労とシステムに込めた想い',1000797010979,['sup','fal']],
+ [T,1896927127,'#11『新しいドライブ体験』をつくりたい 前編','車両機能とデジタルサービスの融合',1000799318802,['try']],
+ [T,1896927127,'#12『新しいドライブ体験』をつくりたい 後編','生成AIによるクルマとの新しいつながり方',1000802174430,['try','ide']],
+ [T,1896927127,'#13『車と音楽を楽しむ』をつくりたい 前編','制作者の意図を届ける音づくり',1000804770712,['smi']],
+ [T,1896927127,'#14『車と音楽を楽しむ』をつくりたい 後編','MAZDA3以降の音づくり',1000807360175,['smi']],
+ [K,1782238649,'#1 クルマのインテリアデザイナー','インテリアデザインの仕事',1000678480927,['pas']],
+ [K,1782238649,'#2 マニュアルトランスミッションの設計','パワートレイン開発の仕事',1000681611148,[]],
+ [K,1782238649,'#3 車の衝突安全性能','衝撃を小さくするボディの開発',1000686698031,['cus']],
+ [K,1782238649,'#4 マツダ教育担当の先生','鋳造と教育チームの運営',1000696061842,['bel','ack']],
+ [K,1782238649,'#5 1車種につき3万点の部品調達','部品調達と包装設計、輸送',1000700860491,['yok']],
+ [K,1782238649,'#6 広報のお仕事と陸上競技部の二刀流','広報と陸上を両立',1000704534517,['dif']],
+ [K,1782238649,'#7 塗装の匠','海外工場の立ち上げ経験',1000710214019,['try','bel']],
+ [K,1782238649,'#8 マツダミュージアム','ミュージアムや展示車の企画',1000714425980,['cus']],
+ [K,1782238649,'#9 マツダ人事本部','地元への想いと人事の仕事',1000718537083,['ide']],
+ [K,1782238649,'#10 海外拠点のビジネス支援','グローバル販売・マーケティング',1000723652725,['sup','yok']],
+ [K,1782238649,'#11 カーボンニュートラルの戦略','経営戦略と社外出向の経験',1000728139522,['ide']],
+ [K,1782238649,'#12 首席エンジニア','乗り心地の研究とテストドライバー',1000733875061,['pas']],
+ [K,1782238649,'#13 MX-30 主査','商品開発のまとめ役',1000738449470,['drv']],
+ [K,1782238649,'#14 統合制御システム開発本部','自動ブレーキの開発',1000742532442,['fal']],
+ [K,1782238649,'#15 バーチャルからリアルへの道','ブランド体験とモータースポーツ',1000746937681,['try']],
+ [K,1782238649,'#16 現役ラグビー選手','国内ブランドビジネスとラグビー',1000751285881,['dif']],
+ [K,1782238649,'#17 熱分析','技術研究所の熱工学研究',1000757156005,[]],
+ [K,1782238649,'#18 クレイモデラー','実物大のクルマを粘土でデザイン',1000764607128,['pas']],
+ [K,1782238649,'#19 リチウムイオンバッテリーの筐体設計','学生時代からのファン',1000769736241,[]],
+ [K,1782238649,'#20 購買本部','部品調達とサプライヤーとの関わり',1000773959651,['yok','thx']],
+ [K,1782238649,'#21 車を作る工場の設計','生産技術の仕事',1000778796489,[]],
+ [K,1782238649,'#22 省エネ技術の推進','プラント技術の仕事',1000785894469,[]],
+ [K,1782238649,'#23 ハイブリッドのシステム設計・開発','モーター技術とシステム設計',1000791377302,[]],
+ [K,1782238649,'#24 クルマ開発本部','コンピュータ上で数年先の車を開発',1000798445522,['try']],
+ [K,1782238649,'#25 上席執行役員と高校生','役員が高校生の質問に答える回',1000803883919,['opn','hon']]
+].map(a=>({s:a[0],t:a[2],d:a[3],u:AP+a[1]+'?i='+a[4],m:a[5]}));
+const VIDS=[
+ {t:'マツダ5年ぶりに社長交代　毛籠勝弘氏「移動体験の感動を量産する車好きな会社めざす」',k:'YouTube・2023年3月の報道',u:'https://www.youtube.com/watch?v=ffcbhZvP1E4',m:['ide','cus']},
+ {t:'【就任から半月】マツダ毛籠新社長 戦略を語る',k:'YouTube・報道',u:'https://www.youtube.com/watch?v=epHTSyc2eFw',m:['ide']},
+ {t:'【マツダ経営トップ交代】株主総会 毛籠新社長「構造改革進める」',k:'YouTube・報道',u:'https://www.youtube.com/watch?v=d55FhyxaOGI',m:['drv']},
+ {t:'【ロングバージョン】マツダの展示と毛籠社長プレゼン ジャパンモビリティショー',k:'YouTube',u:'https://www.youtube.com/watch?v=BMQK7Vdy4MI',m:['pas']},
+ {t:'卒業生のマツダ株式会社新社長 毛籠勝弘さんインタビュー',k:'YouTube・大学のWeb番組',u:'https://www.youtube.com/watch?v=Gv5PvrM3AGI',m:['bel']},
+ {t:'マツダ“企業風土”をつくる（ガイアの夜明け）',k:'テレ東BIZ・2025年9月放送',u:'https://txbiz.tv-tokyo.co.jp/gaia/vod/post_324841',m:['opn','ack','pas']}
+];
+const ARTS=[
+ {t:'ひとを信じ、風土を変える（MAZDA MIRAI BASE）',k:'会社公式・横のレイヤーの対話、逆三角形の組織',u:'https://www.mazda.com/ja/mazda-mirai-base/articles/202607-reforming-culture/',m:['lis','sup','dif','yok'],r:'同じ立場の社員同士が対話する横のレイヤーのセッションを、2年半で延べ1000回以上行い、全社員がいちどは参加しました。上司の役割を指示から支援へ変える、逆三角形の組織を目指しています。'},
+ {t:'「マツダ」社員2万3000人の意識を変える企業風土改革の舞台裏',k:'テレ東プラス・5カ年3フェーズ、16の基本行動',u:'https://www.tv-tokyo.co.jp/plus/business/entry/202509/17469.html',m:['pas','opn','ack'],r:'導入、浸透、定着の3つのフェーズで進む5カ年の改革です。いまは職場で行動に移す浸透の段階にあります。情熱を分かち合う、オープンマインドで接する、認め合う、などの16の基本行動が示されています。'},
+ {t:'マツダの組織風土変革 BLUEPRINT（CHRO講演レポート）',k:'講演レポート・逆転のリーダーシップ、Be a Driver',u:'https://www.all-different.co.jp/hrl_specialseminar/eventreport/report08',m:['sup','drv','hon'],r:'最前線のスタッフを主役と考え、幹部が支援する逆転のリーダーシップ。議論では決して否定せず、発言の根底にある想いに耳を傾ける。最後に、自分で選んで取り組む、Be a Driver という言葉で締めくくられました。'},
+ {t:'マツダのBLUEPRINT（THE LOCALITY）',k:'Webメディア・全社員を同じ距離でつなげる',u:'https://thelocality.net/mazda-buleprint/',m:['yok','opn'],r:'所属や役職の垣根を越えて対話する場を設け、技能系の社員を含む約2万3000人が参加しました。全社員を同じ距離でつなげることが、全員が自分ごととして参加する前提とされています。'},
+ {t:'工場社員1万人に…マツダが組織風土を大改革、管理型から現場主導に',k:'ニュースイッチ・2024年11月',u:'https://newswitch.jp/p/43539',m:['drv','bel'],r:'国内工場の技能系社員約1万人を対象に、管理型から自律型への転換を目指してブループリントを実施します。'},
+ {t:'企業理念（マツダ公式）',k:'会社公式・プロミスとバリューズ',u:'https://www.mazda.com/ja/about/philosophy/',m:['bel','try','smi'],r:'価値創造の源泉はひとの力。ひとの力を信じ、ひとの可能性を引き出す。'}
+];
+const QUESTS=[
+ {id:'q1',r:'all',t:'他部署の人と15分コーヒー対話',d:'相手の仕事で一番うれしかった瞬間を聞く。自分の話は後回しに。',p:20,b:'yok'},
+ {id:'q2',r:'all',t:'「否定しない会議」を1回やってみる',d:'出た意見にはまず「その奥にある想いは？」と聞き返すルールで進める。',p:20,b:'lis'},
+ {id:'q3',r:'all',t:'3人に具体的なお礼を伝える',d:'うち1人は、ふだん話さない人に。何がうれしかったかまで言葉にする。',p:20,b:'ack'},
+ {id:'q4',r:'all',t:'ポッドキャストを1本聴いて感想を話す',d:'聴く・観る・読むタブから1本選び、昼休みに誰かと感想を交換する。',p:20,b:'pas'},
+ {id:'q5',r:'all',t:'小さな失敗をチームで笑って共有',d:'今週の「やってしまった」を1つ持ち寄り、学びに変える。',p:20,b:'fal'},
+ {id:'q6',r:'l',t:'部下に「何を支援できる？」と聞く',d:'指示の前に1on1で聞く。答えを1つ、今週中に実行する。',p:30,b:'sup'},
+ {id:'q7',r:'l',t:'自分の判断を1つ現場に任せる',d:'承認待ちになっていることを1つ選び、メンバーに決めてもらう。',p:30,b:'bel'},
+ {id:'q8',r:'l',t:'役職をまぜた対話の場をひらく',d:'メンバーとリーダーが同じ問いで話す30分を設ける。進行はメンバーにお願いする。',p:30,b:'dif'}
+];
+const PRIN=[
+ ['覚えるより、感じる','行動のあとに「どう感じたか」を残すことが体験の中心です。理念は暗記するものではなく、やってみて心が動いた瞬間に自分のものになります。'],
+ ['書かずに1タップ','気持ちはスタンプを押すだけで記録完了。ひとことは書きたい人だけ。続けるハードルをできるだけ下げています。'],
+ ['16のモジュールを集める','パーパスから広がる16のモジュールを、図鑑のように少しずつ試して光らせていきます。'],
+ ['アプリの中は自分だけの場所','投稿やコメントの機能はありません。人とのやりとりは職場や社内のコミュニティで。アプリは自分が日々感じるための場所です。'],
+ ['人と比べない','順位表はありません。比べるのは昨日の自分だけ。安心して試せることを大切にしています。'],
+ ['誰でも使える','登録もログインも不要です。社員でなくても、BLUEPRINTの考え方を自分の職場や暮らしで試せます。'],
+ ['通勤中に聴ける','長い文章は読み上げで聴けます。社内のポッドキャストや役員の動画にもすぐ飛べます。'],
+ ['週1回、1分のふりかえり','スタンプの並びを見て、心が動いた瞬間を1つ選ぶだけ。来週の自分へのメモになります。']
+];
+const GC={'Business & Management':'#c2410c','Innovation & Technology':'#0e7490','Society & Thought':'#6d28d9','Leadership & People':'#be123c','Personal Growth & Life':'#15803d','Narrative & Fiction':'#a16207'};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(o=0,base)=>{const d=base?new Date(base):new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const weekStart=()=>{const d=new Date();const w=(d.getDay()+6)%7;return day(-w)};
+const KEY='fudo-loop-v1';
+let BH=[];
+const mod=id=>BH.find(b=>b.id===id)||{n:id,v:'hum',s:[],d:''};
+const feel=id=>FEELS.find(f=>f.id===id);
+const val=id=>VALS.find(v=>v.id===id);
+
+const seed=()=>({v:2,days:[],acts:[],quests:{},role:'m',sel:'pas',sug:0,pts:0,names:null,reflect:{},memos:[],feed:[],team:{},teamPts:0});
+function fix(s){
+ const d=seed();
+ for(const k in d)if(s[k]===undefined)s[k]=d[k];
+ s.v=2;s.acts=s.acts.map(a=>({ts:Date.now(),...a}));
+  return s;
+}
+let S,undoS=null;
+try{const r=localStorage.getItem(KEY);if(r)S=fix(JSON.parse(r))}catch(e){}
+if(!S){const h=window.claude?.hot?.data;S=h&&h.acts?fix(h):seed()}
+function applyNames(){BH=BASE.map((b,i)=>{const nn=S.names&&S.names[i];return {...b,n:nn||b.n,k:nn?nn.slice(0,5):b.k}})}
+applyNames();
+const save=()=>{S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));document.cookie='fudo_loop_last='+S.savedAt+';max-age=31536000;path=/;SameSite=Lax'}catch(e){}renderSaved()};
+window.claude?.hot?.snapshot?.(()=>S);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
+const add=p=>{S.pts+=p};
+const mediaFor=id=>[...PODS.filter(p=>p.m.includes(id)).map(p=>({...p,kind:'聴く'})),...VIDS.filter(v=>v.m.includes(id)).map(v=>({...v,kind:'観る'})),...ARTS.filter(a=>a.m.includes(id)).map(a=>({...a,kind:'読む'}))];
+const tried=()=>{const m={};S.acts.forEach(a=>{m[a.b]=m[a.b]||[];m[a.b].push(a.f)});return m};
+
+/* speech */
+const SY=window.speechSynthesis;let Q=[];
+function speakQueue(items){
+ if(!SY||typeof SpeechSynthesisUtterance==='undefined'){toast('このブラウザは読み上げに対応していません');return}
+ SY.cancel();Q=items.slice();$('player').hidden=false;next();
+}
+function next(){
+ const it=Q.shift();if(!it){$('player').hidden=true;return}
+ $('pNow').textContent='読み上げ中：'+it.label;
+ const u=new SpeechSynthesisUtterance(it.text);u.lang=it.lang||'ja-JP';u.rate=+$('rate').value;
+ u.onend=()=>{if(!$('player').hidden)next()};u.onerror=()=>{};
+ try{SY.speak(u)}catch(e){toast('読み上げを開始できませんでした')}
+}
+$('pSkip').onclick=()=>{SY&&SY.cancel()};
+$('pStop').onclick=()=>{Q=[];$('player').hidden=true;SY&&SY.cancel()};
+
+/* PPV map */
+function drawPPV(){
+ const svg=$('ppv');const W=svg.clientWidth||420,c=W/2,nar=W<600,R1=W*.19,R2=W*(nar?.33:.36);
+ const tr=tried();let h='';
+ h+=`<circle cx="${c}" cy="${c}" r="${R2}" fill="none" stroke="rgba(190,225,255,.3)"/><circle cx="${c}" cy="${c}" r="${R1}" fill="none" stroke="rgba(190,225,255,.25)" stroke-dasharray="4 6"/>`;
+ const n=BH.length;const fs=Math.max(11,Math.min(15,W*.027));
+ const vpos={};
+ VALS.forEach(v=>{const idx=BH.map((b,i)=>b.v===v.id?i:-1).filter(i=>i>=0);const mid=(idx[0]+idx[idx.length-1])/2;const a=-Math.PI/2+(mid+.5)*2*Math.PI/n;vpos[v.id]={x:c+R1*Math.cos(a),y:c+R1*Math.sin(a),a}});
+ BH.forEach((b,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/n,x=c+R2*Math.cos(a),y=c+R2*Math.sin(a),V=val(b.v),vp=vpos[b.v],on=tr[b.id];
+  h+=`<line x1="${vp.x}" y1="${vp.y}" x2="${x}" y2="${y}" stroke="${V.c}" stroke-opacity="${on?.9:.3}" stroke-width="${on?2.5:1}"/>`});
+ VALS.forEach(v=>{const p=vpos[v.id];h+=`<line x1="${c}" y1="${c}" x2="${p.x}" y2="${p.y}" stroke="${v.c}" stroke-width="3"/>`});
+ BH.forEach((b,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/n,x=c+R2*Math.cos(a),y=c+R2*Math.sin(a),V=val(b.v),on=tr[b.id],r=W*(on?.026:.018);
+  const lx=c+(R2+W*.045)*Math.cos(a),ly=c+(R2+W*.045)*Math.sin(a),anc=Math.abs(Math.cos(a))<.25?'middle':(Math.cos(a)>0?'start':'end');
+  const lab=nar?b.k:(b.n.length>8?b.n.slice(0,8)+'…':b.n);
+  h+=`<g data-m="${b.id}" tabindex="0" role="button" aria-label="${esc(b.n)}"><circle cx="${x}" cy="${y}" r="${W*.04}" fill="transparent"/>${on?`<circle cx="${x}" cy="${y}" r="${r*1.8}" fill="${V.c}" fill-opacity=".25"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${on?V.c:'#0e2f58'}" stroke="${V.c}" stroke-width="2"/>
+  <text x="${lx}" y="${ly+fs*.35}" text-anchor="${anc}" font-size="${fs}" fill="${on?'#f3f8ff':'#b9cde6'}" font-weight="${on?700:400}">${esc(lab)}</text></g>`});
+ VALS.forEach(v=>{const p=vpos[v.id];const pw=v.n.length*fs*1.1+fs*1.2;h+=`<rect x="${p.x-pw/2}" y="${p.y-fs*.95}" width="${pw}" height="${fs*1.9}" rx="${fs*.95}" fill="${v.c}"/><text x="${p.x}" y="${p.y+fs*.38}" text-anchor="middle" font-size="${fs*1.02}" font-weight="900" fill="#0b2340">${esc(v.n)}</text>`});
+ h+=`<circle cx="${c}" cy="${c}" r="${W*.085}" fill="#ff7a59"/><text x="${c}" y="${c-fs*.2}" text-anchor="middle" font-size="${fs*1.05}" font-weight="900" fill="#2a0d02">パーパス</text><text x="${c}" y="${c+fs*1.1}" text-anchor="middle" font-size="${fs*.8}" fill="#2a0d02">人の輪を広げる</text>`;
+ const m=nar?W*.07:W*.02;svg.setAttribute('viewBox',`${-m} ${-m} ${W+2*m} ${W+2*m}`);svg.innerHTML=h;
+}
+const roP=new ResizeObserver(drawPPV);roP.observe($('ppv'));
+function openMod(id){show('modules');const el=document.getElementById('m-'+id);if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}}
+$('ppv').onclick=e=>{const g=e.target.closest('[data-m]');if(g)openMod(g.dataset.m)};
+$('ppv').onkeydown=e=>{const g=e.target.closest('[data-m]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMod(g.dataset.m)}};
+
+/* streak & level */
+function streak(){const set=new Set(S.days);let n=0,rest=0,o=set.has(day())?0:-1;for(let i=0;i<400;i++){const d=day(o-i);if(set.has(d))n++;else if(i>0&&rest<1)rest++;else break;if(i%7===6)rest=0}return n}
+const TITLES=['はじめの一歩','聞き上手','つなぎ手','輪の育て手','共鳴の起点','風土のドライバー'];
+function renderTop(){
+ const tr=tried(),nT=Object.keys(tr).filter(k=>BH.some(b=>b.id===k)).length;
+ $('sTried').textContent=nT+'/16';$('sStreak').textContent=streak()+'日';$('sFelt').textContent=S.acts.length;
+ const per=60,lv=Math.floor(S.pts/per)+1,r=S.pts%per;
+ $('lv').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><b>Lv.${lv}　${esc(TITLES[Math.min(lv-1,TITLES.length-1)])}</b><span class="note">次のレベルまで ${per-r}</span></div><div class="lvbar"><i style="width:${r/per*100}%"></i></div>`;
+ drawPPV();
+}
+
+/* today */
+function picks(){
+ const tr=tried(),wk=Math.floor(Date.now()/864e5);
+ return VALS.map((v,i)=>{const list=BH.filter(b=>b.v===v.id);const fresh=list.filter(b=>!tr[b.id]);const pool=fresh.length?fresh:list;return pool[(wk+i)%pool.length]});
+}
+function renderToday(){
+ const done=S.days.includes(day());
+ $('tTitle').textContent=done?'今日も記録できました。もう1つ試してもOK':'今日の1アクション';
+ const P=picks();if(!BH.some(b=>b.id===S.sel))S.sel=P[0].id;
+ $('picks').innerHTML=P.map(b=>`<button class="pick" aria-pressed="${b.id===S.sel}" data-b="${b.id}"><small>${esc(val(b.v).n)}</small><b>${esc(b.n)}</b></button>`).join('');
+ $('anyMod').innerHTML=VALS.map(v=>`<optgroup label="${esc(v.n)}">${BH.filter(b=>b.v===v.id).map(b=>`<option value="${b.id}" ${b.id===S.sel?'selected':''}>${esc(b.n)}</option>`).join('')}</optgroup>`).join('');
+ const b=mod(S.sel);
+ $('sugg').innerHTML=b.s.map((s,i)=>`<button aria-pressed="${i===S.sug}" data-s="${i}">${esc(s)}</button>`).join('');
+ const md=mediaFor(b.id).slice(0,3);
+ $('tMedia').innerHTML=`<button class="sm" id="tSpeak">ヒントを読み上げ</button>`+md.map(m=>`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.kind)}：${esc(m.t.length>22?m.t.slice(0,22)+'…':m.t)}</a>`).join('');
+ $('feel').innerHTML=FEELS.map(f=>`<button data-f="${f.id}"><span class="dot" style="background:${f.c}"></span>${esc(f.n)}</button>`).join('');
+}
+$('picks').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;S.sel=b.dataset.b;S.sug=0;renderToday();save()};
+$('anyMod').onchange=()=>{S.sel=$('anyMod').value;S.sug=0;renderToday();save()};
+$('sugg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.sug=+b.dataset.s;renderToday();save()};
+$('tMedia').onclick=e=>{if(e.target.id!=='tSpeak')return;const b=mod(S.sel);speakQueue([{label:b.n,text:`今日のモジュールは、${b.n}。${b.d}。やってみるなら、${b.s[S.sug]}。やったら、どう感じたかをスタンプで残しましょう。`}])};
+$('feel').onclick=e=>{
+ const f=e.target.closest('[data-f]');if(!f)return;const b=mod(S.sel),note=$('actNote').value.trim();
+ const first=!S.acts.some(a=>a.b===b.id);
+ if(!S.days.includes(day()))S.days.push(day());
+ S.acts.push({b:b.id,t:day(),f:f.dataset.f,n:note,ts:Date.now()});add(10+(first?10:0),b.id);
+ $('actNote').value='';save();all();toast(first?`「${b.n}」が光りました（+20）`:`「${feel(f.dataset.f).n}」を記録しました（+10）`);
+};
+
+/* modules list */
+function renderMods(){
+ $('ppvText').innerHTML=`パーパス「${esc(PPV.p)}」。プロミス「${esc(PPV.pr)}」。バリューズは「ひと中心」「飽くなき挑戦」「おもてなしの心」の3つです。 <button class="sm" id="ppvSpeak">読み上げ</button>`;
+ const tr=tried();
+ $('modList').innerHTML=VALS.map(v=>`<div class="vh"><h3 style="color:${v.c}">${esc(v.n)}</h3><span class="note">${esc(v.d)}</span></div><div class="cards">${BH.filter(b=>b.v===v.id).map(b=>{
+  const f=tr[b.id]||[];const fc={};f.forEach(x=>fc[x]=(fc[x]||0)+1);
+  const md=mediaFor(b.id);
+  return `<div class="card mod ${f.length?'got':''}" id="m-${b.id}" tabindex="-1"><h3>${esc(b.n)}${BASE.find(x=>x.id===b.id).src?' <span class="note">（報道で確認）</span>':''}</h3><p class="note">${esc(b.d)}</p>
+  <div class="cnt">試した回数 ${f.length}　${Object.entries(fc).map(([k,n])=>`<span class="fs" style="background:${feel(k)?.c||'#ccc'}">${esc(feel(k)?.n||k)} ${n}</span>`).join(' ')}</div>
+  <div class="links">${md.slice(0,4).map(m=>`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.kind)}：${esc(m.t.length>20?m.t.slice(0,20)+'…':m.t)}</a>`).join('')}</div>
+  <div class="acts"><button class="sm pri" data-go="${b.id}">今日これを試す</button><button class="sm" data-say="${b.id}">読み上げ</button></div></div>`}).join('')}</div>`).join('');
+}
+$('modules').onclick=e=>{
+ if(e.target.id==='ppvSpeak'){speakQueue([{label:'理念',text:`パーパス。${PPV.p}。プロミス。${PPV.pr}。バリューズ。${VALS.map(v=>v.n+'。'+v.d).join('')}`}]);return}
+ const g=e.target.closest('[data-go]');if(g){S.sel=g.dataset.go;S.sug=0;save();renderToday();$('today').scrollIntoView({block:'start'});return}
+ const s=e.target.closest('[data-say]');if(s){const b=mod(s.dataset.say);speakQueue([{label:b.n,text:`${b.n}。${val(b.v).n}のモジュールです。${b.d}。やってみるなら、${b.s.join('。または、')}。`}])}
+};
+
+/* reflection */
+function renderReflect(){
+ const ws=weekStart(),dn=['月','火','水','木','金','土','日'];
+ $('week').innerHTML=dn.map((w,i)=>{const d=day(i,ws+'T00:00:00');const a=S.acts.filter(x=>x.t===d);return `<div class="${d===day()?'today':''}"><b>${w}</b>${a.map(x=>`<span class="dot" title="${esc(feel(x.f)?.n||'')}" style="background:${feel(x.f)?.c||'#666'}"></span>`).join('')}${a.length?'':'<span class="note">-</span>'}</div>`}).join('');
+ const wa=S.acts.filter(x=>x.t>=ws);const fc={};wa.forEach(x=>fc[x.f]=(fc[x.f]||0)+1);const mx=Math.max(1,...Object.values(fc));
+ $('feelBars').innerHTML=FEELS.map(f=>`<div><span>${esc(f.n)}</span><i style="width:${(fc[f.id]||0)/mx*100}%;background:${f.c}"></i><b>${fc[f.id]||0}</b></div>`).join('');
+ const rec=S.reflect[ws];const pool=S.acts.filter(x=>x.t>=day(-7)).slice(-6).reverse();
+ $('moments').innerHTML=pool.length?pool.map(x=>`<button data-mo="${x.ts}" aria-pressed="${rec&&rec.mo==x.ts}">${esc(x.t.slice(5).replace('-','/'))}　<b>${esc(mod(x.b).n)}</b>　<span class="fs" style="background:${feel(x.f)?.c||'#ccc'}">${esc(feel(x.f)?.n||'')}</span>${x.n?`<br><span class="note">${esc(x.n)}</span>`:''}</button>`).join(''):'<p class="note">まだ今週の記録がありません。上の「今日の1アクション」から始めましょう。</p>';
+ $('nextMod').innerHTML=BH.map(b=>`<option value="${b.id}" ${rec&&rec.nx===b.id?'selected':''}>${esc(b.n)}</option>`).join('');
+ $('reflectDone').textContent=rec&&rec.done?'今週のふりかえりは完了しています。来週は「'+mod(rec.nx).n+'」から。':'';
+ const vc={};S.acts.forEach(a=>{const v=mod(a.b).v;vc[v]=(vc[v]||0)+1});const vm=Math.max(1,...Object.values(vc));
+ $('teamBars').innerHTML=VALS.map(v=>`<div><span>${esc(v.n)}</span><i style="width:${(vc[v.id]||0)/vm*100}%;background:${v.c}"></i><b>${vc[v.id]||0}</b></div>`).join('');
+ $('memos').innerHTML=(S.memos||[]).length?S.memos.slice(0,20).map(m=>`<li><div class="k">${esc(m.bk)}・${esc(new Date(m.ts).toLocaleDateString('ja-JP'))}</div>${esc(m.m)}</li>`).join(''):'<li class="note">本棚タブで本を読んだら、一行の気づきをメモしてみましょう。</li>';
+ const tr=tried(),qs=Object.keys(S.quests).length;
+ const B=[['3日つづけた',streak()>=3],['7日つづけた',streak()>=7],['3つの価値観をすべて体験',VALS.every(v=>BH.some(b=>b.v===v.id&&tr[b.id]))],['8モジュールが光った',Object.keys(tr).length>=8],['16モジュール制覇',BH.every(b=>tr[b.id])],['気持ちスタンプ6種類',new Set(S.acts.map(a=>a.f)).size>=6],['本棚から初メモ',(S.memos||[]).length>=1],['クエスト3つ達成',qs>=3],['ふりかえりを1回',Object.values(S.reflect).some(r=>r.done)]];
+ $('badges').innerHTML=B.map(b=>`<span class="badge ${b[1]?'got':''}">${b[1]?'獲得 ':''}${esc(b[0])}</span>`).join('');
+}
+$('moments').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const ws=weekStart();S.reflect[ws]={...(S.reflect[ws]||{}),mo:+b.dataset.mo};save();renderReflect()};
+$('nextMod').onchange=()=>{const ws=weekStart();S.reflect[ws]={...(S.reflect[ws]||{}),nx:$('nextMod').value};save()};
+$('doReflect').onclick=()=>{const ws=weekStart(),r=S.reflect[ws]||{};if(!r.mo&&S.acts.some(x=>x.t>=day(-7))){toast('心が動いた瞬間を1つ選んでください');return}
+ const first=!r.done;S.reflect[ws]={...r,nx:$('nextMod').value,done:true};if(first)add(20);save();all();toast(first?'ふりかえり完了（+20）':'ふりかえりを更新しました')};
+
+/* media */
+function li(m){return `<li><div class="k">${esc(m.k||m.s)}</div><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>${m.d?`<div class="note">${esc(m.d)}</div>`:''}${m.m&&m.m.length?`<div class="note">つながるモジュール：${m.m.map(x=>esc(mod(x).n)).join('、')}</div>`:''}${m.r?`<button class="sm" data-read="${esc(m.u)}" style="margin-top:6px">要点を読み上げ</button>`:''}</li>`}
+function renderMedia(){const f=$('podF').value;$('pods').innerHTML=PODS.filter(p=>!f||p.s===f).map(li).join('');$('vids').innerHTML=VIDS.map(li).join('');$('arts').innerHTML=ARTS.map(li).join('')}
+$('podF').onchange=renderMedia;
+$('arts').onclick=e=>{const b=e.target.closest('[data-read]');if(!b)return;const a=ARTS.find(x=>x.u===b.dataset.read);speakQueue([{label:a.t,text:a.t+'。'+a.r}])};
+const wkBook=()=>BOOKS[Math.floor(Date.now()/6048e5)%BOOKS.length];
+$('commute').onclick=()=>{const b=mod(S.sel),bk=wkBook(),qs=QUESTS.filter(q=>q.r==='all'||q.r===S.role);
+ speakQueue([{label:'今日のモジュール',text:`おはようございます。今日のモジュールは、${b.n}。${b.d}。やってみるなら、${b.s[S.sug]}。`},
+  {label:'今週のクエスト',text:'今週の対話クエストです。'+qs.map(q=>q.t+'。'+q.d).join('')},
+  {label:'今週の1冊',text:'今週の1冊は、'+bk.t+'。紹介文を英語で読み上げます。'},{label:bk.t,text:bk.d,lang:'en-US'},
+  {label:'おわり',text:'今日もいってらっしゃい。やってみたら、どう感じたかをスタンプで残しましょう。'}])};
+
+/* books */
+function renderBooks(){
+ const q=$('bq').value.trim().toLowerCase(),g=$('bg').value,wk=BOOKS.indexOf(wkBook());
+ const list=BOOKS.map((b,i)=>({...b,i})).filter(b=>(!g||b.g===g)&&(!q||(b.t+' '+b.d).toLowerCase().includes(q)));list.sort((a,b)=>(b.i===wk)-(a.i===wk));
+ $('bookList').innerHTML=list.map(b=>`<div class="card book"><div class="cover" style="background:${GC[b.g]||'#334'}">${esc(b.t)}</div>
+  <span class="note">${esc(b.g)}${b.i===wk?' ・ <b style="color:var(--ac)">今週の1冊</b>':''}</span><p>${esc(b.d)}</p>
+  <div class="acts"><button class="sm" data-more="${b.i}">全文を読む</button><button class="sm" data-bsay="${b.i}">読み上げ</button></div>
+  <div class="links"><a href="${esc(b.u)}" target="_blank" rel="noopener">本の詳細</a>${b.v.map((v,j)=>`<a href="${esc(v)}" target="_blank" rel="noopener">関連動画${j+1}</a>`).join('')}</div>
+  <input id="bn${b.i}" maxlength="80" placeholder="一行の気づき" aria-label="一行の気づき"><button class="sm" data-share="${b.i}">メモする（+10）</button></div>`).join('')||'<p>見つかりませんでした。</p>';
+}
+$('bq').oninput=renderBooks;$('bg').onchange=renderBooks;
+$('bookList').onclick=e=>{
+ const m=e.target.closest('[data-more]');if(m){const c=m.closest('.book');c.classList.toggle('open');m.textContent=c.classList.contains('open')?'たたむ':'全文を読む';return}
+ const sy=e.target.closest('[data-bsay]');if(sy){const b=BOOKS[+sy.dataset.bsay];speakQueue([{label:b.t,text:b.d,lang:'en-US'}]);return}
+ const s=e.target.closest('[data-share]');if(!s)return;const i=+s.dataset.share,inp=$('bn'+i),t=inp.value.trim();if(!t){inp.focus();toast('一行の気づきを書いてください');return}
+ S.memos=S.memos||[];S.memos.unshift({bk:BOOKS[i].t,m:t,ts:Date.now()});add(10,'opn');inp.value='';save();all();toast('気づきをメモしました（+10）')};
+
+/* quests */
+function renderQuests(){$('role').value=S.role;$('quests').innerHTML=QUESTS.filter(q=>q.r==='all'||q.r===S.role).map(q=>{const d=S.quests[q.id];return `<div class="card q ${d?'done':''}"><span class="bh" style="align-self:flex-start">${esc(mod(q.b).n)}</span><h3 style="margin-top:6px">${esc(q.t)}</h3><p class="note">${esc(q.d)}</p><span class="pt">+${q.p}</span><button data-q="${q.id}">${d?'達成済み（取り消す）':'やった！'}</button></div>`}).join('')}
+$('role').onchange=()=>{S.role=$('role').value;save();renderQuests()};
+$('quests').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=QUESTS.find(x=>x.id===b.dataset.q);
+ if(S.quests[q.id]){delete S.quests[q.id];S.pts-=q.p;toast('取り消しました')}else{S.quests[q.id]=day();add(q.p,q.b);toast('クエスト達成！ +'+q.p)}save();all()};
+
+/* save / load */
+function renderSaved(){$('saved').textContent=S.savedAt?new Date(S.savedAt).toLocaleString('ja-JP'):'まだありません'}
+function toCode(){const b=new TextEncoder().encode(JSON.stringify(S));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return 'FUDO1.'+btoa(s)}
+function fromCode(c){c=c.trim().replace(/\s/g,'');if(c.startsWith('FUDO1.'))c=c.slice(6);const bin=atob(c);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(b))}
+function load(obj){if(!obj||!Array.isArray(obj.acts))throw new Error('bad');undoS=JSON.parse(JSON.stringify(S));S=fix(obj);applyNames();save();all();renderBooks();$('undoIm').hidden=false;toast('読み込みました。続きから使えます')}
+$('exCode').onclick=async()=>{const c=toCode();$('codeOut').value=c;$('codeOut').select();try{await navigator.clipboard.writeText(c);toast('引き継ぎコードをコピーしました')}catch(e){toast('下の欄のコードを選んでコピーしてください')}};
+$('exFile').onclick=()=>{try{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='fudo-loop-'+day()+'.json';document.body.appendChild(a);a.click();a.remove();toast('ファイルを保存しました')}catch(e){toast('この画面では保存できません。引き継ぎコードを使ってください')}};
+$('imCode').onclick=()=>{try{load(fromCode($('codeIn').value));$('codeIn').value=''}catch(e){toast('コードを読み込めませんでした。全部コピーできているか確認してください')}};
+$('imFile').onchange=async()=>{const f=$('imFile').files[0];if(!f)return;try{load(JSON.parse(await f.text()))}catch(e){toast('ファイルを読み込めませんでした')}$('imFile').value=''};
+$('undoIm').onclick=()=>{if(!undoS)return;S=undoS;undoS=null;applyNames();save();all();renderBooks();$('undoIm').hidden=true;toast('読み込む前の状態に戻しました')};
+$('modNames').value=BH.map(b=>b.n).join('\n');
+$('saveNames').onclick=()=>{const l=$('modNames').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length!==16){toast('16行で入力してください（いま'+l.length+'行）');return}S.names=l;applyNames();save();all();toast('モジュール名を差し替えました')};
+$('resetNames').onclick=()=>{S.names=null;applyNames();$('modNames').value=BH.map(b=>b.n).join('\n');save();all();toast('仮の名前に戻しました')};
+$('reset').onclick=()=>{undoS=JSON.parse(JSON.stringify(S));S=seed();applyNames();save();all();renderBooks();$('undoIm').hidden=false;toast('リセットしました（元に戻すこともできます）')};
+
+/* tabs */
+const secs=[...document.querySelectorAll('main section')];
+$('tabs').innerHTML=secs.map(s=>`<button role="tab" data-t="${s.id}">${esc(s.dataset.tab)}</button>`).join('');
+function show(id){if(!secs.some(s=>s.id===id))id=secs[0].id;secs.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id))}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;show(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(_){}};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* static */
+$('bg').innerHTML='<option value="">すべて</option>'+[...new Set(BOOKS.map(b=>b.g))].map(g=>`<option>${esc(g)}</option>`).join('');
+$('bkN').textContent=BOOKS.length;
+$('principles').innerHTML=PRIN.map(p=>`<div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>`).join('');
+
+function all(){renderTop();renderToday();renderMods();renderReflect();renderQuests();renderSaved()}
+all();renderBooks();renderMedia();
+}
+</script>
+</body>
+</html>
