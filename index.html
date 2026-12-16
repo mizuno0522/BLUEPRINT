@@ -45,12 +45,15 @@ p{margin:0 0 10px}
 .vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .vals span{border-radius:10px;padding:6px 4px;font-weight:900;color:#0b2340;text-align:center;font-size:14px;line-height:1.3}
 .grid16{display:grid;gap:0}
-.gr{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px;align-items:stretch}
+.gr{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:6px;align-items:stretch}
+.gr>.h{display:block!important;align-self:center;padding:2px 0!important;font-size:13px}
+.cell .en{display:block;font-size:11px;opacity:.8}
+@media(max-width:600px){.gr{grid-template-columns:4.4em minmax(0,1fr)}.gr>.h small,.cell .en{display:none!important}.link{margin-left:calc(4.4em + 6px)!important}}
 .gr .cells{display:grid;gap:6px}
 .gr.cx .cell{border:1.5px solid var(--ac);color:var(--ink)}
 .gr.cx .cell.on{background:var(--ac);border-color:var(--ac);color:#2a0d02}
 .gr.cx .h{color:var(--ac)}
-.link{height:14px;margin-left:calc(4.6em + 6px);background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),rgba(190,225,255,.45) calc(12.5% - 1px) calc(12.5% + 1px),transparent calc(12.5% + 1px) 25%)}
+.link{height:14px;margin-left:calc(6.4em + 6px);background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),rgba(190,225,255,.45) calc(12.5% - 1px) calc(12.5% + 1px),transparent calc(12.5% + 1px) 25%)}
 .grid16 .h{justify-content:flex-start!important;text-align:left!important;font-size:13px;color:var(--cy);font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:4px 2px}
 .cell{min-height:78px;padding:6px;border-radius:12px;background:var(--bg2);border:1.5px dashed var(--line);font-size:14px;line-height:1.3;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font-weight:700;color:var(--mute)}
 .cell small{font-size:12px;font-weight:400}
@@ -71,7 +74,7 @@ p{margin:0 0 10px}
 .pick[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
 .sugg button{display:block;width:100%;text-align:left;margin:6px 0;background:var(--bg2)}
 .sugg button[aria-pressed=true]{border-color:var(--cy);box-shadow:inset 4px 0 0 var(--cy)}
-.feel{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.feel{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
 .feel button{font-weight:700;padding:8px 6px;white-space:nowrap;display:flex;align-items:center;gap:8px;justify-content:center}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
 .mini{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
@@ -144,7 +147,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
    <div>
     <div class="ppvb"><div class="pp"><small>Purpose パーパス</small>前向きに今日を生きる人の輪を広げる</div><div class="pm"><small>Promise 私たちの提供するもの</small><b>いきいきとする体験をお届けする</b><span>どこへでも行けて、新たな出逢いがあって、好奇心、活力、感動、そして歓びが生まれる</span></div><div class="vals" id="vals"></div></div>
     <div class="grid16" id="grid16" aria-label="16のモジュールの図。上の段が実現したい顧客体験、下の段がそれを支える要素。試したモジュールは光る"></div>
-    <p class="note" style="margin-top:8px">左の見出しが横軸のテーマ、いちばん上の段が実現したい顧客体験、その下の段が顧客体験を支える要素です。縦にたどると、どの要素がどの体験を支えているかが見えます。試したマスが光ります。並びと見出しは仮で、「しくみ・引き継ぎ」タブから元の図どおりに書き換えられます。</p>
+    <p class="note" style="margin-top:8px">統合報告書の「MC BLUEPRINT」の図と同じ並びです。左の見出しが横軸のテーマ、いちばん上の段が届けたい体験、その下の段が体験を支える行動・風土・リーダーシップです。縦にたどると、どの要素がどの体験を支えているかが見えます。</p>
    </div>
    <div>
     <div class="stats">
@@ -161,7 +164,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
      <div class="step"><i>2</i>やってみる</div>
      <div class="sugg" id="sugg"></div>
      <div class="mini" id="tMedia"></div>
-     <div class="step"><i>3</i>やってみて、どう感じた？（押せば記録完了）</div>
+     <div class="step"><i>3</i>自分や相手に、どんな体験が届いた？（押せば記録完了）</div>
      <div class="feel" id="feel"></div>
      <details style="margin-top:6px"><summary>ひとことを添える（書きたい人だけ）</summary>
       <input id="actNote" maxlength="80" placeholder="例：思ったより相手がうれしそうだった">
@@ -179,7 +182,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
   <div class="wrap">
    <h2>パーパスから広がる16のモジュール</h2>
    <p id="ppvText"></p>
-   <p class="note">試すと「試した回数」と「そのとき感じたこと」がたまっていきます。モジュール名は「しくみ・引き継ぎ」タブで正式名に差し替えられます。</p>
+   <p class="note">いちばん上の段が、お客さまや働く仲間に届けたい体験です。その下の3段（行動、風土、リーダーシップ）が、縦の列ごとに上の体験を支えています。行動を試して、届いた体験をスタンプで残すと、両方のマスが光ります。</p>
    <div id="modList"></div>
   </div>
  </section>
@@ -204,8 +207,8 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
    </div>
   </div>
   <div class="wrap" style="margin-top:24px">
-   <h3>3つの価値観の体験バランス（これまで）</h3>
-   <p class="note">少ない価値観のモジュールを来週試すと、体験がまんべんなく広がります。</p>
+   <h3>4つの段の体験バランス（これまで）</h3>
+   <p class="note">少ない段のモジュールを来週試すと、体験がまんべんなく広がります。届けたい体験は、スタンプで届いた回数です。</p>
    <div class="bars" id="teamBars"></div>
    <h3 style="margin-top:20px">本棚の気づきメモ</h3>
    <ul class="media" id="memos"></ul>
@@ -287,11 +290,11 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
    </div>
 
    <details style="margin-top:20px"><summary>16モジュールの図を元の図どおりに書き換える</summary>
-    <p class="note">1行が図の1段です。いちばん上の行が「実現したい顧客体験」の段、その下が顧客体験を支える段です。各行は「左の見出し｜マス、マス、マス」の形で書きます。マスは全部で16個にしてください。記録はマスの順番ごとに引き継がれます。</p>
+    <p class="note">ふだんは書き換える必要はありません。和訳を正式な日本語名にしたいときに使います。1行が図の1段です。いちばん上の行が「届けたい体験」の段、その下が顧客体験を支える段です。各行は「左の見出し｜マス、マス、マス」の形で書きます。マスは全部で16個にしてください。記録はマスの順番ごとに引き継がれます。</p>
     <textarea id="layoutIn" style="min-height:220px"></textarea>
     <div class="row" style="margin-top:8px"><button class="pri" id="saveLayout">図を書き換える</button><button id="resetLayout">仮の図に戻す</button></div>
    </details>
-   <p class="note" style="margin-top:12px">モジュールのうち「情熱を分かち合う」「オープンマインドで接する」「認め合う」は報道で確認できた基本行動です。ほかの13個は、公開記事のキーワード（傾聴と対話、違いの尊重、横の共鳴、逆三角形の組織、Be a Driver など）とバリューズの説明文から置いた仮のものです。価値観への振り分けも仮です。</p>
+   <p class="note" style="margin-top:12px">16モジュールの並び、段の見出し、英語名は、マツダ統合報告書2024（59〜60ページ）に載っている「MC BLUEPRINT」の図に合わせています。日本語名のうち「届けたい体験」の4つは報告書の本文から、「認め合う」「情熱を分かち合う」「オープンマインドで接する」は報道からとりました。「（和訳は仮）」と付いたものは、図の文字が小さくて読み取れなかったため英語名から訳したものです。説明文とヒントはこのアプリの独自のものです。</p>
    <details><summary>試作データを消して最初からやり直す</summary><button id="reset">この端末の記録をリセット</button></details>
   </div>
  </section>
@@ -310,25 +313,34 @@ const VALS=[
  {id:'chl',n:'飽くなき挑戦',d:'広島で育まれたマツダのチャレンジ精神。どんな困難があっても、決してあきらめず、理想を追求する。',c:'#ffb38a'},
  {id:'omo',n:'おもてなしの心',d:'相手の気持ちに想いを馳せ、笑顔を願って、心をつくす。',c:'#b9f0c9'}
 ];
-const BASE=[
- {id:'pas',k:'情熱',v:'hum',n:'情熱を分かち合う',src:1,d:'自分が夢中なことを語り、人の夢中を面白がる。',s:['自分がワクワクしている仕事の話を1分だけ同僚にする','誰かの「好き」の話を最後まで聞いて質問を1つ返す']},
- {id:'ack',k:'認め合う',v:'hum',n:'認め合う',src:1,d:'相手の工夫や貢献を見つけて、言葉にして返す。',s:['今日助けてくれた人に具体的にお礼を伝える','後輩や部下の工夫を1つ見つけて言葉にする']},
- {id:'lis',k:'傾聴',v:'hum',n:'耳を傾ける',d:'否定せず、発言の奥にある想いまで聴く。',s:['会議で一度、自分の意見の前に相手の想いを聞く','否定せずに最後まで聞く時間を5分つくる']},
- {id:'dif',k:'違いの想像',v:'hum',n:'違いを想像する',d:'属性ではなく、その人の背景に想像力を向ける。',s:['相手の立場や背景を想像してから返事をする','別の職種の人の1日を聞いてみる']},
- {id:'sup',k:'支援',v:'hum',n:'支援する',d:'指示より先に、相手が力を出せるように手を貸す。',s:['「何を手伝えばいい？」と先に聞く','答えを言う代わりに、相手と一緒に解決策を考える']},
- {id:'bel',k:'可能性',v:'hum',n:'人の可能性を信じる',d:'任せて、待って、相手の伸びしろに賭ける。',s:['いつも自分がやっている仕事を1つ誰かに任せる','相手の「できた」を一緒に喜ぶ']},
- {id:'drv',k:'自分で選ぶ',v:'chl',n:'自分で選んで動く',d:'やらされではなく、自分で決めて一歩を踏み出す。',s:['「やらされ仕事」を1つ、自分なりの目的に言い換える','許可を待たずにできる小さな改善を1つやる']},
- {id:'try',k:'新しい挑戦',v:'chl',n:'新しいことを試す',d:'いつものやり方を一か所だけ変えてみる。',s:['いつもの会議のやり方を1つだけ変えてみる','触ったことのない道具や手法を10分試す']},
- {id:'fal',k:'失敗に学ぶ',v:'chl',n:'失敗から学ぶ',d:'うまくいかなかったことを隠さず、次の糧にする。',s:['最近の小さな失敗と学びをチームに話す','誰かの失敗談に「教えてくれてありがとう」と返す']},
- {id:'hon',k:'本音',v:'chl',n:'本音で話す',d:'忖度より、相手を想った率直なひとことを。',s:['会議で「実はこう思う」を1回言う','上司やリーダーに困りごとを1つ正直に伝える']},
- {id:'ide',k:'理想を語る',v:'chl',n:'理想を語る',d:'「本当はこうしたい」を声に出して仲間を集める。',s:['「本当はこうしたい」を1つ同僚に話す','今の仕事の理想の姿を3行で書いて誰かに見せる']},
- {id:'opn',k:'オープン',v:'omo',n:'オープンマインドで接する',src:1,d:'違う意見や新しい人を、まず面白がって迎える。',s:['自分と違う意見に「なるほど、もう少し教えて」と返す','いつもと違う人とランチや休憩をとる']},
- {id:'cus',k:'お客様目線',v:'omo',n:'お客様の目線で考える',d:'自分の仕事の先にいる人の体験を思い浮かべる。',s:['今の仕事がお客様の体験にどうつながるか1行で考える','販売や現場の声を1つ読んで同僚と話す']},
- {id:'yok',k:'横のつながり',v:'omo',n:'横とつながる',d:'部署や階層の壁を越えて、先に声をかける。',s:['他部署の人に今の困りごとを聞く','自分の部署の情報を隣の部署に先に共有する']},
- {id:'smi',k:'笑顔を想う',v:'omo',n:'相手の笑顔を想う',d:'相手の気持ちに想いを馳せて、ひと手間をかける。',s:['資料や連絡に、相手が読みやすくなるひと手間を足す','忙しそうな人に「何かできることある？」と声をかける']},
- {id:'thx',k:'感謝',v:'omo',n:'感謝を伝える',d:'当たり前に見えることにも「ありがとう」を届ける。',s:['毎日当たり前にしてくれていることにお礼を言う','社外の取引先や協力者に感謝を一言伝える']}
+const ROWS=[
+ {id:'cx',n:'届けたい体験',en:'Intended (customer) experience',d:'お客さまや働く仲間に届けたい体験（感情）。すべての起点です。',c:'#ff7a59'},
+ {id:'act',n:'実現のための行動',en:'Optimal interaction & behaviour',d:'届けたい体験を実現するために、一人ひとりがとる行動。',c:'#9fd8ff'},
+ {id:'cul',n:'後押しする風土',en:'Stimulating culture',d:'その行動を後押しする、職場の風土。',c:'#b9f0c9'},
+ {id:'ldr',n:'理想のリーダーシップ',en:'Optimal leadership',d:'風土を育てるリーダーシップ。役職に関係なく、誰もが発揮できます。',c:'#ffb38a'}
 ];
-const FEELS=[{id:'joy',n:'うれしい',c:'#ffd166'},{id:'wak',n:'ワクワク',c:'#ff9f6e'},{id:'aha',n:'気づき',c:'#9fd8ff'},{id:'clr',n:'すっきり',c:'#b9f0c9'},{id:'thr',n:'ドキドキ',c:'#f4a6d0'},{id:'hmm',n:'モヤモヤ',c:'#c3c9d4'}];
+const AROWS=ROWS.slice(1);
+const BASE=[
+ {id:'app',v:'cx',en:'I feel appreciated',n:'大事にされている',k:'大事にされている',d:'自分の存在や貢献が、ちゃんと見てもらえていると感じる体験。',s:[]},
+ {id:'ins',v:'cx',en:'I feel inspired',n:'ひらめきを感じる',k:'ひらめき',d:'新しい視点や刺激をもらい、やってみたくなる体験。',s:[]},
+ {id:'rea',v:'cx',en:'I feel reassured',n:'安心感がある',k:'安心感',d:'失敗しても大丈夫、話しても大丈夫と思える体験。',s:[]},
+ {id:'inc',v:'cx',en:'I feel included',n:'ありのままで仲間でいられる',k:'仲間でいられる',d:'飾らない自分のままで、輪の中にいられる体験。',s:[]},
+ {id:'ack',v:'act',en:'Recognise',n:'認め合う',src:1,d:'相手の工夫や貢献を見つけて、言葉にして返す。',s:['今日助けてくれた人に、何がうれしかったかまで伝える','後輩や同僚の工夫を1つ見つけて言葉にする']},
+ {id:'pas',v:'act',en:'Share your passion',n:'情熱を分かち合う',src:1,d:'自分が夢中なことを語り、人の夢中を面白がる。',s:['自分がワクワクしている仕事の話を1分だけ同僚にする','誰かの「好き」の話を最後まで聞いて質問を1つ返す']},
+ {id:'itg',v:'act',en:'Deliver with integrity',n:'誠実にやり遂げる',tr:1,d:'約束を守り、相手に誠実に応えて最後までやり遂げる。',s:['今日の約束を1つ、期限より少し早く果たす','できないことは早めに正直に伝え、代わりの案を出す']},
+ {id:'omo',v:'act',en:'Omoiyari',n:'思いやる',d:'相手の気持ちに想いを馳せて、ひと手間をかける。',s:['忙しそうな人に「何かできることある？」と声をかける','資料や連絡に、相手が読みやすくなるひと手間を足す']},
+ {id:'inl',v:'cul',en:'Inclusive',n:'違いを受け入れる',tr:1,d:'属性ではなく、一人ひとりの背景に想像力を向け、違いを歓迎する。',s:['自分と違う意見に「なるほど、もう少し教えて」と返す','会議で、まだ話していない人に意見を聞く']},
+ {id:'cur',v:'cul',en:'Curious',n:'好奇心をもつ',tr:1,d:'知らないことを面白がり、問いを持って動く。',s:['別の部署や職種の人に、仕事の面白いところを聞く','触ったことのない道具や手法を10分試す']},
+ {id:'car',v:'cul',en:'Caring',n:'気にかけ合う',tr:1,d:'互いの様子に目を配り、困っている人に気づく。',s:['最近元気のなさそうな人に一声かける','自分の困りごとも1つ、誰かに打ち明けてみる']},
+ {id:'con',v:'cul',en:'Connecting',n:'つながり合う',tr:1,d:'部署や階層の壁を越えて、人と人をつなぐ。',s:['他部署の人に今の困りごとを聞く','知り合いどうしを「この二人、話が合いそう」とつなぐ']},
+ {id:'cel',v:'ldr',en:'Celebrate',n:'共に喜ぶ',tr:1,d:'人の成功を自分のことのように一緒に喜ぶ。',s:['同僚の「できた」を見つけて一緒に喜ぶ','チームの小さな前進を、朝会で1つ紹介する']},
+ {id:'emp',v:'ldr',en:'Empower',n:'任せて後押しする',tr:1,d:'管理するのではなく、自主性を尊重して後押しする。',s:['いつも自分がやっている判断を1つ誰かに任せる','「何を手伝えばいい？」と先に聞く']},
+ {id:'rch',v:'ldr',en:'Reach out',n:'自分から働きかける',tr:1,d:'待たずに、自分から声をかけ、手を差し伸べる。',s:['ふだん話さない人に自分から声をかける','気になっていることを、自分から関係者に相談しにいく']},
+ {id:'opn',v:'ldr',en:'Be open-minded',n:'オープンマインドで接する',src:1,d:'違う意見や新しい人を、まず面白がって迎える。',s:['反対意見にまず「いいね、その視点」と返す','いつもと違う人とランチや休憩をとる']}
+];
+const OLD={lis:'opn',dif:'inl',sup:'emp',bel:'emp',drv:'rch',try:'cur',fal:'itg',hon:'itg',ide:'pas',cus:'car',yok:'con',smi:'omo',thx:'ack'};
+const RM=a=>[...new Set(a.map(x=>OLD[x]||x))];
+const FEELS=[{id:'app',n:'大事にされた',c:'#ffd166'},{id:'ins',n:'ひらめいた',c:'#ff9f6e'},{id:'rea',n:'安心した',c:'#9fd8ff'},{id:'inc',n:'仲間だと思えた',c:'#b9f0c9'},{id:'hmm',n:'モヤモヤ',c:'#c3c9d4'}];
 const AP='https://podcasts.apple.com/jp/podcast/id';
 const T='マツダ つくりたいラジオ',K='9ジラジ マツダしごトーク';
 const PODS=[
@@ -371,7 +383,7 @@ const PODS=[
  [K,1782238649,'#23 ハイブリッドのシステム設計・開発','モーター技術とシステム設計',1000791377302,[]],
  [K,1782238649,'#24 クルマ開発本部','コンピュータ上で数年先の車を開発',1000798445522,['try']],
  [K,1782238649,'#25 上席執行役員と高校生','役員が高校生の質問に答える回',1000803883919,['opn','hon']]
-].map(a=>({s:a[0],t:a[2],d:a[3],u:AP+a[1]+'?i='+a[4],m:a[5]}));
+].map(a=>({s:a[0],t:a[2],d:a[3],u:AP+a[1]+'?i='+a[4],m:RM(a[5])}));
 const VIDS=[
  {t:'マツダ5年ぶりに社長交代　毛籠勝弘氏「移動体験の感動を量産する車好きな会社めざす」',k:'YouTube・2023年3月の報道',u:'https://www.youtube.com/watch?v=ffcbhZvP1E4',m:['ide','cus']},
  {t:'【就任から半月】マツダ毛籠新社長 戦略を語る',k:'YouTube・報道',u:'https://www.youtube.com/watch?v=epHTSyc2eFw',m:['ide']},
@@ -399,6 +411,7 @@ const QUESTS=[
  {id:'q8',r:'l',t:'役職をまぜた対話の場をひらく',d:'メンバーとリーダーが同じ問いで話す30分を設ける。進行はメンバーにお願いする。',p:30,b:'dif'}
 ];
 const PRIN=[
+ ['届けたい体験が起点','BLUEPRINTは、お客さまや仲間に届けたい体験（感情）から始まります。行動したら、どんな体験が届いたかを1タップで残します。'],
  ['覚えるより、感じる','行動のあとに「どう感じたか」を残すことが体験の中心です。理念は暗記するものではなく、やってみて心が動いた瞬間に自分のものになります。'],
  ['書かずに1タップ','気持ちはスタンプを押すだけで記録完了。ひとことは書きたい人だけ。続けるハードルをできるだけ下げています。'],
  ['16のモジュールを集める','パーパスから広がる16のモジュールを、図鑑のように少しずつ試して光らせていきます。'],
@@ -408,6 +421,7 @@ const PRIN=[
  ['通勤中に聴ける','長い文章は読み上げで聴けます。社内のポッドキャストや役員の動画にもすぐ飛べます。'],
  ['週1回、1分のふりかえり','スタンプの並びを見て、心が動いた瞬間を1つ選ぶだけ。来週の自分へのメモになります。']
 ];
+VIDS.forEach(v=>v.m=RM(v.m));ARTS.forEach(v=>v.m=RM(v.m));QUESTS.forEach(q=>q.b=OLD[q.b]||q.b);
 const GC={'Business & Management':'#c2410c','Innovation & Technology':'#0e7490','Society & Thought':'#6d28d9','Leadership & People':'#be123c','Personal Growth & Life':'#15803d','Narrative & Fiction':'#a16207'};
 
 const $=id=>document.getElementById(id);
@@ -418,13 +432,13 @@ const KEY='fudo-loop-v1';
 let BH=[];
 const mod=id=>BH.find(b=>b.id===id)||{n:id,v:'hum',s:[],d:''};
 const feel=id=>FEELS.find(f=>f.id===id);
-const val=id=>VALS.find(v=>v.id===id);
+const val=id=>ROWS.find(v=>v.id===id)||ROWS[1];
 
-const seed=()=>({v:2,days:[],acts:[],quests:{},role:'m',sel:'pas',sug:0,pts:0,names:null,reflect:{},memos:[],feed:[],team:{},teamPts:0});
+const seed=()=>({v:3,days:[],acts:[],quests:{},role:'m',sel:'ack',sug:0,pts:0,names:null,reflect:{},memos:[],feed:[],team:{},teamPts:0});
 function fix(s){
  const d=seed();
  for(const k in d)if(s[k]===undefined)s[k]=d[k];
- s.v=2;s.acts=s.acts.map(a=>({ts:Date.now(),...a}));
+ if((s.v||0)<3){s.names=null;s.layout=null;s.acts=s.acts.map(a=>({...a,b:OLD[a.b]||a.b}));if(OLD[s.sel])s.sel=OLD[s.sel]}s.v=3;s.acts=s.acts.map(a=>({ts:Date.now(),...a}));
   return s;
 }
 let S,undoS=null;
@@ -437,7 +451,9 @@ window.claude?.hot?.snapshot?.(()=>S);
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
 const add=p=>{S.pts+=p};
 const mediaFor=id=>[...PODS.filter(p=>p.m.includes(id)).map(p=>({...p,kind:'聴く'})),...VIDS.filter(v=>v.m.includes(id)).map(v=>({...v,kind:'観る'})),...ARTS.filter(a=>a.m.includes(id)).map(a=>({...a,kind:'読む'}))];
-const tried=()=>{const m={};S.acts.forEach(a=>{m[a.b]=m[a.b]||[];m[a.b].push(a.f)});return m};
+const CXID=['app','ins','rea','inc'];
+const colOf=id=>{let i=0;for(const r of LAY()){const cs=BH.slice(i,i+r.n);const k=cs.findIndex(b=>b.id===id);if(k>=0)return k;i+=r.n}return -1};
+const tried=()=>{const m={};S.acts.forEach(a=>{m[a.b]=m[a.b]||[];m[a.b].push(a.f);if(CXID.includes(a.f)){m[a.f]=m[a.f]||[];m[a.f].push(a.b)}});return m};
 
 /* speech */
 const SY=window.speechSynthesis;let Q=[];
@@ -456,13 +472,13 @@ $('pSkip').onclick=()=>{SY&&SY.cancel()};
 $('pStop').onclick=()=>{Q=[];$('player').hidden=true;SY&&SY.cancel()};
 
 /* 4x4 grid */
-const LDEF=[{h:'実現したい顧客体験（仮）',n:4,cx:1},{h:'横軸テーマA（仮）',n:4},{h:'横軸テーマB（仮）',n:4},{h:'横軸テーマC（仮）',n:4}];
+const LDEF=ROWS.map((r,i)=>({h:r.n,en:r.en,n:4,cx:i===0?1:0}));
 const LAY=()=>S.layout||LDEF;
 function renderGrid(){
  const tr=tried();let i=0;
  $('vals').innerHTML=VALS.map(v=>`<span style="background:${v.c}" title="${esc(v.d)}"><small style="display:block;font-size:11px;font-weight:700">Values</small>${esc(v.n)}</span>`).join('');
  $('grid16').innerHTML=LAY().map((r,ri)=>{const cells=BH.slice(i,i+r.n);i+=r.n;
-  return (ri?'<div class="link" aria-hidden="true"></div>':'')+`<div class="gr ${ri===0?'cx':''}"><div class="h">${esc(r.h)}</div><div class="cells" style="grid-template-columns:repeat(${r.n},minmax(0,1fr))">${cells.map(b=>{const n=(tr[b.id]||[]).length;return `<button class="cell ${n?'on':''} ${b.id===S.sel?'sel':''}" data-m="${b.id}">${esc(b.n)}<small>${n?n+'回':'まだ'}</small></button>`}).join('')}</div></div>`}).join('');
+  return (ri?'<div class="link" aria-hidden="true"></div>':'')+`<div class="gr ${ri===0?'cx':''}"><div class="h">${esc(r.h)}${r.en?`<br><small style="font-weight:400;font-size:10.5px;opacity:.8">${esc(r.en)}</small>`:''}</div><div class="cells" style="grid-template-columns:repeat(${r.n},minmax(0,1fr))">${cells.map(b=>{const n=(tr[b.id]||[]).length;return `<button class="cell ${n?'on':''} ${b.id===S.sel?'sel':''}" data-m="${b.id}">${esc(b.n)}<small><span class="en">${esc(b.en||'')}</span>${n?n+'回':'まだ'}</small></button>`}).join('')}</div></div>`}).join('');
 }
 function openMod(id){show('modules');const el=document.getElementById('m-'+id);if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}}
 $('grid16').onclick=e=>{const g=e.target.closest('[data-m]');if(g)openMod(g.dataset.m)};
@@ -481,14 +497,14 @@ function renderTop(){
 /* today */
 function picks(){
  const tr=tried(),wk=Math.floor(Date.now()/864e5);
- return VALS.map((v,i)=>{const list=BH.filter(b=>b.v===v.id);const fresh=list.filter(b=>!tr[b.id]);const pool=fresh.length?fresh:list;return pool[(wk+i)%pool.length]});
+ return AROWS.map((v,i)=>{const list=BH.filter(b=>b.v===v.id);const fresh=list.filter(b=>!tr[b.id]);const pool=fresh.length?fresh:list;return pool[(wk+i)%pool.length]});
 }
 function renderToday(){
  const done=S.days.includes(day());
  $('tTitle').textContent=done?'今日も記録できました。もう1つ試してもOK':'今日の1アクション';
- const P=picks();if(!BH.some(b=>b.id===S.sel))S.sel=P[0].id;
+ const P=picks();if(!BH.some(b=>b.id===S.sel&&b.v!=='cx'))S.sel=P[0].id;
  $('picks').innerHTML=P.map(b=>`<button class="pick" aria-pressed="${b.id===S.sel}" data-b="${b.id}"><small>${esc(val(b.v).n)}</small><b>${esc(b.n)}</b></button>`).join('');
- $('anyMod').innerHTML=VALS.map(v=>`<optgroup label="${esc(v.n)}">${BH.filter(b=>b.v===v.id).map(b=>`<option value="${b.id}" ${b.id===S.sel?'selected':''}>${esc(b.n)}</option>`).join('')}</optgroup>`).join('');
+ $('anyMod').innerHTML=AROWS.map(v=>`<optgroup label="${esc(v.n)}">${BH.filter(b=>b.v===v.id).map(b=>`<option value="${b.id}" ${b.id===S.sel?'selected':''}>${esc(b.n)}</option>`).join('')}</optgroup>`).join('');
  const b=mod(S.sel);
  $('sugg').innerHTML=b.s.map((s,i)=>`<button aria-pressed="${i===S.sug}" data-s="${i}">${esc(s)}</button>`).join('');
  const md=mediaFor(b.id).slice(0,3);
@@ -511,13 +527,15 @@ $('feel').onclick=e=>{
 function renderMods(){
  $('ppvText').innerHTML=`パーパス「${esc(PPV.p)}」。プロミス「${esc(PPV.pr)}」。バリューズは「ひと中心」「飽くなき挑戦」「おもてなしの心」の3つです。 <button class="sm" id="ppvSpeak">読み上げ</button>`;
  const tr=tried();
- $('modList').innerHTML=VALS.map(v=>`<div class="vh"><h3 style="color:${v.c}">${esc(v.n)}</h3><span class="note">${esc(v.d)}</span></div><div class="cards">${BH.filter(b=>b.v===v.id).map(b=>{
+ $('modList').innerHTML=ROWS.map(v=>`<div class="vh"><h3 style="color:${v.c}">${esc(v.n)}</h3><span class="note">${esc(v.en)}　${esc(v.d)}</span></div><div class="cards">${BH.filter(b=>b.v===v.id).map(b=>{
   const f=tr[b.id]||[];const fc={};f.forEach(x=>fc[x]=(fc[x]||0)+1);
-  const md=mediaFor(b.id);
-  return `<div class="card mod ${f.length?'got':''}" id="m-${b.id}" tabindex="-1"><h3>${esc(b.n)}${BASE.find(x=>x.id===b.id).src?' <span class="note">（報道で確認）</span>':''}</h3><p class="note">${esc(b.d)}</p>
-  <div class="cnt">試した回数 ${f.length}　${Object.entries(fc).map(([k,n])=>`<span class="fs" style="background:${feel(k)?.c||'#ccc'}">${esc(feel(k)?.n||k)} ${n}</span>`).join(' ')}</div>
+  const md=mediaFor(b.id),col=colOf(b.id),isCx=b.v==='cx';
+  const colMods=BH.filter(x=>x.v!=='cx'&&colOf(x.id)===col),cxm=BH.find(x=>x.v==='cx'&&colOf(x.id)===col);
+  return `<div class="card mod ${f.length?'got':''}" id="m-${b.id}" tabindex="-1"><h3>${esc(b.n)}${b.tr?' <span class="note">（和訳は仮）</span>':''}</h3><div class="note">${esc(b.en)}</div><p class="note">${esc(b.d)}</p>
+  ${isCx?`<div class="cnt">届いた回数 ${f.length}</div><div class="note">この体験を支える縦の列：${colMods.map(x=>esc(x.n)).join('・')}</div>`:
+  `<div class="cnt">試した回数 ${f.length}　${Object.entries(fc).map(([k,n])=>`<span class="fs" style="background:${feel(k)?.c||'#ccc'}">${esc(feel(k)?.n||k)} ${n}</span>`).join(' ')}</div>${cxm?`<div class="note">縦の列で支える体験：${esc(cxm.n)}</div>`:''}`}
   <div class="links">${md.slice(0,4).map(m=>`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.kind)}：${esc(m.t.length>20?m.t.slice(0,20)+'…':m.t)}</a>`).join('')}</div>
-  <div class="acts"><button class="sm pri" data-go="${b.id}">今日これを試す</button><button class="sm" data-say="${b.id}">読み上げ</button></div></div>`}).join('')}</div>`).join('');
+  <div class="acts">${isCx?'':`<button class="sm pri" data-go="${b.id}">今日これを試す</button>`}<button class="sm" data-say="${b.id}">読み上げ</button></div></div>`}).join('')}</div>`).join('');
 }
 $('modules').onclick=e=>{
  if(e.target.id==='ppvSpeak'){speakQueue([{label:'理念',text:`パーパス。${PPV.p}。プロミス。${PPV.pr}。バリューズ。${VALS.map(v=>v.n+'。'+v.d).join('')}`}]);return}
@@ -535,11 +553,11 @@ function renderReflect(){
  $('moments').innerHTML=pool.length?pool.map(x=>`<button data-mo="${x.ts}" aria-pressed="${rec&&rec.mo==x.ts}">${esc(x.t.slice(5).replace('-','/'))}　<b>${esc(mod(x.b).n)}</b>　<span class="fs" style="background:${feel(x.f)?.c||'#ccc'}">${esc(feel(x.f)?.n||'')}</span>${x.n?`<br><span class="note">${esc(x.n)}</span>`:''}</button>`).join(''):'<p class="note">まだ今週の記録がありません。上の「今日の1アクション」から始めましょう。</p>';
  $('nextMod').innerHTML=BH.map(b=>`<option value="${b.id}" ${rec&&rec.nx===b.id?'selected':''}>${esc(b.n)}</option>`).join('');
  $('reflectDone').textContent=rec&&rec.done?'今週のふりかえりは完了しています。来週は「'+mod(rec.nx).n+'」から。':'';
- const vc={};S.acts.forEach(a=>{const v=mod(a.b).v;vc[v]=(vc[v]||0)+1});const vm=Math.max(1,...Object.values(vc));
- $('teamBars').innerHTML=VALS.map(v=>`<div><span>${esc(v.n)}</span><i style="width:${(vc[v.id]||0)/vm*100}%;background:${v.c}"></i><b>${vc[v.id]||0}</b></div>`).join('');
+ const vc={};S.acts.forEach(a=>{const v=mod(a.b).v;vc[v]=(vc[v]||0)+1;if(CXID.includes(a.f))vc.cx=(vc.cx||0)+1});const vm=Math.max(1,...Object.values(vc));
+ $('teamBars').innerHTML=ROWS.map(v=>`<div><span>${esc(v.n)}</span><i style="width:${(vc[v.id]||0)/vm*100}%;background:${v.c}"></i><b>${vc[v.id]||0}</b></div>`).join('');
  $('memos').innerHTML=(S.memos||[]).length?S.memos.slice(0,20).map(m=>`<li><div class="k">${esc(m.bk)}・${esc(new Date(m.ts).toLocaleDateString('ja-JP'))}</div>${esc(m.m)}</li>`).join(''):'<li class="note">本棚タブで本を読んだら、一行の気づきをメモしてみましょう。</li>';
  const tr=tried(),qs=Object.keys(S.quests).length;
- const B=[['3日つづけた',streak()>=3],['7日つづけた',streak()>=7],['3つの価値観をすべて体験',VALS.every(v=>BH.some(b=>b.v===v.id&&tr[b.id]))],['8モジュールが光った',Object.keys(tr).length>=8],['16モジュール制覇',BH.every(b=>tr[b.id])],['気持ちスタンプ6種類',new Set(S.acts.map(a=>a.f)).size>=6],['本棚から初メモ',(S.memos||[]).length>=1],['クエスト3つ達成',qs>=3],['ふりかえりを1回',Object.values(S.reflect).some(r=>r.done)]];
+ const B=[['3日つづけた',streak()>=3],['7日つづけた',streak()>=7],['行動・風土・リーダーシップを全部体験',AROWS.every(v=>BH.some(b=>b.v===v.id&&tr[b.id]))],['届けたい体験4つすべて',CXID.every(c=>tr[c])],['8モジュールが光った',Object.keys(tr).length>=8],['16モジュール制覇',BH.every(b=>tr[b.id])],['本棚から初メモ',(S.memos||[]).length>=1],['クエスト3つ達成',qs>=3],['ふりかえりを1回',Object.values(S.reflect).some(r=>r.done)]];
  $('badges').innerHTML=B.map(b=>`<span class="badge ${b[1]?'got':''}">${b[1]?'獲得 ':''}${esc(b[0])}</span>`).join('');
 }
 $('moments').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const ws=weekStart();S.reflect[ws]={...(S.reflect[ws]||{}),mo:+b.dataset.mo};save();renderReflect()};

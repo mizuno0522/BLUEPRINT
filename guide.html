@@ -66,6 +66,10 @@ p{margin:0 0 12px;max-width:68ch}
 .bar{height:10px;border-radius:5px;background:var(--cy)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;text-align:center}
 .week span{background:var(--bg2);border-radius:6px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px}
+.bp{display:grid;grid-template-columns:minmax(5.5em,8em) repeat(4,minmax(0,1fr));gap:6px;margin-top:20px}
+.bh{font-weight:700;color:var(--cy);font-size:14px;display:flex;align-items:center;line-height:1.3}.bh.cxh{color:var(--ac)}
+.bc{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px;font-weight:700;font-size:14px;line-height:1.35}.bc.cx{border-color:var(--ac)}
+@media(max-width:520px){.bp{grid-template-columns:4.2em repeat(4,minmax(0,1fr));gap:4px}.bc,.bh{font-size:12px;padding:5px}}
 .mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
 @media(max-width:820px){.mods{grid-template-columns:minmax(0,1fr)}}
 .mods h3{padding:4px 12px;border-radius:99px;display:inline-block;color:#0b2340}
@@ -95,13 +99,13 @@ footer{border-top:1px solid var(--line)}
     <div class="s-h">風土ループ</div>
     <div class="stats"><div><b>5/16</b>試した</div><div><b>4日</b>連続</div><div><b>7</b>感じた</div></div>
     <div class="s-card"><b>今日の1アクション</b>
-     <div class="s-pick"><small>おもてなしの心</small><b>横とつながる</b></div>
+     <div class="s-pick"><small>後押しする風土</small><b>つながり合う</b></div>
      <div style="margin-top:8px;font-size:13px">他部署の人に、今の困りごとを聞く</div>
     </div>
-    <div class="s-card"><b>やってみて、どう感じた？</b>
-     <div class="s-feel"><span class="on"><i class="d" style="background:#ffd166"></i>うれしい</span><span><i class="d" style="background:#ff9f6e"></i>ワクワク</span><span><i class="d" style="background:#9fd8ff"></i>気づき</span><span><i class="d" style="background:#b9f0c9"></i>すっきり</span><span><i class="d" style="background:#f4a6d0"></i>ドキドキ</span><span><i class="d" style="background:#c3c9d4"></i>モヤモヤ</span></div>
+    <div class="s-card"><b>どんな体験が届いた？</b>
+     <div class="s-feel"><span class="on"><i class="d" style="background:#ffd166"></i>大事にされた</span><span><i class="d" style="background:#ff9f6e"></i>ひらめいた</span><span><i class="d" style="background:#9fd8ff"></i>安心した</span><span><i class="d" style="background:#b9f0c9"></i>仲間だと思えた</span><span><i class="d" style="background:#c3c9d4"></i>モヤモヤ</span></div>
     </div>
-    <div class="s-card" style="background:var(--ac);color:#2a0d02;border:0"><b>「横とつながる」が光りました</b></div>
+    <div class="s-card" style="background:var(--ac);color:#2a0d02;border:0"><b>「つながり合う」と「大事にされている」が光りました</b></div>
     <p class="note" style="margin:0;text-align:center">画面はイメージです</p>
    </div>
   </div>
@@ -112,8 +116,8 @@ footer{border-top:1px solid var(--line)}
  <div class="wrap">
   <h2>続けられる理由は3つ</h2>
   <div class="feat">
-   <div><div class="big">1タップ</div><h3>書かずに、気持ちを残す</h3><p>やってみたら、6つの気持ちスタンプから1つ押すだけで記録完了。ひとことは書きたい日だけで大丈夫です。</p></div>
-   <div><div class="big">16</div><h3>16のマスを光らせる</h3><p>BLUEPRINTの16モジュールを元の図の形で並べています。上の段が実現したい顧客体験、下の段がそれを支える横軸テーマごとの要素です。試したマスがひとつずつ光り、レベルとバッジが育ちます。</p></div>
+   <div><div class="big">1タップ</div><h3>書かずに、気持ちを残す</h3><p>やってみたら、自分や相手に届いた体験（大事にされた、ひらめいた、安心した、仲間だと思えた）を1つ押すだけで記録完了。ひとことは書きたい日だけで大丈夫です。</p></div>
+   <div><div class="big">16</div><h3>16のマスを光らせる</h3><p>BLUEPRINTの16モジュールを報告書の図と同じ形で並べています。行動を試すとそのマスが、届いた体験を押すと上の段のマスが光ります。試したマスがひとつずつ光り、レベルとバッジが育ちます。</p></div>
    <div><div class="big">通勤中</div><h3>聴いて、観て、読む</h3><p>今日のお題や本の紹介文を読み上げる通勤モード。社員が出演するポッドキャストや、役員が語る動画、関連記事にもすぐ飛べます。</p></div>
   </div>
  </div>
@@ -125,9 +129,9 @@ footer{border-top:1px solid var(--line)}
   <p>開発部門で働く人の、ふつうの水曜日の例です。アプリにさわる時間は、合わせて2分ほどです。</p>
   <ol class="day">
    <li><time>7:40</time><div><div class="where">通勤の電車で</div><h3>通勤モードで聴く</h3><p>「聴く・観る・読む」タブの通勤モードを押すと、今日のモジュール、やってみるヒント、今週の対話クエスト、今週の1冊の紹介文が順番に流れます。続けて「マツダ つくりたいラジオ」を1本。</p></div></li>
-   <li><time>8:30</time><div><div class="where">始業前</div><h3>今日のモジュールを選ぶ</h3><p>3つの価値観から1つずつ、まだ試していないモジュールが提案されます。今日は「横とつながる」。ヒントは「他部署の人に今の困りごとを聞く」。</p></div></li>
+   <li><time>8:30</time><div><div class="where">始業前</div><h3>今日のモジュールを選ぶ</h3><p>行動・風土・リーダーシップの段から1つずつ、まだ試していないモジュールが提案されます。今日は「つながり合う」。ヒントは「他部署の人に今の困りごとを聞く」。</p></div></li>
    <li><time>12:20</time><div><div class="where">昼休み</div><h3>やってみる</h3><p>食堂でとなりの部署の人に声をかけて、いま困っていることを聞いてみる。アプリは開かなくてかまいません。</p></div></li>
-   <li><time>17:45</time><div><div class="where">帰る前に</div><h3>どう感じたかを1タップ</h3><p>思ったより話がはずんで「うれしい」を押す。それで記録完了です。初めて試したモジュールは図のマスの中で光ります。</p></div></li>
+   <li><time>17:45</time><div><div class="where">帰る前に</div><h3>届いた体験を1タップ</h3><p>相手が「聞いてくれてうれしい」と言ってくれたので「大事にされた」を押す。それで記録完了です。初めて試したモジュールは図のマスの中で光ります。</p></div></li>
    <li><time>金曜</time><div><div class="where">週に1回、1分</div><h3>ふりかえる</h3><p>1週間のスタンプの並びを見て、いちばん心が動いた瞬間を1つ選び、来週もう一度試したいモジュールを決めます。</p></div></li>
   </ol>
  </div>
@@ -137,9 +141,9 @@ footer{border-top:1px solid var(--line)}
  <div class="wrap">
   <h2>画面の流れ</h2>
   <div class="flow">
-   <div class="mock"><span class="n">1 選ぶ</span><h3>今日のモジュール</h3><div class="s-pick"><small>ひと中心</small><b>耳を傾ける</b></div><div class="s-pick" style="border-color:var(--line)"><small>飽くなき挑戦</small><b>新しいことを試す</b></div><p class="note">提案から選ぶか、16個の中から自由に選びます。</p></div>
-   <div class="mock"><span class="n">2 やってみる</span><h3>ヒントとつながる情報</h3><div class="s-card">会議で一度、自分の意見の前に相手の想いを聞く</div><a href="#listen" style="font-size:14px">聴く：『人に寄り添う』をつくりたい</a><p class="note">ヒントの読み上げや、関連するポッドキャストへのリンク付き。</p></div>
-   <div class="mock"><span class="n">3 感じる</span><h3>気持ちスタンプ</h3><div class="s-feel"><span><i class="d" style="background:#ffd166"></i>うれしい</span><span class="on"><i class="d" style="background:#9fd8ff"></i>気づき</span><span><i class="d" style="background:#c3c9d4"></i>モヤモヤ</span></div><p class="note">モヤモヤも大切な体験です。うまくいかなかった日も1タップで残せます。</p></div>
+   <div class="mock"><span class="n">1 選ぶ</span><h3>今日のモジュール</h3><div class="s-pick"><small>実現のための行動</small><b>思いやる</b></div><div class="s-pick" style="border-color:var(--line)"><small>理想のリーダーシップ</small><b>共に喜ぶ</b></div><p class="note">提案から選ぶか、行動・風土・リーダーシップの12個から自由に選びます。</p></div>
+   <div class="mock"><span class="n">2 やってみる</span><h3>ヒントとつながる情報</h3><div class="s-card">忙しそうな人に「何かできることある？」と声をかける</div><a href="#listen" style="font-size:14px">聴く：『人に寄り添う』をつくりたい</a><p class="note">ヒントの読み上げや、関連するポッドキャストへのリンク付き。</p></div>
+   <div class="mock"><span class="n">3 感じる</span><h3>届いた体験スタンプ</h3><div class="s-feel"><span><i class="d" style="background:#ffd166"></i>大事に</span><span class="on"><i class="d" style="background:#9fd8ff"></i>安心した</span><span><i class="d" style="background:#c3c9d4"></i>モヤモヤ</span></div><p class="note">うまく届かなかった日は「モヤモヤ」。それも大切な体験です。</p></div>
    <div class="mock"><span class="n">4 ふりかえる</span><h3>今週の心の動き</h3><div class="week"><span>月<i class="d" style="background:#9fd8ff"></i></span><span>火<i class="d" style="background:#ffd166"></i></span><span>水<i class="d" style="background:#ffd166"></i><i class="d" style="background:#ff9f6e"></i></span><span>木</span><span>金<i class="d" style="background:#c3c9d4"></i></span><span>土</span><span>日</span></div><p class="note">心が動いた瞬間を1つ選んで、来週の自分へ。</p></div>
   </div>
  </div>
@@ -147,14 +151,16 @@ footer{border-top:1px solid var(--line)}
 
 <section class="band">
  <div class="wrap">
-  <h2>パーパスと16のモジュール</h2>
-  <p>いちばん上にPPV。パーパス「前向きに今日を生きる人の輪を広げる」、プロミス「いきいきとする体験をお届けする（どこへでも行けて、新たな出逢いがあって、好奇心、活力、感動、そして歓びが生まれる）」、バリューズ「ひと中心」「飽くなき挑戦」「おもてなしの心」。その下に、BLUEPRINTの16モジュールが元の図の形で並びます。左の見出しが横軸のテーマ、いちばん上の段が実現したい顧客体験、その下の段が顧客体験を支える要素です。縦にたどると、どの要素がどの体験を支えるかが分かります。下は価値観ごとの仮の分類です。</p>
-  <div class="mods">
-   <div><h3 style="background:var(--cy)">ひと中心</h3><ul><li>情熱を分かち合う</li><li>認め合う</li><li>耳を傾ける</li><li>違いを想像する</li><li>支援する</li><li>人の可能性を信じる</li></ul></div>
-   <div><h3 style="background:var(--or)">飽くなき挑戦</h3><ul><li>自分で選んで動く</li><li>新しいことを試す</li><li>失敗から学ぶ</li><li>本音で話す</li><li>理想を語る</li></ul></div>
-   <div><h3 style="background:var(--gr)">おもてなしの心</h3><ul><li>オープンマインドで接する</li><li>お客様の目線で考える</li><li>横とつながる</li><li>相手の笑顔を想う</li><li>感謝を伝える</li></ul></div>
+  <h2>PPVとBLUEPRINTの16モジュール</h2>
+  <p>いちばん上にPPV。パーパス「前向きに今日を生きる人の輪を広げる」、プロミス「いきいきとする体験をお届けする（どこへでも行けて、新たな出逢いがあって、好奇心、活力、感動、そして歓びが生まれる）」、バリューズ「ひと中心」「飽くなき挑戦」「おもてなしの心」。</p>
+  <p>その下に、統合報告書の「MC BLUEPRINT」の図と同じ4段×4列のマスが並びます。いちばん上の段が届けたい体験、その下が体験を支える行動、風土、リーダーシップです。縦の列が、ひとつの体験を支えるつながりになっています。</p>
+  <div class="bp" role="table" aria-label="BLUEPRINTの16モジュール">
+   <div class="bh cxh">届けたい体験</div><div class="bc cx">大事にされている</div><div class="bc cx">ひらめきを感じる</div><div class="bc cx">安心感がある</div><div class="bc cx">ありのままで仲間でいられる</div>
+   <div class="bh">実現のための行動</div><div class="bc">認め合う</div><div class="bc">情熱を分かち合う</div><div class="bc">誠実にやり遂げる*</div><div class="bc">思いやる</div>
+   <div class="bh">後押しする風土</div><div class="bc">違いを受け入れる*</div><div class="bc">好奇心をもつ*</div><div class="bc">気にかけ合う*</div><div class="bc">つながり合う*</div>
+   <div class="bh">理想のリーダーシップ</div><div class="bc">共に喜ぶ*</div><div class="bc">任せて後押しする*</div><div class="bc">自分から働きかける*</div><div class="bc">オープンマインドで接する</div>
   </div>
-  <p class="note" style="margin-top:16px">「情熱を分かち合う」「オープンマインドで接する」「認め合う」は報道で確認できた基本行動です。ほかは公開記事のキーワードから置いた仮の名前で、アプリの中で正式名に差し替えられます。</p>
+  <p class="note" style="margin-top:12px">並びと英語名は、マツダ統合報告書2024の59〜60ページの図によります。*の付いた日本語名は、図の文字が小さく読み取れなかったため英語名から訳した仮のものです。</p>
  </div>
 </section>
 
