@@ -79,6 +79,13 @@ p{margin:0 0 12px;max-width:68ch}
 .steps li::before{content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--cy);color:#06223f;font-weight:900;margin-bottom:8px}
 details{border-bottom:1px solid var(--line);padding:6px 0}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.say{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--cy);background:transparent;color:var(--cy);font-weight:700;font-size:14px;cursor:pointer;margin:-4px 0 12px}
+.say[aria-pressed=true]{background:var(--cy);color:#06223f}
+.sayall{background:transparent;border:1px solid var(--ink);color:var(--ink);cursor:pointer;font-size:16px}
+.gplayer{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--cy);border-radius:99px;padding:6px 6px 6px 18px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:calc(100vw - 24px);font-size:14px}
+.gplayer[hidden]{display:none}
+.gplayer span,.gplayer button{white-space:nowrap}
+.gplayer button{min-height:40px;border-radius:99px;border:0;background:var(--ac);color:#2a0d02;font-weight:700;padding:6px 16px;cursor:pointer}
 footer{border-top:1px solid var(--line)}
 </style>
 </head>
@@ -86,11 +93,11 @@ footer{border-top:1px solid var(--line)}
 <div class="top"><b>届けたい体験ノート</b><span class="tag">非公式・個人制作の試作</span></div>
 
 <header class="band">
- <div class="wrap hero">
+ <div class="wrap hero" data-sec="hero">
   <div>
    <h1>「したい」を、かなえる毎日に。</h1>
    <p class="lead">届けたい体験ノートは、マツダのBLUEPRINTに着想を得た、毎日1分の体験アプリです。パーパスから広がる16のボックスを1日ひとつ試して、心がどう動いたかをスタンプで残すだけ。書かなくても続けられます。</p>
-   <div class="cta"><a class="btn" href="./" target="_blank" rel="noopener">アプリをひらく</a><a class="btn ghost" href="#day">1日の使い方を見る</a></div>
+   <div class="cta"><a class="btn" href="./" target="_blank" rel="noopener">アプリをひらく</a><a class="btn ghost" href="#day">1日の使い方を見る</a><button class="btn sayall" id="sayAll"><span aria-hidden="true">▶</span>&nbsp;説明を通しで聴く（約3分）</button></div>
    <p class="note" style="margin-top:14px">無料・登録不要。スマホでもパソコンでも使えます。マツダ株式会社の公式アプリではありません。</p>
   </div>
   <div class="phone" aria-label="アプリの画面イメージ">
@@ -113,7 +120,7 @@ footer{border-top:1px solid var(--line)}
 </header>
 
 <section class="band alt">
- <div class="wrap">
+ <div class="wrap" data-sec="why">
   <h2>続けられる理由</h2>
   <div class="feat">
    <div><div class="big">★×5</div><h3>「したい」をかなえる</h3><p>朝、だれかに届けたい体験をひとつ選び、それが届いたら★。1週間で5つ星をめざします。あれもこれもでなくていい、1日ひとつで十分です。</p></div>
@@ -125,7 +132,7 @@ footer{border-top:1px solid var(--line)}
 </section>
 
 <section class="band" id="day">
- <div class="wrap">
+ <div class="wrap" data-sec="day">
   <h2>ある1日の使い方</h2>
   <p>開発部門で働く人の、ふつうの水曜日の例です。アプリにさわる時間は、合わせて2分ほどです。</p>
   <ol class="day">
@@ -139,10 +146,10 @@ footer{border-top:1px solid var(--line)}
 </section>
 
 <section class="band alt">
- <div class="wrap">
+ <div class="wrap" data-sec="flow">
   <h2>画面の流れ</h2>
   <div class="flow">
-   <div class="mock"><span class="n">1 選ぶ</span><h3>今日のボックス</h3><div class="s-pick"><small>実現のための行動</small><b>思いやる</b></div><div class="s-pick" style="border-color:var(--line)"><small>理想のリーダーシップ</small><b>自分の事のように共に歓ぶ</b></div><p class="note">提案から選ぶか、行動・風土・リーダーシップの12個から自由に選びます。</p></div>
+   <div class="mock"><span class="n">1 選ぶ</span><h3>今日のボックス</h3><div class="s-pick"><small>実現のための行動</small><b>思いやる</b></div><div class="s-pick" style="border-color:var(--line)"><small>理想のリーダーシップ</small><b>自分の事のように共に歓ぶ</b></div><p class="note">縦の列から、16から自由に、サイコロの3通りで選べます。</p></div>
    <div class="mock"><span class="n">2 やってみる</span><h3>ヒントとつながる情報</h3><div class="s-card">忙しそうな人に「何かできることある？」と声をかける</div><a href="#listen" style="font-size:14px">聴く：『人に寄り添う』をつくりたい</a><p class="note">ヒントの読み上げや、関連するポッドキャストへのリンク付き。</p></div>
    <div class="mock"><span class="n">3 感じる</span><h3>届いた体験スタンプ</h3><div class="s-feel"><span><i class="d" style="background:#ffd166"></i>大事に</span><span class="on"><i class="d" style="background:#9fd8ff"></i>安心した</span><span><i class="d" style="background:#c3c9d4"></i>モヤモヤ</span></div><p class="note">うまく届かなかった日は「モヤモヤ」。それも大切な体験です。</p></div>
    <div class="mock"><span class="n">4 ふりかえる</span><h3>今週の心の動き</h3><div class="week"><span>月<i class="d" style="background:#9fd8ff"></i></span><span>火<i class="d" style="background:#ffd166"></i></span><span>水<i class="d" style="background:#ffd166"></i><i class="d" style="background:#ff9f6e"></i></span><span>木</span><span>金<i class="d" style="background:#c3c9d4"></i></span><span>土</span><span>日</span></div><p class="note">心が動いた瞬間を1つ選んで、来週の自分へ。</p></div>
@@ -151,7 +158,7 @@ footer{border-top:1px solid var(--line)}
 </section>
 
 <section class="band">
- <div class="wrap">
+ <div class="wrap" data-sec="ppv">
   <h2>PPVとBLUEPRINTの16ボックス</h2>
   <p>いちばん上にPPV。パーパス「前向きに今日を生きる人の輪を広げる」、プロミス「いきいきとする体験をお届けする（どこへでも行けて、新たな出逢いがあって、好奇心、活力、感動、そして歓びが生まれる）」、バリューズ「ひと中心」「飽くなき挑戦」「おもてなしの心」。</p>
   <p>その下に、統合報告書の「MC BLUEPRINT」の図と同じ4段×4列のマスが並びます。いちばん上の段が届けたい体験、その下が体験を支える行動、風土、リーダーシップです。縦の列が、ひとつの体験を支えるつながりになっています。</p>
@@ -166,7 +173,7 @@ footer{border-top:1px solid var(--line)}
 </section>
 
 <section class="band alt" id="listen">
- <div class="wrap">
+ <div class="wrap" data-sec="listen">
   <h2>聴く・観る・読む</h2>
   <div class="feat" style="margin-top:10px">
    <div><h3>ポッドキャスト 39回分</h3><p>「マツダ つくりたいラジオ」全14回と「9ジラジ マツダしごトーク」全25回に、ボックスごとのおすすめを付けています。</p></div>
@@ -177,7 +184,7 @@ footer{border-top:1px solid var(--line)}
 </section>
 
 <section class="band">
- <div class="wrap">
+ <div class="wrap" data-sec="start">
   <h2>はじめ方</h2>
   <ol class="steps">
    <li><h3>アプリをひらく</h3><p>下のボタンからひらくだけ。登録もログインもいりません。</p></li>
@@ -190,16 +197,56 @@ footer{border-top:1px solid var(--line)}
 </section>
 
 <section class="band alt">
- <div class="wrap">
+ <div class="wrap" data-sec="faq">
   <h2>よくある質問</h2>
   <details><summary>記録はどこに保存されますか</summary><p>お使いのブラウザの中（localStorage）だけに自動で保存されます。サーバーには送りません。ブラウザの履歴やデータを消すと記録も消えるので、ときどき引き継ぎコードで控えておくと安心です。</p></details>
   <details><summary>マツダの社員でなくても使えますか</summary><p>はい、誰でも無料で使えます。BLUEPRINTの考え方を、自分の職場や暮らしの中で試すことができます。</p></details>
   <details><summary>ほかの人と記録を共有できますか</summary><p>アプリの中は自分だけの場所にしています。感じたことを人と話すのは、職場や社内のコミュニティでどうぞ。</p></details>
-  <details><summary>読み上げが聞こえません</summary><p>端末の消音設定を確認してください。読み上げはブラウザの音声機能を使うため、ブラウザによって声や対応状況が違います。</p></details>
+  <details><summary>読み上げが聞こえません</summary><p>端末の消音設定を確認してください。読み上げは、用意してある音声ファイルがあればそれを再生し、なければブラウザの音声機能を使います。ブラウザの音声は、ブラウザによって声や対応状況が違います。</p></details>
   <details><summary>公式のアプリですか</summary><p>いいえ。マツダ株式会社のBLUEPRINTに着想を得た、非公式・個人制作の試作です。</p></details>
  </div>
 </section>
 
 <footer class="band"><div class="wrap note">届けたい体験ノートは、マツダ株式会社のBLUEPRINTに着想を得た非公式・個人制作の試作です。マツダ株式会社の公式アプリ・公式サービスではありません。理念の文言とリンク先は公開されている情報によります。</div></footer>
+<div class="gplayer" id="gplayer" hidden><span id="gNow">読み上げ中</span><button id="gStop">とめる</button></div>
+<script>
+/* narration: audio/<sha256(NFC trimmed text) first 12 hex>.mp3, else browser TTS */
+const NARR=[
+ {id:'guide_hero',sec:'hero',label:'はじめに',text:'届けたい体験ノートの使い方を、読み上げでご案内します。このアプリは、マツダのBLUEPRINTに着想を得た、毎日1分の体験アプリです。パーパスから広がる16のボックスを1日ひとつ試して、自分や相手にどんな体験が届いたかを、1タップで残します。無料で、登録もいりません。マツダ株式会社の公式アプリではなく、個人が作った試作です。'},
+ {id:'guide_why',sec:'why',label:'続けられる理由',text:'続けられる理由は4つあります。ひとつめは、星5つ。朝、だれかに届けたい体験をひとつ選び、それが届いたら星がひとつ増えます。1週間で5つ星をめざします。ふたつめは、1タップ。やってみたら、届いた体験のスタンプを1つ押すだけで記録できます。みっつめは、16のマス。試したボックスが、図の中でひとつずつ光ります。よっつめは、通勤中。今日のお題や記事の要点を、聴いて過ごせます。'},
+ {id:'guide_day',sec:'day',label:'ある1日の使い方',text:'ある1日の使い方です。朝7時40分、通勤の電車で、通勤モードを聴きます。8時30分、始業前に、まず縦の列、つまり今日届けたい体験を選びます。たとえば、大事にされている。すると候補が、その列の3つのボックスに入れ替わるので、ひとつ選びます。迷う日は、16から自由に選んだり、サイコロにまかせたりもできます。昼休みは、ヒントをためしてみる時間です。夕方、帰る前に、届いた体験を1タップ。朝選んだ体験と同じなら、今週の星がひとつ増えます。そして金曜日に、1分だけふりかえります。'},
+ {id:'guide_flow',sec:'flow',label:'画面の流れ',text:'画面の流れは4つです。選ぶ、やってみる、感じる、ふりかえる。うまく届かなかった日は、モヤモヤを押してください。それも大切な体験です。'},
+ {id:'guide_ppv',sec:'ppv',label:'PPVと16ボックス',text:'いちばん上にあるのが、PPVです。パーパスは、前向きに今日を生きる人の輪を広げる。プロミスは、いきいきとする体験をお届けする。バリューズは、ひと中心、飽くなき挑戦、おもてなしの心。その下に、4段かける4列、16のボックスが並びます。いちばん上の段が届けたい体験で、その下の行動、風土、リーダーシップが、縦の列ごとにその体験を支えています。'},
+ {id:'guide_listen',sec:'listen',label:'聴く・観る・読む',text:'聴く、観る、読むのタブでは、社員が出演するポッドキャスト、役員が語る動画、関連記事にすぐ飛べます。聴く、観る、読むのボタンで、種類をしぼりこむこともできます。'},
+ {id:'guide_start',sec:'start',label:'はじめ方',text:'はじめ方です。アプリをひらくだけで、登録もログインもいりません。スマホなら、ホーム画面に追加すると、アプリのように使えます。別の端末へは、しくみ・引き継ぎのタブから、引き継ぎコードで移せます。'},
+ {id:'guide_close',sec:'faq',label:'おわりに',text:'記録は、お使いのブラウザの中だけに保存され、どこにも送られません。あれもこれもでなくていい。今日、ひとつだけ試してみましょう。'}
+];
+(function(){
+const $=id=>document.getElementById(id);
+const SY=window.speechSynthesis;let RUN=0,AU=null,Q=[],CH=[],cur=null,tmr=0;
+const vScore=v=>{const n=v.name;let x=0;if(/natural|online|neural/i.test(n))x+=50;if(/premium|enhanced|拡張|siri/i.test(n))x+=40;if(/google/i.test(n))x+=25;if(/nanami|keita|kyoko|o-ren|otoya|hattori/i.test(n))x+=10;if(v.localService===false)x+=5;if(/compact|eloquence/i.test(n))x-=30;return x};
+const voice=()=>(SY?SY.getVoices():[]).filter(v=>/^ja/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a))[0]||null;
+const normT=t=>String(t).normalize('NFC').trim();
+async function hashOf(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(normT(t)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12)}
+function chunks(t){const out=[];String(t).replace(/\s+/g,' ').split(/(?<=[。！？!?])/).forEach(x=>{x=x.trim();if(!x||/^[。、！？!?,.\s]+$/.test(x))return;if(x.length<=70){out.push(x);return}let buf='';x.split(/(?<=[、,])/).forEach(p=>{if((buf+p).length>70&&buf){out.push(buf);buf=''}buf+=p});if(buf)out.push(buf)});return out}
+function stop(){RUN++;clearTimeout(tmr);if(AU){AU.pause();AU=null}SY&&SY.cancel();Q=[];CH=[];$('gplayer').hidden=true;document.querySelectorAll('.say[aria-pressed=true]').forEach(b=>b.setAttribute('aria-pressed','false'))}
+function play(items){stop();RUN++;Q=items.slice();$('gplayer').hidden=false;next(RUN)}
+function next(run){
+ if(run!==RUN)return;
+ if(CH.length){const t=CH.shift(),u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';const v=voice();if(v)u.voice=v;u.onend=()=>{if(run===RUN)tmr=setTimeout(()=>next(run),CH.length?260:600)};try{SY.speak(u)}catch(e){}return}
+ cur=Q.shift();if(!cur){stop();return}
+ $('gNow').textContent='読み上げ中：'+cur.label;
+ document.querySelectorAll('.say').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===cur.id));
+ const s=document.querySelector(`[data-sec="${cur.sec}"]`);if(s&&Q.length+1>1)s.scrollIntoView({behavior:'smooth',block:'start'});
+ const tts=()=>{if(run!==RUN)return;if(!SY){next(run);return}CH=chunks(cur.text);next(run)};
+ (window.crypto&&crypto.subtle?hashOf(cur.text):Promise.reject()).then(h=>{if(run!==RUN)return;const a=new Audio('audio/'+h+'.mp3');AU=a;a.onended=()=>{if(AU===a){AU=null;tmr=setTimeout(()=>next(run),600)}};a.onerror=()=>{if(AU===a){AU=null;tts()}};a.play().catch(()=>{if(AU===a){AU=null;tts()}})}).catch(tts);
+}
+NARR.forEach(n=>{const s=document.querySelector(`[data-sec="${n.sec}"]`);if(!s)return;const h=s.querySelector('h1,h2');if(!h)return;const b=document.createElement('button');b.className='say';b.dataset.n=n.id;b.setAttribute('aria-pressed','false');b.innerHTML='<span aria-hidden="true">▶</span> 聴く';b.title=n.label+'を読み上げる';b.onclick=()=>{if(b.getAttribute('aria-pressed')==='true'){stop();return}play([n])};h.after(b)});
+$('sayAll').onclick=()=>play(NARR);
+$('gStop').onclick=stop;
+if(SY&&SY.onvoiceschanged!==undefined)SY.onvoiceschanged=()=>{};
+if(location.hash==='#scripts-json'){const pre=document.createElement('pre');pre.id='scriptsJson';pre.textContent=JSON.stringify(NARR.map(({id,text})=>({id,text})),null,1);document.body.prepend(pre)}
+})();
+</script>
 </body>
 </html>

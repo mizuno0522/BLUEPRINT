@@ -23,7 +23,7 @@ h = hashlib.sha256(unicodedata.normalize('NFC', text).strip().encode('utf-8')).h
 
 生成する文章は、次の2か所から来ます。
 
-- `audio/scripts.json` の `items`：決まった文章 60 件です。内訳は、PPV 1件、16ボックスの説明 16件、やってみるヒント 24件、対話クエスト 8件、関連記事の要点 6件、つなぎの言葉 5件です。
+- `audio/scripts.json` の `items`：決まった文章 68 件です。内訳は、アプリの PPV 1件、16ボックスの説明 16件、やってみるヒント 24件、対話クエスト 8件、関連記事の要点 6件、つなぎの言葉 5件と、説明書（guide.html）のナレーション 8件（id が `guide_` で始まるもの）です。説明書も同じハッシュの規則で `audio/<hash>.mp3` を探します。
 - GitHub Issue「読み上げ音声の生成依頼」：アプリの中で音声ファイルが見つからなかった文章です。本文の JSON に `hash` と `text` が入っています。
 
 ```json
@@ -32,7 +32,7 @@ h = hashlib.sha256(unicodedata.normalize('NFC', text).strip().encode('utf-8')).h
 
 `text` はそのまま合成し、ファイル名には `file`（＝ハッシュ）を使ってください。
 
-`scripts.json` はアプリの中身から作っています。アプリの文章を変えたときは、`index.html#scripts-json` をブラウザで開いてください。最新の文章一覧が表示されるので、上の式で `hash` と `file` を付けて `scripts.json` を更新します。
+`scripts.json` はアプリの中身から作っています。アプリの文章を変えたときは、`index.html#scripts-json`（説明書の文章は `guide.html#scripts-json`）をブラウザで開いてください。最新の文章一覧が表示されるので、上の式で `hash` と `file` を付けて `scripts.json` を更新します。
 
 ## 2. Irodori TTS について（確認済みの範囲）
 
