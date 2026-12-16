@@ -81,6 +81,20 @@ p{margin:0 0 10px}
 .seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
 #mgrid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 #mgrid.one{grid-template-columns:minmax(0,1fr)}
+.allbox{background:linear-gradient(90deg,var(--ac),#ffb38a);color:#2a0d02;border-radius:14px;padding:10px 14px;margin:0 0 10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.allbox b{font-size:17px}.allbox small{display:block;font-size:12px;opacity:.85}
+.allbox button{background:#2a0d02;color:#fff;border:0;font-weight:700;min-height:40px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.tools button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--bg2)}
+.tools small{font-size:12px;color:var(--mute)}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(4,18,38,.72);display:grid;place-items:center;padding:12px}
+.sheet[hidden]{display:none}
+.sheet-in{background:var(--bg);border:1px solid var(--cy);border-radius:18px;padding:18px;width:min(720px,100%);max-height:calc(100dvh - 24px);overflow:auto}
+.sheet-in h2{margin:4px 0 6px;font-size:clamp(22px,5vw,32px)}
+.phr{display:flex;flex-wrap:wrap;gap:6px}
+.phr button{background:var(--bg2);font-size:14px;min-height:40px}
+.phr button[aria-pressed=true]{background:var(--cy);color:#06223f;border-color:var(--cy)}
+#thxCv{width:100%;height:auto;border-radius:12px;margin-top:12px;border:1px solid var(--line)}
 .mini16{display:grid;gap:4px;margin-top:6px}
 .mini16 .mr{display:grid;grid-template-columns:4.6em 1fr;gap:4px;align-items:stretch}
 .mini16 .mh{font-size:11px;color:var(--mute);display:flex;align-items:center;line-height:1.25}
@@ -185,6 +199,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
      <div class="stat"><b id="sStars">☆☆☆☆☆</b><span>今週の★（かなった日）</span></div>
     </div>
     <div id="lv" style="margin-bottom:12px"></div>
+    <div class="allbox" id="allBox"></div>
     <div class="card" id="today">
      <h3 id="tTitle">今日の1アクション</h3>
      <div class="seg" id="pmode" role="tablist" aria-label="ボックスの選び方"><button data-pm="col">縦の列から</button><button data-pm="free">16から自由に</button><button data-pm="dice">サイコロ</button></div>
@@ -216,6 +231,10 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
       <input id="actNote" maxlength="80" placeholder="例：思ったより相手がうれしそうだった">
      </details>
     </div>
+    <div class="tools">
+     <button id="openMeet"><b>会議の終わりの1問</b><small>この会議で光ったボックスは？</small></button>
+     <button id="openThx"><b>ありがとうカード</b><small>感謝をカードにして送る</small></button>
+    </div>
    </div>
   </div>
  </div>
@@ -237,6 +256,8 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <p class="note">書かなくても、押したスタンプが並ぶだけで1週間の体験が見えます。</p>
     <div class="week" id="week"></div>
     <div class="bars" id="feelBars" style="margin-top:14px"></div>
+    <h3 style="margin-top:18px">会議で光ったボックス（今週）</h3>
+    <div class="bars" id="meetBars"></div>
    </div>
    <div class="card">
     <h3>週1回、1分のふりかえり</h3>
@@ -348,6 +369,30 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 
 <footer class="band"><div class="wrap note">届けたい体験ノートは、マツダ株式会社のBLUEPRINTに着想を得た非公式・個人制作の試作です。マツダ株式会社の公式アプリ・公式サービスではありません。理念の文言とリンクは公開されている情報によります。記録はこの端末のブラウザの中だけに保存されます。</div></footer>
 <div class="player" id="player" hidden><span id="pNow">読み上げ中</span><select id="rate" aria-label="読み上げの速さ" style="width:auto;color:var(--ink)"><option value="0.85">ゆっくり</option><option value="1" selected>ふつう</option><option value="1.2">はやめ</option><option value="1.4">とてもはやい</option></select><button id="pSkip">次へ</button><button id="pStop">止める</button></div>
+<div class="sheet" id="meetSheet" hidden role="dialog" aria-modal="true" aria-labelledby="meetQ">
+ <div class="sheet-in">
+  <p class="note" style="margin:0">会議の終わりの1問</p>
+  <h2 id="meetQ">この会議で光ったボックスは？</h2>
+  <p class="note">いちばん「あった」と感じたものを1つタップ。画面を見せ合ってもOKです。</p>
+  <div class="mini16" id="meetGrid"></div>
+  <p class="bonus" id="meetDone" style="min-height:1.6em"></p>
+  <button id="meetClose">閉じる</button>
+ </div>
+</div>
+<div class="sheet" id="thxSheet" hidden role="dialog" aria-modal="true" aria-labelledby="thxH">
+ <div class="sheet-in">
+  <h2 id="thxH">ありがとうカード</h2>
+  <p class="note">相手の名前と送り先は、このアプリには保存しません。共有メニューから Teams や LINE、メールで送ってください。</p>
+  <label for="thxTo">相手の名前（なくてもOK）</label><input id="thxTo" maxlength="20" placeholder="例：田中さん" autocomplete="off">
+  <div class="step" style="margin-top:12px">どのボックスを感じた？</div>
+  <div class="mini16" id="thxGrid"></div>
+  <div class="step">どんなことに、ありがとう？</div>
+  <div class="phr" id="thxPhr"></div>
+  <canvas id="thxCv" width="1200" height="675" aria-label="ありがとうカードのプレビュー"></canvas>
+  <p class="note" id="thxText" style="white-space:pre-line"></p>
+  <div class="row"><button class="pri" id="thxShare">共有する</button><button id="thxCopy">文をコピー</button><button id="thxClose">閉じる</button></div>
+ </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -480,7 +525,7 @@ const mod=id=>BH.find(b=>b.id===id)||{n:id,v:'hum',s:[],d:''};
 const feel=id=>FEELS.find(f=>f.id===id);
 const val=id=>ROWS.find(v=>v.id===id)||ROWS[1];
 
-const seed=()=>({v:3,days:[],acts:[],quests:{},role:'m',sel:'ack',sug:0,pts:0,names:null,reflect:{},wish:{},stars:{},memos:[],feed:[],team:{},teamPts:0});
+const seed=()=>({v:3,days:[],acts:[],quests:{},role:'m',sel:'ack',sug:0,pts:0,names:null,reflect:{},wish:{},stars:{},memos:[],meets:[],feed:[],team:{},teamPts:0});
 function fix(s){
  const d=seed();
  for(const k in d)if(s[k]===undefined)s[k]=d[k];
@@ -516,7 +561,7 @@ function buildScripts(){
  BASE.forEach(b=>{L.push({id:'box_'+b.id,text:`${b.n}。${rn(b.v)}のボックスです。${b.d}`});b.s.forEach((h,i)=>L.push({id:`hint_${b.id}_${i}`,text:`やってみるなら、${h}。`}))});
  QUESTS.forEach(q=>L.push({id:'quest_'+q.id,text:`${q.t}。${q.d}`}));
  ARTS.forEach((a,i)=>L.push({id:'art_'+i,text:`${a.t}。${a.r}`}));
- [['greet','おはようございます。今日のボックスです。'],['today_close','やってみたら、どんな体験が届いたかをスタンプで残しましょう。'],['quest_intro','今週の対話クエストです。'],['art_intro','関連記事の要点です。'],['close','今日もいってらっしゃい。やってみたら、どんな体験が届いたかを、帰りにスタンプで残しましょう。']].forEach(([id,text])=>L.push({id,text}));
+ [['greet','おはようございます。今日のボックスです。'],['all_intro','今日のみんなのボックスは、こちらです。同じ日にアプリを開いた人は、みんな同じボックスです。'],['today_close','やってみたら、どんな体験が届いたかをスタンプで残しましょう。'],['quest_intro','今週の対話クエストです。'],['art_intro','関連記事の要点です。'],['close','今日もいってらっしゃい。やってみたら、どんな体験が届いたかを、帰りにスタンプで残しましょう。']].forEach(([id,text])=>L.push({id,text}));
  return L;
 }
 const SC=Object.fromEntries(buildScripts().map(x=>[x.id,x]));
@@ -557,6 +602,50 @@ function next(){
  u.onend=()=>{if(u._x)return;if(!$('player').hidden)tmr=setTimeout(next,gap)};u.onerror=()=>{};cur._u=u;
  try{SY.speak(u)}catch(e){toast('読み上げを開始できませんでした')}
 }
+/* everyone's box: same box for everyone on the same date (no server) */
+function allBoxId(d){d=d||day();const L=BASE.filter(b=>b.v!=='cx');let h=2166136261;for(const c of 'blueprint-'+d){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return L[h%L.length].id}
+function renderAllBox(){const id=allBoxId(),b=mod(id),on=S.sel===id;
+ $('allBox').innerHTML=`<div><small>今日のみんなのボックス（同じ日はみんな同じ）</small><b>今日はみんなで「${esc(b.n)}」の日</b></div>${on?'<span style="font-weight:700">試し中</span>':'<button id="allTry">今日これを試す</button>'}`}
+$('allBox').onclick=e=>{if(e.target.id!=='allTry')return;const id=allBoxId();S.sel=id;S.sug=0;const c=colOf(id),cx=BH.find(x=>x.v==='cx'&&colOf(x.id)===c);if(cx){S.wish=S.wish||{};S.wish[day()]=cx.id}save();renderToday();renderGrid();toast('今日はみんなと同じボックスです')};
+/* mini 16 grid used by the meeting question and the thank-you card */
+function miniGrid(sel){let i=0;return LAY().map((r,ri)=>{const cs=BH.slice(i,i+r.n);i+=r.n;return `<div class="mr ${ri===0?'cxr':''}"><div class="mh">${esc(r.h)}</div><div class="mc" style="grid-template-columns:repeat(${r.n},minmax(0,1fr))">${cs.map(b=>`<button data-g="${b.id}" aria-pressed="${b.id===sel}">${esc(b.n)}</button>`).join('')}</div></div>`}).join('')}
+let lastFocus=null;
+function openSheet(id){lastFocus=document.activeElement;$(id).hidden=false;const f=$(id).querySelector('button,input');f&&f.focus()}
+function closeSheet(id){$(id).hidden=true;lastFocus&&lastFocus.focus&&lastFocus.focus()}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;['meetSheet','thxSheet'].forEach(id=>{if(!$(id).hidden)closeSheet(id)})});
+/* meeting question */
+let meetPick=null;
+$('openMeet').onclick=()=>{meetPick=null;$('meetGrid').innerHTML=miniGrid(null);$('meetDone').textContent='';openSheet('meetSheet')};
+$('meetGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;S.meets=S.meets||[];const id=b.dataset.g;
+ if(meetPick){const m=S.meets.find(x=>x.ts===meetPick);if(m)m.b=id}else{meetPick=Date.now();S.meets.push({ts:meetPick,t:day(),b:id});add(3)}
+ save();$('meetGrid').innerHTML=miniGrid(id);$('meetDone').textContent=`「${mod(id).n}」を記録しました。会議おつかれさまでした。`;renderTop();renderReflect()};
+$('meetClose').onclick=()=>closeSheet('meetSheet');
+/* thank-you card: nothing is saved */
+const THX=['先に声をかけてくれて','話をじっくり聴いてくれて','任せてくれて','一緒に喜んでくれて','困ったときに助けてくれて','新しい見方をくれて','最後までやり切ってくれて','気づいて手を貸してくれて'];
+let TX={b:null,p:0};
+function thxText(){const to=$('thxTo').value.trim(),b=TX.b&&mod(TX.b);return `${to?to+'、':''}${THX[TX.p]}ありがとう。${b?`\n「${b.n}」を感じました。`:''}`}
+function drawThx(){const c=$('thxCv'),x=c.getContext('2d'),W=c.width,H=c.height,F="'Zen Kaku Gothic New',sans-serif";
+ x.fillStyle='#123a6b';x.fillRect(0,0,W,H);x.strokeStyle='rgba(190,225,255,.12)';x.lineWidth=1;for(let i=0;i<W;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let j=0;j<H;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
+ x.fillStyle='#ff7a59';x.fillRect(0,0,16,H);
+ const to=$('thxTo').value.trim(),b=TX.b&&mod(TX.b);x.fillStyle='#9fd8ff';x.font=`700 34px ${F}`;x.fillText(to?to+'へ':'あなたへ',80,110);
+ x.fillStyle='#f3f8ff';x.font=`900 92px ${F}`;x.fillText('ありがとう',80,240);
+ x.font=`700 46px ${F}`;let line='',y=340;for(const ch of THX[TX.p]){if(x.measureText(line+ch).width>W-160){x.fillText(line,80,y);line='';y+=60}line+=ch}x.fillText(line,80,y);
+ if(b){x.fillStyle='rgba(14,47,88,.9)';x.strokeStyle='#ff7a59';x.lineWidth=3;const t=`「${b.n}」を感じました`;x.font=`700 38px ${F}`;const w=Math.min(W-160,x.measureText(t).width+60);x.beginPath();x.roundRect?x.roundRect(80,y+50,w,84,18):x.rect(80,y+50,w,84);x.fill();x.stroke();x.fillStyle='#ffb38a';x.font=`400 22px ${F}`;x.fillText(val(b.v).n,110,y+76);x.fillStyle='#f3f8ff';x.font=`700 38px ${F}`;x.fillText(t,110,y+120)}
+ x.fillStyle='#b9cde6';x.font=`400 22px ${F}`;x.fillText('届けたい体験ノート（非公式・個人制作）',80,H-40);
+ $('thxText').textContent=thxText()}
+function renderThx(){$('thxGrid').innerHTML=miniGrid(TX.b);$('thxPhr').innerHTML=THX.map((t,i)=>`<button data-p="${i}" aria-pressed="${i===TX.p}">${esc(t)}</button>`).join('');drawThx()}
+$('openThx').onclick=async()=>{TX={b:S.sel&&mod(S.sel).v!=='cx'?S.sel:null,p:0};$('thxTo').value='';renderThx();openSheet('thxSheet');try{await document.fonts.load("900 92px 'Zen Kaku Gothic New'");await document.fonts.load("700 46px 'Zen Kaku Gothic New'");drawThx()}catch(e){}};
+$('thxGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;TX.b=TX.b===b.dataset.g?null:b.dataset.g;renderThx()};
+$('thxPhr').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;TX.p=+b.dataset.p;renderThx()};
+$('thxTo').oninput=drawThx;
+$('thxClose').onclick=()=>closeSheet('thxSheet');
+$('thxCopy').onclick=async()=>{try{await navigator.clipboard.writeText(thxText());toast('文をコピーしました')}catch(e){toast('コピーできませんでした')}};
+$('thxShare').onclick=async()=>{const text=thxText();
+ try{const blob=await new Promise(r=>$('thxCv').toBlob(r,'image/png'));const file=blob&&new File([blob],'arigato.png',{type:'image/png'});
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
+  if(navigator.share){await navigator.share({text});return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast('この端末では共有メニューが使えないため、文をコピーしました')}catch(e){toast('この端末では共有できませんでした')}};
 /* request generation for missing audio */
 const REPO='https://github.com/mizuno0522/BLUEPRINT';
 function missingList(){return Object.entries(S.missing||{}).map(([hash,text])=>({hash,file:hash+'.mp3',text}))}
@@ -632,7 +721,7 @@ function renderToday(){
  $('picksNote').textContent=wv?`「${mod(wv).n}」の列を支える3つです。どれか1つを選びましょう。`:'先に上で縦の列（届けたい体験）を選ぶと、その列のボックスに入れ替わります。今はおすすめを表示中。';
  $('picks').innerHTML=P.map(b=>`<button class="pick" aria-pressed="${b.id===S.sel}" data-b="${b.id}"><small>${esc(val(b.v).n)}${trd[b.id]?'':'・まだ試していない'}</small><b>${esc(b.n)}</b></button>`).join('');
  $('anyMod').innerHTML=AROWS.map(v=>`<optgroup label="${esc(v.n)}">${BH.filter(b=>b.v===v.id).map(b=>`<option value="${b.id}" ${b.id===S.sel?'selected':''}>${esc(b.n)}</option>`).join('')}</optgroup>`).join('');
- renderMode();
+ renderMode();renderAllBox();
  const b=mod(S.sel);
  $('sugg').innerHTML=b.s.map((s,i)=>`<button aria-pressed="${i===S.sug}" data-s="${i}">${esc(s)}</button>`).join('');
  const md=mediaFor(b.id).slice(0,3);
@@ -689,6 +778,8 @@ function renderReflect(){
  $('moments').innerHTML=pool.length?pool.map(x=>`<button data-mo="${x.ts}" aria-pressed="${rec&&rec.mo==x.ts}">${esc(x.t.slice(5).replace('-','/'))}　<b>${esc(mod(x.b).n)}</b>　<span class="fs" style="background:${feel(x.f)?.c||'#ccc'}">${esc(feel(x.f)?.n||'')}</span>${x.n?`<br><span class="note">${esc(x.n)}</span>`:''}</button>`).join(''):'<p class="note">まだ今週の記録がありません。上の「今日の1アクション」から始めましょう。</p>';
  $('nextMod').innerHTML=BH.map(b=>`<option value="${b.id}" ${rec&&rec.nx===b.id?'selected':''}>${esc(b.n)}</option>`).join('');
  $('reflectDone').textContent=rec&&rec.done?'今週のふりかえりは完了しています。来週は「'+mod(rec.nx).n+'」から。':'';
+ const wm=(S.meets||[]).filter(x=>x.t>=ws),mc={};wm.forEach(x=>mc[x.b]=(mc[x.b]||0)+1);const mm=Math.max(1,...Object.values(mc));
+ $('meetBars').innerHTML=wm.length?Object.entries(mc).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<div><span>${esc(mod(id).n)}</span><i style="width:${n/mm*100}%;background:var(--ac)"></i><b>${n}</b></div>`).join(''):'<p class="note">会議のあとに「会議の終わりの1問」で記録すると、ここに並びます。</p>';
  const vc={};S.acts.forEach(a=>{const v=mod(a.b).v;vc[v]=(vc[v]||0)+1;if(CXID.includes(a.f))vc.cx=(vc.cx||0)+1});const vm=Math.max(1,...Object.values(vc));
  $('teamBars').innerHTML=ROWS.map(v=>`<div><span>${esc(v.n)}</span><i style="width:${(vc[v.id]||0)/vm*100}%;background:${v.c}"></i><b>${vc[v.id]||0}</b></div>`).join('');
  const tr=tried(),qs=Object.keys(S.quests).length;
@@ -710,6 +801,7 @@ $('arts').onclick=e=>{const b=e.target.closest('[data-read]');if(!b)return;const
 $('commute').onclick=()=>{const b=mod(S.sel),ar=mediaFor(b.id).filter(m=>m.kind==='読む'&&m.r)[0]||ARTS[0],qs=QUESTS.filter(q=>q.r==='all'||q.r===S.role);
  const ai=ARTS.indexOf(ar);
  speakQueue([{label:'今日のボックス',parts:[P('greet'),P('box_'+b.id),P(`hint_${b.id}_${S.sug}`)]},
+  ...(allBoxId()!==b.id?[{label:'今日のみんなのボックス',parts:[P('all_intro'),P('box_'+allBoxId())]}]:[]),
   {label:'今週のクエスト',parts:[P('quest_intro'),...qs.map(q=>P('quest_'+q.id))]},
   {label:'関連記事',parts:[P('art_intro'),P('art_'+ai)]},
   {label:'おわり',parts:[P('close')]}])};
