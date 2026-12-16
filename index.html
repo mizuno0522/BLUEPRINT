@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>風土ループ 試作</title>
-<meta name="claude:search" content="マツダのBLUEPRINTに着想を得て、風土改革を日々の体験として楽しむための、ゲーミフィケーション型Webアプリの試作です。パーパス・プロミス・バリューズから広がる16のモジュールを毎日ひとつ試し、感じたことを気持ちスタンプで1タップ記録し、週に一度ふりかえります。ポッドキャストや動画・記事へのリンク、長文の読み上げ、端末間の引き継ぎもあります。青写真のような青い方眼の画面です。">
+<meta name="claude:search" content="マツダのBLUEPRINTに着想を得て、風土改革を日々の体験として楽しむための、ゲーミフィケーション型Webアプリの試作です。パーパス・プロミス・バリューズと、4×4のマスに並ぶ16のモジュールを毎日ひとつ試し、感じたことを気持ちスタンプで1タップ記録し、週に一度ふりかえります。ポッドキャストや動画・記事へのリンク、長文の読み上げ、端末間の引き継ぎもあります。青写真のような青い方眼の画面です。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
@@ -37,8 +37,19 @@ p{margin:0 0 10px}
 .tag{display:inline-block;font-size:13px;border:1px solid var(--ac);color:var(--ac);border-radius:99px;padding:2px 10px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start;margin-top:16px}
 @media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
-svg.ppv{width:100%;aspect-ratio:1/1;max-height:540px;display:block}
-svg.ppv g[data-m]{cursor:pointer}
+.ppvb{display:grid;gap:8px;margin-bottom:10px}
+.pp{background:var(--ac);color:#2a0d02;border-radius:14px;padding:10px 14px;font-weight:900;font-size:clamp(17px,2.4vw,21px);line-height:1.3}
+.pp small{display:block;font-size:12px;font-weight:700}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vals span{border-radius:10px;padding:6px 4px;font-weight:900;color:#0b2340;text-align:center;font-size:14px;line-height:1.3}
+.grid16{display:grid;grid-template-columns:minmax(2.6em,auto) repeat(4,minmax(0,1fr));gap:6px}
+.grid16 .h{font-size:13px;color:var(--cy);font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:4px 2px}
+.grid16 .rh{font-size:12px}
+.cell{min-height:78px;padding:6px;border-radius:12px;background:var(--bg2);border:1.5px dashed var(--line);font-size:14px;line-height:1.3;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font-weight:700;color:var(--mute)}
+.cell small{font-size:12px;font-weight:400}
+.cell.on{background:var(--cy);color:#06223f;border:1.5px solid var(--cy);box-shadow:0 0 0 3px rgba(159,216,255,.25)}
+.cell.sel{outline:3px solid var(--ac);outline-offset:1px}
+@media(max-width:480px){.cell{font-size:12.5px;min-height:70px;padding:5px}.grid16{gap:4px}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 .stat{border-top:2px solid var(--cy);padding-top:6px}
 .stat b{display:block;font-size:clamp(24px,4vw,34px);line-height:1.1}
@@ -124,8 +135,9 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
   <p class="note" style="margin-top:6px">理念を覚えるより、やってみて感じる。パーパスから広がる16のモジュールを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリの試作です。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。 <a href="https://mizuno0522.github.io/BLUEPRINT/guide.html" target="_blank" rel="noopener">使い方を見る</a></p>
   <div class="hero">
    <div>
-    <svg class="ppv" id="ppv" role="img" aria-label="パーパスを中心に、3つの価値観と16のモジュールが広がる図。試したモジュールは光る"></svg>
-    <p class="note" style="text-align:center">中心がパーパス、まわりが3つの価値観、外側の点が16のモジュール。試したモジュールが光ります。点を押すと詳しく見られます。</p>
+    <div class="ppvb"><div class="pp"><small>パーパス</small>前向きに今日を生きる人の輪を広げる</div><div class="vals" id="vals"></div></div>
+    <div class="grid16" id="grid16" aria-label="16のモジュールの4×4のマス。試したモジュールは光る"></div>
+    <p class="note" style="margin-top:8px">16のモジュールを縦横4×4のマスに並べています。試したマスが光ります。マスを押すと詳しく見られます。並び順と見出しは仮で、「しくみ・引き継ぎ」タブで元の図どおりに書き換えられます。</p>
    </div>
    <div>
     <div class="stats">
@@ -267,8 +279,11 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div><b>定着</b><br><span class="note">ふりかえりを職場の対話や制度につなげる</span></div>
    </div>
 
-   <details style="margin-top:20px"><summary>16モジュールの名前を正式名に差し替える</summary>
-    <p class="note">1行に1つ、16行で入力します。順番は「ひと中心」6つ、「飽くなき挑戦」5つ、「おもてなしの心」5つです。記録はそのまま引き継がれます。</p>
+   <details style="margin-top:20px"><summary>4×4のマスを元の図どおりに書き換える</summary>
+    <p class="note">列の見出し4つと行の見出し4つを、1行に1つずつ入力します（上から列1〜4、行1〜4の順）。</p>
+    <textarea id="axNames" style="min-height:220px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="saveAx">見出しを書き換える</button></div>
+    <p class="note" style="margin-top:14px">マスの名前は1行に1つ、16行で入力します。左上から右へ、1行目の4マス、2行目の4マス…の順です。記録はマスの位置ごとに引き継がれます。</p>
     <textarea id="modNames" style="min-height:320px"></textarea>
     <div class="row" style="margin-top:8px"><button class="pri" id="saveNames">差し替える</button><button id="resetNames">仮の名前に戻す</button></div>
    </details>
@@ -436,30 +451,17 @@ function next(){
 $('pSkip').onclick=()=>{SY&&SY.cancel()};
 $('pStop').onclick=()=>{Q=[];$('player').hidden=true;SY&&SY.cancel()};
 
-/* PPV map */
-function drawPPV(){
- const svg=$('ppv');const W=svg.clientWidth||420,c=W/2,nar=W<600,R1=W*.19,R2=W*(nar?.33:.36);
- const tr=tried();let h='';
- h+=`<circle cx="${c}" cy="${c}" r="${R2}" fill="none" stroke="rgba(190,225,255,.3)"/><circle cx="${c}" cy="${c}" r="${R1}" fill="none" stroke="rgba(190,225,255,.25)" stroke-dasharray="4 6"/>`;
- const n=BH.length;const fs=Math.max(11,Math.min(15,W*.027));
- const vpos={};
- VALS.forEach(v=>{const idx=BH.map((b,i)=>b.v===v.id?i:-1).filter(i=>i>=0);const mid=(idx[0]+idx[idx.length-1])/2;const a=-Math.PI/2+(mid+.5)*2*Math.PI/n;vpos[v.id]={x:c+R1*Math.cos(a),y:c+R1*Math.sin(a),a}});
- BH.forEach((b,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/n,x=c+R2*Math.cos(a),y=c+R2*Math.sin(a),V=val(b.v),vp=vpos[b.v],on=tr[b.id];
-  h+=`<line x1="${vp.x}" y1="${vp.y}" x2="${x}" y2="${y}" stroke="${V.c}" stroke-opacity="${on?.9:.3}" stroke-width="${on?2.5:1}"/>`});
- VALS.forEach(v=>{const p=vpos[v.id];h+=`<line x1="${c}" y1="${c}" x2="${p.x}" y2="${p.y}" stroke="${v.c}" stroke-width="3"/>`});
- BH.forEach((b,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/n,x=c+R2*Math.cos(a),y=c+R2*Math.sin(a),V=val(b.v),on=tr[b.id],r=W*(on?.026:.018);
-  const lx=c+(R2+W*.045)*Math.cos(a),ly=c+(R2+W*.045)*Math.sin(a),anc=Math.abs(Math.cos(a))<.25?'middle':(Math.cos(a)>0?'start':'end');
-  const lab=nar?b.k:(b.n.length>8?b.n.slice(0,8)+'…':b.n);
-  h+=`<g data-m="${b.id}" tabindex="0" role="button" aria-label="${esc(b.n)}"><circle cx="${x}" cy="${y}" r="${W*.04}" fill="transparent"/>${on?`<circle cx="${x}" cy="${y}" r="${r*1.8}" fill="${V.c}" fill-opacity=".25"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${on?V.c:'#0e2f58'}" stroke="${V.c}" stroke-width="2"/>
-  <text x="${lx}" y="${ly+fs*.35}" text-anchor="${anc}" font-size="${fs}" fill="${on?'#f3f8ff':'#b9cde6'}" font-weight="${on?700:400}">${esc(lab)}</text></g>`});
- VALS.forEach(v=>{const p=vpos[v.id];const pw=v.n.length*fs*1.1+fs*1.2;h+=`<rect x="${p.x-pw/2}" y="${p.y-fs*.95}" width="${pw}" height="${fs*1.9}" rx="${fs*.95}" fill="${v.c}"/><text x="${p.x}" y="${p.y+fs*.38}" text-anchor="middle" font-size="${fs*1.02}" font-weight="900" fill="#0b2340">${esc(v.n)}</text>`});
- h+=`<circle cx="${c}" cy="${c}" r="${W*.085}" fill="#ff7a59"/><text x="${c}" y="${c-fs*.2}" text-anchor="middle" font-size="${fs*1.05}" font-weight="900" fill="#2a0d02">パーパス</text><text x="${c}" y="${c+fs*1.1}" text-anchor="middle" font-size="${fs*.8}" fill="#2a0d02">人の輪を広げる</text>`;
- const m=nar?W*.07:W*.02;svg.setAttribute('viewBox',`${-m} ${-m} ${W+2*m} ${W+2*m}`);svg.innerHTML=h;
+/* 4x4 grid */
+const GDEF={cols:['列1','列2','列3','列4'],rows:['行1','行2','行3','行4']};
+function renderGrid(){
+ const g=S.grid||GDEF,tr=tried();
+ $('vals').innerHTML=VALS.map(v=>`<span style="background:${v.c}">${esc(v.n)}</span>`).join('');
+ let h='<div></div>'+g.cols.map(c=>`<div class="h">${esc(c)}</div>`).join('');
+ for(let r=0;r<4;r++){h+=`<div class="h rh">${esc(g.rows[r])}</div>`;for(let c=0;c<4;c++){const b=BH[r*4+c];const n=(tr[b.id]||[]).length;h+=`<button class="cell ${n?'on':''} ${b.id===S.sel?'sel':''}" data-m="${b.id}">${esc(b.n)}<small>${n?n+'回':'まだ'}</small></button>`}}
+ $('grid16').innerHTML=h;
 }
-const roP=new ResizeObserver(drawPPV);roP.observe($('ppv'));
 function openMod(id){show('modules');const el=document.getElementById('m-'+id);if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}}
-$('ppv').onclick=e=>{const g=e.target.closest('[data-m]');if(g)openMod(g.dataset.m)};
-$('ppv').onkeydown=e=>{const g=e.target.closest('[data-m]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMod(g.dataset.m)}};
+$('grid16').onclick=e=>{const g=e.target.closest('[data-m]');if(g)openMod(g.dataset.m)};
 
 /* streak & level */
 function streak(){const set=new Set(S.days);let n=0,rest=0,o=set.has(day())?0:-1;for(let i=0;i<400;i++){const d=day(o-i);if(set.has(d))n++;else if(i>0&&rest<1)rest++;else break;if(i%7===6)rest=0}return n}
@@ -469,7 +471,7 @@ function renderTop(){
  $('sTried').textContent=nT+'/16';$('sStreak').textContent=streak()+'日';$('sFelt').textContent=S.acts.length;
  const per=60,lv=Math.floor(S.pts/per)+1,r=S.pts%per;
  $('lv').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><b>Lv.${lv}　${esc(TITLES[Math.min(lv-1,TITLES.length-1)])}</b><span class="note">次のレベルまで ${per-r}</span></div><div class="lvbar"><i style="width:${r/per*100}%"></i></div>`;
- drawPPV();
+ renderGrid();
 }
 
 /* today */
@@ -489,8 +491,8 @@ function renderToday(){
  $('tMedia').innerHTML=`<button class="sm" id="tSpeak">ヒントを読み上げ</button>`+md.map(m=>`<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.kind)}：${esc(m.t.length>22?m.t.slice(0,22)+'…':m.t)}</a>`).join('');
  $('feel').innerHTML=FEELS.map(f=>`<button data-f="${f.id}"><span class="dot" style="background:${f.c}"></span>${esc(f.n)}</button>`).join('');
 }
-$('picks').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;S.sel=b.dataset.b;S.sug=0;renderToday();save()};
-$('anyMod').onchange=()=>{S.sel=$('anyMod').value;S.sug=0;renderToday();save()};
+$('picks').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;S.sel=b.dataset.b;S.sug=0;renderToday();renderGrid();save()};
+$('anyMod').onchange=()=>{S.sel=$('anyMod').value;S.sug=0;renderToday();renderGrid();save()};
 $('sugg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.sug=+b.dataset.s;renderToday();save()};
 $('tMedia').onclick=e=>{if(e.target.id!=='tSpeak')return;const b=mod(S.sel);speakQueue([{label:b.n,text:`今日のモジュールは、${b.n}。${b.d}。やってみるなら、${b.s[S.sug]}。やったら、どう感じたかをスタンプで残しましょう。`}])};
 $('feel').onclick=e=>{
@@ -587,6 +589,8 @@ $('imCode').onclick=()=>{try{load(fromCode($('codeIn').value));$('codeIn').value
 $('imFile').onchange=async()=>{const f=$('imFile').files[0];if(!f)return;try{load(JSON.parse(await f.text()))}catch(e){toast('ファイルを読み込めませんでした')}$('imFile').value=''};
 $('undoIm').onclick=()=>{if(!undoS)return;S=undoS;undoS=null;applyNames();save();all();renderBooks();$('undoIm').hidden=true;toast('読み込む前の状態に戻しました')};
 $('modNames').value=BH.map(b=>b.n).join('\n');
+const g0=()=>S.grid||GDEF;$('axNames').value=[...g0().cols,...g0().rows].join('\n');
+$('saveAx').onclick=()=>{const l=$('axNames').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length!==8){toast('8行で入力してください（いま'+l.length+'行）');return}S.grid={cols:l.slice(0,4),rows:l.slice(4)};save();all();toast('見出しを書き換えました')};
 $('saveNames').onclick=()=>{const l=$('modNames').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length!==16){toast('16行で入力してください（いま'+l.length+'行）');return}S.names=l;applyNames();save();all();toast('モジュール名を差し替えました')};
 $('resetNames').onclick=()=>{S.names=null;applyNames();$('modNames').value=BH.map(b=>b.n).join('\n');save();all();toast('仮の名前に戻しました')};
 $('reset').onclick=()=>{undoS=JSON.parse(JSON.stringify(S));S=seed();applyNames();save();all();renderBooks();$('undoIm').hidden=false;toast('リセットしました（元に戻すこともできます）')};
