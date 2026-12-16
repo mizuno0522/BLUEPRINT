@@ -210,7 +210,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div class="card" id="today">
      <h3 id="tTitle">今日の1アクション</h3>
      <div class="seg" id="pmode" role="tablist" aria-label="ボックスの選び方"><button data-pm="col">縦の列から</button><button data-pm="free">16から自由に</button><button data-pm="dice">サイコロ</button></div>
-     <div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button class="sm" id="sfxBtn" aria-pressed="true">🔊 選んだときの音と読み上げ：オン</button></div>
+     <div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button class="sm" id="sfxBtn" aria-pressed="true">🔊 効果音と選んだときの読み上げ：オン</button></div>
      <div id="pmCol">
      <div class="step"><i>0</i>縦の列を選ぶ：今日、誰かに届けたい体験は？ <button class="sm" data-say="wish_q" data-label="今日のしたい">読み上げ</button></div>
      <div class="wish" id="wish"></div>
@@ -626,8 +626,8 @@ function closeSheet(id){$(id).hidden=true;lastFocus&&lastFocus.focus&&lastFocus.
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;['meetSheet','thxSheet'].forEach(id=>{if(!$(id).hidden)closeSheet(id)})});
 /* meeting question */
 let meetPick=null;
-$('openMeet').onclick=()=>{meetPick=null;$('meetGrid').innerHTML=miniGrid(null);$('meetDone').textContent='';openSheet('meetSheet')};
-$('meetGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;S.meets=S.meets||[];const id=b.dataset.g;
+$('openMeet').onclick=()=>{sfxOpen();meetPick=null;$('meetGrid').innerHTML=miniGrid(null);$('meetDone').textContent='';openSheet('meetSheet')};
+$('meetGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;sfxStamp();S.meets=S.meets||[];const id=b.dataset.g;
  if(meetPick){const m=S.meets.find(x=>x.ts===meetPick);if(m)m.b=id}else{meetPick=Date.now();S.meets.push({ts:meetPick,t:day(),b:id});add(3)}
  save();$('meetGrid').innerHTML=miniGrid(id);$('meetDone').textContent=`「${mod(id).n}」を記録しました。会議おつかれさまでした。`;renderTop();renderReflect()};
 $('meetClose').onclick=()=>closeSheet('meetSheet');
@@ -644,13 +644,13 @@ function drawThx(){const c=$('thxCv'),x=c.getContext('2d'),W=c.width,H=c.height,
  x.fillStyle='#b9cde6';x.font=`400 22px ${F}`;x.fillText('届けたい体験ノート（非公式・個人制作）',80,H-40);
  $('thxText').textContent=thxText()}
 function renderThx(){$('thxGrid').innerHTML=miniGrid(TX.b);$('thxPhr').innerHTML=THX.map((t,i)=>`<button data-p="${i}" aria-pressed="${i===TX.p}">${esc(t)}</button>`).join('');drawThx()}
-$('openThx').onclick=async()=>{TX={b:S.sel&&mod(S.sel).v!=='cx'?S.sel:null,p:0};$('thxTo').value='';renderThx();openSheet('thxSheet');try{await document.fonts.load("900 92px 'Zen Kaku Gothic New'");await document.fonts.load("700 46px 'Zen Kaku Gothic New'");drawThx()}catch(e){}};
-$('thxGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;TX.b=TX.b===b.dataset.g?null:b.dataset.g;renderThx()};
-$('thxPhr').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;TX.p=+b.dataset.p;renderThx()};
+$('openThx').onclick=async()=>{sfxOpen();TX={b:S.sel&&mod(S.sel).v!=='cx'?S.sel:null,p:0};$('thxTo').value='';renderThx();openSheet('thxSheet');try{await document.fonts.load("900 92px 'Zen Kaku Gothic New'");await document.fonts.load("700 46px 'Zen Kaku Gothic New'");drawThx()}catch(e){}};
+$('thxGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;sfxTap();TX.b=TX.b===b.dataset.g?null:b.dataset.g;renderThx()};
+$('thxPhr').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;sfxTap();TX.p=+b.dataset.p;renderThx()};
 $('thxTo').oninput=drawThx;
 $('thxClose').onclick=()=>closeSheet('thxSheet');
 $('thxCopy').onclick=async()=>{try{await navigator.clipboard.writeText(thxText());toast('文をコピーしました')}catch(e){toast('コピーできませんでした')}};
-$('thxShare').onclick=async()=>{const text=thxText();
+$('thxShare').onclick=async()=>{const text=thxText();sfxThanks();
  try{const blob=await new Promise(r=>$('thxCv').toBlob(r,'image/png'));const file=blob&&new File([blob],'arigato.png',{type:'image/png'});
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
   if(navigator.share){await navigator.share({text});return}
@@ -708,7 +708,7 @@ function renderMode(){
  $('pmCol').hidden=pm!=='col';$('pmFree').hidden=pm!=='free';$('pmDice').hidden=pm!=='dice';
  const m=$('mini16');m.hidden=pm==='col';m.classList.toggle('locked',pm==='dice');
  if(pm!=='col'){let i=0;const tr=tried();m.innerHTML=LAY().map((r,ri)=>{const cs=BH.slice(i,i+r.n);i+=r.n;return `<div class="mr ${ri===0?'cxr':''}"><div class="mh">${esc(r.h)}</div><div class="mc" style="grid-template-columns:repeat(${r.n},minmax(0,1fr))">${cs.map(b=>b.v==='cx'?`<button data-mm="${b.id}" class="${b.id===wv?'wsh':''}">${esc(b.n)}</button>`:`<button data-mm="${b.id}" aria-pressed="${b.id===S.sel}">${esc(b.n)}${tr[b.id]?'':'<br><small style="font-weight:400;color:var(--mute)">まだ</small>'}</button>`).join('')}</div></div>`}).join('')}
- const sb=$('sfxBtn');if(sb){sb.setAttribute('aria-pressed',sfxOn());sb.textContent=sfxOn()?'🔊 選んだときの音と読み上げ：オン':'🔇 選んだときの音と読み上げ：オフ'}
+ const sb=$('sfxBtn');if(sb){sb.setAttribute('aria-pressed',sfxOn());sb.textContent=sfxOn()?'🔊 効果音と選んだときの読み上げ：オン':'🔇 効果音と選んだときの読み上げ：オフ'}
  const b=mod(S.sel);
  $('pmNote').textContent=pm==='col'?'':`今日のボックス：${val(b.v).n}「${b.n}」`+(wv?`／届けたい体験：「${mod(wv).n}」`:'');
 }
@@ -726,6 +726,14 @@ function sfxWin(){if(!sfxOn())return;const c=ac();if(!c)return;const t0=c.curren
  const th=c.createOscillator(),tg=c.createGain();th.type='sine';th.frequency.setValueAtTime(220,t0);th.frequency.exponentialRampToValueAtTime(70,t0+0.15);tg.gain.setValueAtTime(0.35,t0);tg.gain.exponentialRampToValueAtTime(0.0001,t0+0.18);th.connect(tg);tg.connect(c.destination);th.start(t0);th.stop(t0+0.2);
  [784,988,1175,1568].forEach((f,i)=>{const t=t0+0.12+i*0.09,dur=i===3?0.9:0.35;tone(c,f,t,dur,0.18,'sine');tone(c,f*2,t,dur,0.04,'triangle')})}
 function sfxPick(){if(!sfxOn())return;const c=ac();if(!c)return;const t=c.currentTime+0.005;tone(c,880,t,0.12,0.14,'sine');tone(c,1320,t+0.06,0.18,0.1,'sine')}
+function sfxTap(){if(!sfxOn())return;const c=ac();if(!c)return;tone(c,1046,c.currentTime+0.005,0.07,0.08,'triangle')}
+function sfxStamp(){if(!sfxOn())return;const c=ac();if(!c)return;const t=c.currentTime+0.005;
+ const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(110,t+0.09);g.gain.setValueAtTime(0.3,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.15);
+ tone(c,1175,t+0.07,0.3,0.12,'sine');tone(c,1568,t+0.13,0.4,0.09,'sine')}
+function sfxSoft(){if(!sfxOn())return;const c=ac();if(!c)return;const t=c.currentTime+0.005;tone(c,523,t,0.35,0.1,'sine');tone(c,440,t+0.12,0.45,0.08,'sine')}
+function sfxDone(){if(!sfxOn())return;const c=ac();if(!c)return;const t=c.currentTime+0.01;[659,880,1319].forEach((f,i)=>tone(c,f,t+i*0.07,i===2?0.6:0.2,0.14,'triangle'))}
+function sfxThanks(){if(!sfxOn())return;const c=ac();if(!c)return;const t=c.currentTime+0.01;[[1047,0],[1319,0.1],[1568,0.2],[2093,0.32]].forEach(([f,d],i)=>{tone(c,f,t+d,i===3?1.2:0.6,0.11,'sine');tone(c,f*2.01,t+d,0.4,0.03,'sine')})}
+function sfxOpen(){if(!sfxOn())return;const c=ac();if(!c)return;const t=c.currentTime+0.005,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1000,t+0.12);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.1,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.2)}
 function sayBox(id,label){if(!sfxOn())return;const b=mod(id);const pt=P('box_'+id);if(pt)speakQueue([{label:label||b.n,parts:[pt]}])}
 function picked(id){sfxPick();sayBox(id)}
 let ROLLING=false;
@@ -774,6 +782,7 @@ $('feel').onclick=e=>{
  S.acts.push({b:b.id,t:day(),f:f.dataset.f,n:note,ts:Date.now()});add(10+(first?10:0),b.id);
  const wv=(S.wish||{})[day()],hit=wv&&wv===f.dataset.f&&!(S.stars||{})[day()];
  if(hit){S.stars=S.stars||{};S.stars[day()]=1;add(10)}
+ if(hit)sfxWin();else if(f.dataset.f==='hmm')sfxSoft();else sfxStamp();
  $('actNote').value='';save();all();toast(hit?`今日の「したい」がかないました。★ +10`:first?`「${b.n}」が光りました（+20）`:`「${feel(f.dataset.f).n}」を記録しました（+10）`);
 };
 
@@ -815,10 +824,10 @@ function renderReflect(){
  const B=[['3日つづけた',streak()>=3],['7日つづけた',streak()>=7],['行動・風土・リーダーシップを全部体験',AROWS.every(v=>BH.some(b=>b.v===v.id&&tr[b.id]))],['届けたい体験4つすべて',CXID.every(c=>tr[c])],['8ボックスが光った',Object.keys(tr).length>=8],['16ボックス制覇',BH.every(b=>tr[b.id])],['クエスト3つ達成',qs>=3],['今週5つ星',weekStars()>=5],['ふりかえりを1回',Object.values(S.reflect).some(r=>r.done)]];
  $('badges').innerHTML=B.map(b=>`<span class="badge ${b[1]?'got':''}">${b[1]?'獲得 ':''}${esc(b[0])}</span>`).join('');
 }
-$('moments').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const ws=weekStart();S.reflect[ws]={...(S.reflect[ws]||{}),mo:+b.dataset.mo};save();renderReflect()};
+$('moments').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;sfxTap();const ws=weekStart();S.reflect[ws]={...(S.reflect[ws]||{}),mo:+b.dataset.mo};save();renderReflect()};
 $('nextMod').onchange=()=>{const ws=weekStart();S.reflect[ws]={...(S.reflect[ws]||{}),nx:$('nextMod').value};save()};
 $('doReflect').onclick=()=>{const ws=weekStart(),r=S.reflect[ws]||{};if(!r.mo&&S.acts.some(x=>x.t>=day(-7))){toast('心が動いた瞬間を1つ選んでください');return}
- const first=!r.done;S.reflect[ws]={...r,nx:$('nextMod').value,done:true};if(first)add(20);save();all();toast(first?'ふりかえり完了（+20）':'ふりかえりを更新しました')};
+ const first=!r.done;S.reflect[ws]={...r,nx:$('nextMod').value,done:true};if(first){add(20);sfxWin()}else sfxDone();save();all();toast(first?'ふりかえり完了（+20）':'ふりかえりを更新しました')};
 
 /* media */
 function li(m){return `<li><div class="k">${esc(m.k||m.s)}</div><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>${m.d?`<div class="note">${esc(m.d)}</div>`:''}${m.m&&m.m.length?`<div class="note">つながるボックス：${m.m.map(x=>esc(mod(x).n)).join('、')}</div>`:''}${m.r?`<button class="sm" data-read="${esc(m.u)}" style="margin-top:6px">要点を読み上げ</button>`:''}</li>`}
@@ -839,7 +848,7 @@ $('commute').onclick=()=>{const b=mod(S.sel),ar=mediaFor(b.id).filter(m=>m.kind=
 function renderQuests(){$('role').value=S.role;$('quests').innerHTML=QUESTS.filter(q=>q.r==='all'||q.r===S.role).map(q=>{const d=S.quests[q.id];return `<div class="card q ${d?'done':''}"><span class="bh" style="align-self:flex-start">${esc(mod(q.b).n)}</span><h3 style="margin-top:6px">${esc(q.t)}</h3><p class="note">${esc(q.d)}</p><span class="pt">+${q.p}</span><button data-q="${q.id}">${d?'達成済み（取り消す）':'やった！'}</button></div>`}).join('')}
 $('role').onchange=()=>{S.role=$('role').value;save();renderQuests()};
 $('quests').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=QUESTS.find(x=>x.id===b.dataset.q);
- if(S.quests[q.id]){delete S.quests[q.id];S.pts-=q.p;toast('取り消しました')}else{S.quests[q.id]=day();add(q.p,q.b);toast('クエスト達成！ +'+q.p)}save();all()};
+ if(S.quests[q.id]){delete S.quests[q.id];S.pts-=q.p;toast('取り消しました')}else{S.quests[q.id]=day();add(q.p,q.b);sfxDone();toast('クエスト達成！ +'+q.p)}save();all()};
 
 /* save / load */
 function renderSaved(){$('saved').textContent=S.savedAt?new Date(S.savedAt).toLocaleString('ja-JP'):'まだありません'}
