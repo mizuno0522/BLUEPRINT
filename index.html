@@ -735,6 +735,12 @@ function sfxThanks(){if(!sfxOn())return;const c=ac();if(!c)return;const t=c.curr
 function sfxOpen(){if(!sfxOn())return;const c=ac();if(!c)return;const t=c.currentTime+0.005,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1000,t+0.12);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.1,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.2)}
 function sayBox(id,label){if(!sfxOn())return;const b=mod(id);const pt=P('box_'+id);if(pt)speakQueue([{label:label||b.n,parts:[pt]}])}
 function picked(id){sfxPick();sayBox(id)}
+/* tap feedback for every other button (buttons above play their own sounds) */
+const SFX_OWN='#feel [data-f],#doReflect,#quests [data-q],#meetGrid [data-g],#thxGrid [data-g],#thxPhr [data-p],#thxShare,#openMeet,#openThx,#moments [data-mo],#diceBtn,#wish [data-w],#picks [data-b],#mini16 [data-mm],#allTry,#sfxBtn,#imCode';
+const SFX_BY_ID={exFile:'done',exCode:'done',saveLayout:'done',missCopy:'done',thxCopy:'done',undoIm:'soft',resetLayout:'soft',reset:'soft',missClear:'soft'};
+document.addEventListener('click',e=>{const b=e.target.closest('button,[role=tab],a.pri,summary');if(!b||b.disabled||b.closest(SFX_OWN)||b.matches(SFX_OWN))return;
+ const k=SFX_BY_ID[b.id];if(k==='done')sfxDone();else if(k==='soft')sfxSoft();else sfxTap()},true);
+$('imFile').addEventListener('change',()=>{if($('imFile').files.length)sfxDone()});
 let ROLLING=false;
 function rollDice(){
  if(ROLLING)return;const pool=BH.filter(b=>b.v!=='cx');if(!pool.length)return;
@@ -855,7 +861,7 @@ function fromCode(c){c=c.trim().replace(/\s/g,'');if(c.startsWith('FUDO1.'))c=c.
 function load(obj){if(!obj||!Array.isArray(obj.acts))throw new Error('bad');undoS=JSON.parse(JSON.stringify(S));S=fix(obj);applyNames();save();all();$('undoIm').hidden=false;toast('読み込みました。続きから使えます')}
 $('exCode').onclick=async()=>{const c=toCode();$('codeOut').value=c;$('codeOut').select();try{await navigator.clipboard.writeText(c);toast('引き継ぎコードをコピーしました')}catch(e){toast('下の欄のコードを選んでコピーしてください')}};
 $('exFile').onclick=()=>{try{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='todoketai-taiken-note-'+day()+'.json';document.body.appendChild(a);a.click();a.remove();toast('ファイルを保存しました')}catch(e){toast('この画面では保存できません。引き継ぎコードを使ってください')}};
-$('imCode').onclick=()=>{try{load(fromCode($('codeIn').value));$('codeIn').value=''}catch(e){toast('コードを読み込めませんでした。全部コピーできているか確認してください')}};
+$('imCode').onclick=()=>{try{load(fromCode($('codeIn').value));$('codeIn').value='';sfxDone()}catch(e){toast('コードを読み込めませんでした。全部コピーできているか確認してください')}};
 $('imFile').onchange=async()=>{const f=$('imFile').files[0];if(!f)return;try{load(JSON.parse(await f.text()))}catch(e){toast('ファイルを読み込めませんでした')}$('imFile').value=''};
 $('undoIm').onclick=()=>{if(!undoS)return;S=undoS;undoS=null;applyNames();save();all();$('undoIm').hidden=true;toast('読み込む前の状態に戻しました')};
 function layoutText(){let i=0;return LAY().map(r=>{const t=r.h+'｜'+BH.slice(i,i+r.n).map(b=>b.n).join('、');i+=r.n;return t}).join('\n')}
