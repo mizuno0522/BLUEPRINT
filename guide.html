@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>風土ループの使い方</title>
+<meta name="claude:search" content="Webアプリ「風土ループ」の使い方を紹介するランディングページ風の説明書です。毎日ひとつモジュールを試し、気持ちスタンプを1タップで残し、週に一度ふりかえる流れを、1日の使い方の例と画面イメージで説明します。青写真のような青い方眼のデザインです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#123a6b;--bg2:#0e2f58;--card:#1a4a82;--line:rgba(190,225,255,.18);--ink:#f3f8ff;--mute:#b9cde6;--cy:#9fd8ff;--ac:#ff7a59;--or:#ffb38a;--gr:#b9f0c9}
+:root[data-theme=dark]{--bg:#0d2a4f;--bg2:#0a2142;--card:#143a68}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(rgba(190,225,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(190,225,255,.07) 1px,transparent 1px);background-size:80px 80px,80px 80px,16px 16px,16px 16px}
+.band{padding-block:clamp(36px,6vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background-color:var(--bg2)}
+a{color:var(--cy)}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.08;margin:0 0 16px;font-weight:900}
+h2{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0 0 14px;font-weight:900}
+h3{font-size:19px;margin:0 0 6px;line-height:1.35}
+p{margin:0 0 12px;max-width:68ch}
+.note{font-size:14px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.top b{font-size:20px;font-weight:900}
+.tag{font-size:13px;border:1px solid var(--ac);color:var(--ac);border-radius:99px;padding:2px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--ac);color:#2a0d02}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:clamp(18px,2.2vw,21px)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.phone{width:min(330px,100%);margin:0 auto;background:#07172d;border-radius:38px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.35),inset 0 0 0 2px #2b4c78}
+.screen{background:var(--bg);border-radius:28px;padding:18px 14px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;min-height:560px;display:flex;flex-direction:column;gap:10px}
+.notch{width:90px;height:20px;background:#07172d;border-radius:0 0 14px 14px;margin:-18px auto 4px}
+.s-h{font-weight:900;font-size:20px}
+.s-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}
+.s-pick{background:var(--bg2);border:2px solid var(--ac);border-radius:10px;padding:8px 10px;margin-top:6px}
+.s-pick small{display:block;color:var(--mute);font-size:12px}
+.s-feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.s-feel span{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;font-weight:700;font-size:13px;display:flex;gap:4px;align-items:center;justify-content:center}
+.s-feel span.on{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
+.d{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;color:var(--mute)}
+.stats b{display:block;font-size:22px;color:var(--ink);line-height:1.1}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
+@media(max-width:820px){.feat{grid-template-columns:minmax(0,1fr)}}
+.feat div{border-top:3px solid var(--cy);padding-top:14px}
+.feat div:nth-child(2){border-color:var(--ac)}.feat div:nth-child(3){border-color:var(--gr)}
+.feat .big{font-size:40px;font-weight:900;line-height:1;margin-bottom:8px}
+.day{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:0;position:relative}
+.day li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+@media(max-width:520px){.day li{grid-template-columns:4em minmax(0,1fr);gap:12px}}
+.day time{font-size:clamp(22px,3vw,30px);font-weight:900;color:var(--cy);line-height:1.1}
+.day li:nth-child(3) time,.day li:nth-child(4) time{color:var(--ac)}
+.day .where{font-size:14px;color:var(--mute)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:26px}
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}}
+.mock{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:240px;display:flex;flex-direction:column;gap:8px}
+.mock .n{font-size:13px;font-weight:700;color:var(--ac)}
+.bar{height:10px;border-radius:5px;background:var(--cy)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;text-align:center}
+.week span{background:var(--bg2);border-radius:6px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:820px){.mods{grid-template-columns:minmax(0,1fr)}}
+.mods h3{padding:4px 12px;border-radius:99px;display:inline-block;color:#0b2340}
+.mods ul{margin:8px 0 0;padding-left:1.2em}
+.steps{counter-reset:s;list-style:none;padding:0;margin:22px 0 0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:s}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--cy);color:#06223f;font-weight:900;margin-bottom:8px}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+footer{border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="top"><b>風土ループ</b><span class="tag">非公式・個人制作の試作</span></div>
+
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>理念は、覚えるより感じるもの。</h1>
+   <p class="lead">風土ループは、マツダのBLUEPRINTに着想を得た、毎日1分の体験アプリです。パーパスから広がる16のモジュールを1日ひとつ試して、心がどう動いたかをスタンプで残すだけ。書かなくても続けられます。</p>
+   <div class="cta"><a class="btn" href="https://mizuno0522.github.io/BLUEPRINT/" target="_blank" rel="noopener">アプリをひらく</a><a class="btn ghost" href="#day">1日の使い方を見る</a></div>
+   <p class="note" style="margin-top:14px">無料・登録不要。スマホでもパソコンでも使えます。マツダ株式会社の公式アプリではありません。</p>
+  </div>
+  <div class="phone" aria-label="アプリの画面イメージ">
+   <div class="screen">
+    <div class="notch"></div>
+    <div class="s-h">風土ループ</div>
+    <div class="stats"><div><b>5/16</b>試した</div><div><b>4日</b>連続</div><div><b>7</b>感じた</div></div>
+    <div class="s-card"><b>今日の1アクション</b>
+     <div class="s-pick"><small>おもてなしの心</small><b>横とつながる</b></div>
+     <div style="margin-top:8px;font-size:13px">他部署の人に、今の困りごとを聞く</div>
+    </div>
+    <div class="s-card"><b>やってみて、どう感じた？</b>
+     <div class="s-feel"><span class="on"><i class="d" style="background:#ffd166"></i>うれしい</span><span><i class="d" style="background:#ff9f6e"></i>ワクワク</span><span><i class="d" style="background:#9fd8ff"></i>気づき</span><span><i class="d" style="background:#b9f0c9"></i>すっきり</span><span><i class="d" style="background:#f4a6d0"></i>ドキドキ</span><span><i class="d" style="background:#c3c9d4"></i>モヤモヤ</span></div>
+    </div>
+    <div class="s-card" style="background:var(--ac);color:#2a0d02;border:0"><b>「横とつながる」が光りました</b></div>
+    <p class="note" style="margin:0;text-align:center">画面はイメージです</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>続けられる理由は3つ</h2>
+  <div class="feat">
+   <div><div class="big">1タップ</div><h3>書かずに、気持ちを残す</h3><p>やってみたら、6つの気持ちスタンプから1つ押すだけで記録完了。ひとことは書きたい日だけで大丈夫です。</p></div>
+   <div><div class="big">16</div><h3>図鑑のように集める</h3><p>パーパスを中心に、3つの価値観と16のモジュールが広がる地図。試したモジュールがひとつずつ光り、レベルとバッジが育ちます。</p></div>
+   <div><div class="big">通勤中</div><h3>聴いて、観て、読む</h3><p>今日のお題や本の紹介文を読み上げる通勤モード。社員が出演するポッドキャストや、役員が語る動画、関連記事にもすぐ飛べます。</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="day">
+ <div class="wrap">
+  <h2>ある1日の使い方</h2>
+  <p>開発部門で働く人の、ふつうの水曜日の例です。アプリにさわる時間は、合わせて2分ほどです。</p>
+  <ol class="day">
+   <li><time>7:40</time><div><div class="where">通勤の電車で</div><h3>通勤モードで聴く</h3><p>「聴く・観る・読む」タブの通勤モードを押すと、今日のモジュール、やってみるヒント、今週の対話クエスト、今週の1冊の紹介文が順番に流れます。続けて「マツダ つくりたいラジオ」を1本。</p></div></li>
+   <li><time>8:30</time><div><div class="where">始業前</div><h3>今日のモジュールを選ぶ</h3><p>3つの価値観から1つずつ、まだ試していないモジュールが提案されます。今日は「横とつながる」。ヒントは「他部署の人に今の困りごとを聞く」。</p></div></li>
+   <li><time>12:20</time><div><div class="where">昼休み</div><h3>やってみる</h3><p>食堂でとなりの部署の人に声をかけて、いま困っていることを聞いてみる。アプリは開かなくてかまいません。</p></div></li>
+   <li><time>17:45</time><div><div class="where">帰る前に</div><h3>どう感じたかを1タップ</h3><p>思ったより話がはずんで「うれしい」を押す。それで記録完了です。初めて試したモジュールは地図の上で光ります。</p></div></li>
+   <li><time>金曜</time><div><div class="where">週に1回、1分</div><h3>ふりかえる</h3><p>1週間のスタンプの並びを見て、いちばん心が動いた瞬間を1つ選び、来週もう一度試したいモジュールを決めます。</p></div></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>画面の流れ</h2>
+  <div class="flow">
+   <div class="mock"><span class="n">1 選ぶ</span><h3>今日のモジュール</h3><div class="s-pick"><small>ひと中心</small><b>耳を傾ける</b></div><div class="s-pick" style="border-color:var(--line)"><small>飽くなき挑戦</small><b>新しいことを試す</b></div><p class="note">提案から選ぶか、16個の中から自由に選びます。</p></div>
+   <div class="mock"><span class="n">2 やってみる</span><h3>ヒントとつながる情報</h3><div class="s-card">会議で一度、自分の意見の前に相手の想いを聞く</div><a href="#listen" style="font-size:14px">聴く：『人に寄り添う』をつくりたい</a><p class="note">ヒントの読み上げや、関連するポッドキャストへのリンク付き。</p></div>
+   <div class="mock"><span class="n">3 感じる</span><h3>気持ちスタンプ</h3><div class="s-feel"><span><i class="d" style="background:#ffd166"></i>うれしい</span><span class="on"><i class="d" style="background:#9fd8ff"></i>気づき</span><span><i class="d" style="background:#c3c9d4"></i>モヤモヤ</span></div><p class="note">モヤモヤも大切な体験です。うまくいかなかった日も1タップで残せます。</p></div>
+   <div class="mock"><span class="n">4 ふりかえる</span><h3>今週の心の動き</h3><div class="week"><span>月<i class="d" style="background:#9fd8ff"></i></span><span>火<i class="d" style="background:#ffd166"></i></span><span>水<i class="d" style="background:#ffd166"></i><i class="d" style="background:#ff9f6e"></i></span><span>木</span><span>金<i class="d" style="background:#c3c9d4"></i></span><span>土</span><span>日</span></div><p class="note">心が動いた瞬間を1つ選んで、来週の自分へ。</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>パーパスから広がる16のモジュール</h2>
+  <p>中心はパーパス「前向きに今日を生きる人の輪を広げる」。そこから「ひと中心」「飽くなき挑戦」「おもてなしの心」の3つの価値観が広がり、それぞれに日々試せるモジュールがつながっています。</p>
+  <div class="mods">
+   <div><h3 style="background:var(--cy)">ひと中心</h3><ul><li>情熱を分かち合う</li><li>認め合う</li><li>耳を傾ける</li><li>違いを想像する</li><li>支援する</li><li>人の可能性を信じる</li></ul></div>
+   <div><h3 style="background:var(--or)">飽くなき挑戦</h3><ul><li>自分で選んで動く</li><li>新しいことを試す</li><li>失敗から学ぶ</li><li>本音で話す</li><li>理想を語る</li></ul></div>
+   <div><h3 style="background:var(--gr)">おもてなしの心</h3><ul><li>オープンマインドで接する</li><li>お客様の目線で考える</li><li>横とつながる</li><li>相手の笑顔を想う</li><li>感謝を伝える</li></ul></div>
+  </div>
+  <p class="note" style="margin-top:16px">「情熱を分かち合う」「オープンマインドで接する」「認め合う」は報道で確認できた基本行動です。ほかは公開記事のキーワードから置いた仮の名前で、アプリの中で正式名に差し替えられます。</p>
+ </div>
+</section>
+
+<section class="band alt" id="listen">
+ <div class="wrap">
+  <h2>聴く・観る・読む</h2>
+  <div class="feat" style="margin-top:10px">
+   <div><h3>ポッドキャスト 39回分</h3><p>「マツダ つくりたいラジオ」全14回と「9ジラジ マツダしごトーク」全25回に、モジュールごとのおすすめを付けています。</p></div>
+   <div><h3>役員が語る動画</h3><p>社長の就任会見やモビリティショーのプレゼン、企業風土改革を追ったテレビ番組へのリンクがあります。</p></div>
+   <div><h3>関連記事と読み上げ</h3><p>会社の公式記事や講演レポートの要点を読み上げで聴けます。本棚の47冊の紹介文も読み上げに対応しています。</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>はじめ方</h2>
+  <ol class="steps">
+   <li><h3>アプリをひらく</h3><p>下のボタンからひらくだけ。登録もログインもいりません。</p></li>
+   <li><h3>ホーム画面に追加</h3><p>スマホならブラウザの共有メニューから「ホーム画面に追加」で、アプリのように使えます。</p></li>
+   <li><h3>今日の1つを試す</h3><p>提案されたモジュールを選び、やってみたら気持ちスタンプを押します。</p></li>
+   <li><h3>ほかの端末へ引き継ぐ</h3><p>「しくみ・引き継ぎ」タブで引き継ぎコードをコピーし、別の端末で貼り付けます。JSONファイルでも保存できます。</p></li>
+  </ol>
+  <div class="cta"><a class="btn" href="https://mizuno0522.github.io/BLUEPRINT/" target="_blank" rel="noopener">アプリをひらく</a></div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>よくある質問</h2>
+  <details><summary>記録はどこに保存されますか</summary><p>お使いのブラウザの中（localStorage）だけに自動で保存されます。サーバーには送りません。ブラウザの履歴やデータを消すと記録も消えるので、ときどき引き継ぎコードで控えておくと安心です。</p></details>
+  <details><summary>マツダの社員でなくても使えますか</summary><p>はい、誰でも無料で使えます。BLUEPRINTの考え方を、自分の職場や暮らしの中で試すことができます。</p></details>
+  <details><summary>ほかの人と記録を共有できますか</summary><p>アプリの中は自分だけの場所にしています。感じたことを人と話すのは、職場や社内のコミュニティでどうぞ。</p></details>
+  <details><summary>読み上げが聞こえません</summary><p>端末の消音設定を確認してください。読み上げはブラウザの音声機能を使うため、ブラウザによって声や対応状況が違います。</p></details>
+  <details><summary>公式のアプリですか</summary><p>いいえ。マツダ株式会社のBLUEPRINTに着想を得た、非公式・個人制作の試作です。</p></details>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap note">風土ループは、マツダ株式会社のBLUEPRINTに着想を得た非公式・個人制作の試作です。マツダ株式会社の公式アプリ・公式サービスではありません。理念の文言とリンク先は公開されている情報によります。</div></footer>
+</body>
+</html>
