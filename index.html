@@ -566,7 +566,7 @@ function buildScripts(){
  PRIN.forEach((p,i)=>L.push({id:'prin_'+i,text:`${p[0]}。${p[1]}`}));
  THX.forEach((t,i)=>L.push({id:'thx_'+i,text:`${t}、ありがとう。`}));
  ARTS.forEach((a,i)=>L.push({id:'art_'+i,text:`${a.t}。${a.r}`}));
- [['greet','おはようございます。今日のボックスです。'],['phase','風土改革は、導入、浸透、定着の3つの段階で進みます。導入は、研修で目指す風土を共有する段階。浸透は、職場で日々の体験にする段階で、このアプリの主な役割です。定着は、ふりかえりを職場の対話や制度につなげる段階です。'],['meet_q','会議の終わりの1問です。この会議で光ったボックスは、どれでしたか？いちばん、あったと感じたものを、1つ選んでください。'],['reflect_intro','週に1回、1分のふりかえりです。今週の記録から、いちばん心が動いた瞬間を1つ選び、来週もう一度試したいボックスを決めましょう。'],['wish_q','今日、誰かに届けたい体験は何ですか？大事にされている。ひらめきを感じる。安心感がある。ありのままの仲間でいられる。ひとつ選んでみましょう。'],['all_intro','今日のみんなのボックスは、こちらです。同じ日にアプリを開いた人は、みんな同じボックスです。'],['today_close','やってみたら、どんな体験が届いたかをスタンプで残しましょう。'],['quest_intro','今週の対話クエストです。'],['art_intro','関連記事の要点です。'],['close','今日もいってらっしゃい。やってみたら、どんな体験が届いたかを、帰りにスタンプで残しましょう。']].forEach(([id,text])=>L.push({id,text}));
+ [['dice_go','サイコロで、今日のボックスが決まりました。'],['greet','おはようございます。今日のボックスです。'],['phase','風土改革は、導入、浸透、定着の3つの段階で進みます。導入は、研修で目指す風土を共有する段階。浸透は、職場で日々の体験にする段階で、このアプリの主な役割です。定着は、ふりかえりを職場の対話や制度につなげる段階です。'],['meet_q','会議の終わりの1問です。この会議で光ったボックスは、どれでしたか？いちばん、あったと感じたものを、1つ選んでください。'],['reflect_intro','週に1回、1分のふりかえりです。今週の記録から、いちばん心が動いた瞬間を1つ選び、来週もう一度試したいボックスを決めましょう。'],['wish_q','今日、誰かに届けたい体験は何ですか？大事にされている。ひらめきを感じる。安心感がある。ありのままの仲間でいられる。ひとつ選んでみましょう。'],['all_intro','今日のみんなのボックスは、こちらです。同じ日にアプリを開いた人は、みんな同じボックスです。'],['today_close','やってみたら、どんな体験が届いたかをスタンプで残しましょう。'],['quest_intro','今週の対話クエストです。'],['art_intro','関連記事の要点です。'],['close','今日もいってらっしゃい。やってみたら、どんな体験が届いたかを、帰りにスタンプで残しましょう。']].forEach(([id,text])=>L.push({id,text}));
  return L;
 }
 const SC=Object.fromEntries(buildScripts().map(x=>[x.id,x]));
@@ -730,7 +730,7 @@ function rollDice(){
  const btn=$('diceBtn');ROLLING=true;btn.classList.add('rolling');btn.disabled=true;
  const hl=id=>$('mini16').querySelectorAll('[data-mm]').forEach(x=>x.classList.toggle('roll',x.dataset.mm===id));
  let n=0;const steps=reduce?1:14;
- const tick=()=>{if(n<steps-1){hl(pool[Math.floor(Math.random()*pool.length)].id);sfxTick(n);n++;setTimeout(tick,50+n*n*2)}else{hl(fin.id);sfxWin();setTimeout(()=>{ROLLING=false;btn.classList.remove('rolling');btn.disabled=false;S.sel=fin.id;S.sug=Math.floor(Math.random()*Math.max(1,fin.s.length));setWishCol(fin.id);save();renderToday();renderGrid();toast(`🎲 今日は「${fin.n}」。「${mod(S.wish[day()]).n}」を届けにいこう`);if(sfxOn())setTimeout(()=>{if(!ROLLING)sayBox(fin.id,'サイコロの結果：'+fin.n)},reduce?200:650)},reduce?0:350)}};
+ const tick=()=>{if(n<steps-1){hl(pool[Math.floor(Math.random()*pool.length)].id);sfxTick(n);n++;setTimeout(tick,50+n*n*2)}else{hl(fin.id);sfxWin();setTimeout(()=>{ROLLING=false;btn.classList.remove('rolling');btn.disabled=false;S.sel=fin.id;S.sug=Math.floor(Math.random()*Math.max(1,fin.s.length));setWishCol(fin.id);save();renderToday();renderGrid();toast(`🎲 今日は「${fin.n}」。「${mod(S.wish[day()]).n}」を届けにいこう`);if(sfxOn())setTimeout(()=>{if(!ROLLING)speakQueue([{label:'サイコロの結果：'+fin.n,parts:[P('dice_go'),P('box_'+fin.id)]}])},reduce?200:650)},reduce?0:350)}};
  tick();
 }
 function weekStars(){const ws=weekStart();return Object.keys(S.stars||{}).filter(d=>d>=ws).length}
