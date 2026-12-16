@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>届けたい体験ノート</title>
-<meta name="claude:search" content="マツダのBLUEPRINTに着想を得て、風土改革を日々の体験として楽しむための、ゲーミフィケーション型Webアプリの試作です。パーパス・プロミス・バリューズと、4×4のマスに並ぶ16のモジュールを毎日ひとつ試し、感じたことを気持ちスタンプで1タップ記録し、週に一度ふりかえります。ポッドキャストや動画・記事へのリンク、長文の読み上げ、端末間の引き継ぎもあります。青写真のような青い方眼の画面です。">
+<meta name="claude:search" content="マツダのBLUEPRINTに着想を得て、風土改革を日々の体験として楽しむための、ゲーミフィケーション型Webアプリの試作です。パーパス・プロミス・バリューズと、4×4のマスに並ぶ16のボックスを毎日ひとつ試し、感じたことを気持ちスタンプで1タップ記録し、週に一度ふりかえります。ポッドキャストや動画・記事へのリンク、長文の読み上げ、端末間の引き継ぎもあります。青写真のような青い方眼の画面です。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
@@ -137,25 +137,25 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 <header class="band">
  <div class="wrap">
   <div class="top"><h1>届けたい体験ノート</h1><span class="tag">非公式・個人制作の試作</span></div>
-  <p class="note" style="margin-top:6px">理念を覚えるより、やってみて感じる。パーパス・プロミス・バリューズ（PPV）から広がる16のモジュールを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリの試作です。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。 <a href="https://mizuno0522.github.io/BLUEPRINT/guide.html" target="_blank" rel="noopener">使い方を見る</a></p>
+  <p class="note" style="margin-top:6px">理念を覚えるより、やってみて感じる。パーパス・プロミス・バリューズ（PPV）から広がる16のボックスを毎日ひとつ試し、心がどう動いたかを1タップで残すアプリの試作です。誰でも無料で使えます。マツダ株式会社の公式アプリではありません。 <a href="https://mizuno0522.github.io/BLUEPRINT/guide.html" target="_blank" rel="noopener">使い方を見る</a></p>
   <div class="hero">
    <div>
     <div class="ppvb"><div class="pp"><small>Purpose パーパス</small>前向きに今日を生きる人の輪を広げる</div><div class="pm"><small>Promise 私たちの提供するもの</small><b>いきいきとする体験をお届けする</b><span>どこへでも行けて、新たな出逢いがあって、好奇心、活力、感動、そして歓びが生まれる</span></div><div class="vals" id="vals"></div></div>
-    <div class="grid16" id="grid16" aria-label="16のモジュールの図。上の段が実現したい顧客体験、下の段がそれを支える要素。試したモジュールは光る"></div>
+    <div class="grid16" id="grid16" aria-label="16のボックスの図。上の段が実現したい顧客体験、下の段がそれを支える要素。試したボックスは光る"></div>
     <p class="note" style="margin-top:8px">統合報告書の「MC BLUEPRINT」の図と同じ並びです。左の見出しが横軸のテーマ、いちばん上の段が届けたい体験、その下の段が体験を支える行動・風土・リーダーシップです。縦にたどると、どの要素がどの体験を支えているかが見えます。</p>
    </div>
    <div>
     <div class="stats">
-     <div class="stat"><b id="sTried">0/16</b><span>試したモジュール</span></div>
+     <div class="stat"><b id="sTried">0/16</b><span>試したボックス</span></div>
      <div class="stat"><b id="sStreak">0日</b><span>連続日数（週1休みOK）</span></div>
      <div class="stat"><b id="sFelt">0</b><span>感じた回数</span></div>
     </div>
     <div id="lv" style="margin-bottom:12px"></div>
     <div class="card" id="today">
      <h3 id="tTitle">今日の1アクション</h3>
-     <div class="step"><i>1</i>今日のモジュールを選ぶ</div>
+     <div class="step"><i>1</i>今日のボックスを選ぶ</div>
      <div class="picks" id="picks"></div>
-     <div class="row" style="margin-top:6px"><div><label for="anyMod">ほかのモジュールから選ぶ</label><select id="anyMod"></select></div></div>
+     <div class="row" style="margin-top:6px"><div><label for="anyMod">ほかのボックスから選ぶ</label><select id="anyMod"></select></div></div>
      <div class="step"><i>2</i>やってみる</div>
      <div class="sugg" id="sugg"></div>
      <div class="mini" id="tMedia"></div>
@@ -173,9 +173,9 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
 <nav><div class="wrap" role="tablist" id="tabs"></div></nav>
 
 <main>
- <section class="band" id="modules" data-tab="16モジュール">
+ <section class="band" id="modules" data-tab="16ボックス">
   <div class="wrap">
-   <h2>パーパスから広がる16のモジュール</h2>
+   <h2>パーパスから広がる16のボックス</h2>
    <p id="ppvText"></p>
    <p class="note">いちばん上の段が、お客さまや働く仲間に届けたい体験です。その下の3段（行動、風土、リーダーシップ）が、縦の列ごとに上の体験を支えています。行動を試して、届いた体験をスタンプで残すと、両方のマスが光ります。</p>
    <div id="modList"></div>
@@ -195,7 +195,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <h3>週1回、1分のふりかえり</h3>
     <p class="note">今週の記録から「いちばん心が動いた瞬間」を1つ選ぶだけです。選んだ瞬間は来週の自分へのメモになります。</p>
     <div class="moment" id="moments"></div>
-    <label for="nextMod">来週もう一度試したいモジュール</label><select id="nextMod"></select>
+    <label for="nextMod">来週もう一度試したいボックス</label><select id="nextMod"></select>
     <button class="pri" id="doReflect" style="margin-top:12px">ふりかえり完了（+20）</button>
     <p class="bonus" id="reflectDone" style="margin-top:8px"></p>
     <h3 style="margin-top:18px">バッジ</h3><div class="badges" id="badges"></div>
@@ -203,7 +203,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
   </div>
   <div class="wrap" style="margin-top:24px">
    <h3>4つの段の体験バランス（これまで）</h3>
-   <p class="note">少ない段のモジュールを来週試すと、体験がまんべんなく広がります。届けたい体験は、スタンプで届いた回数です。</p>
+   <p class="note">少ない段のボックスを来週試すと、体験がまんべんなく広がります。届けたい体験は、スタンプで届いた回数です。</p>
    <div class="bars" id="teamBars"></div>
   </div>
  </section>
@@ -211,7 +211,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
  <section class="band" id="listen" data-tab="聴く・観る・読む">
   <div class="wrap">
    <div class="top"><h2>聴く・観る・読む</h2><button class="pri" id="commute">通勤モードで聴く</button></div>
-   <p class="note">通勤モードは、今日のモジュールとヒント、今週のクエスト、関連記事の要点を順番に読み上げます。ポッドキャストや動画はリンク先で再生します。</p>
+   <p class="note">通勤モードは、今日のボックスとヒント、今週のクエスト、関連記事の要点を順番に読み上げます。ポッドキャストや動画はリンク先で再生します。</p>
    <div class="grid2" style="margin-top:12px">
     <div>
      <h3>ポッドキャスト</h3>
@@ -223,7 +223,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
      <ul class="media" id="vids"></ul>
      <h3 style="margin-top:18px">関連記事</h3>
      <ul class="media" id="arts"></ul>
-     <p class="note" style="margin-top:8px">どれも公開されている実在のページです。モジュールとの結びつけは試作としての仮のもので、動画の再生位置の指定は内容を確認してから加える予定です。</p>
+     <p class="note" style="margin-top:8px">どれも公開されている実在のページです。ボックスとの結びつけは試作としての仮のもので、動画の再生位置の指定は内容を確認してから加える予定です。</p>
     </div>
    </div>
   </div>
@@ -271,12 +271,12 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div><b>定着</b><br><span class="note">ふりかえりを職場の対話や制度につなげる</span></div>
    </div>
 
-   <details style="margin-top:20px"><summary>16モジュールの図を元の図どおりに書き換える</summary>
+   <details style="margin-top:20px"><summary>16ボックスの図を元の図どおりに書き換える</summary>
     <p class="note">ふだんは書き換える必要はありません。和訳を正式な日本語名にしたいときに使います。1行が図の1段です。いちばん上の行が「届けたい体験」の段、その下が顧客体験を支える段です。各行は「左の見出し｜マス、マス、マス」の形で書きます。マスは全部で16個にしてください。記録はマスの順番ごとに引き継がれます。</p>
     <textarea id="layoutIn" style="min-height:220px"></textarea>
     <div class="row" style="margin-top:8px"><button class="pri" id="saveLayout">図を書き換える</button><button id="resetLayout">仮の図に戻す</button></div>
    </details>
-   <p class="note" style="margin-top:12px">16モジュールの並び、段の見出し、英語名は、マツダ統合報告書2024（59〜60ページ）に載っている「MC BLUEPRINT」の図に合わせています。日本語名のうち「届けたい体験」の4つは報告書の本文から、「認め合う」「情熱を分かち合う」「オープンマインドで接する」は報道からとりました。「（和訳は仮）」と付いたものは、図の文字が小さくて読み取れなかったため英語名から訳したものです。説明文とヒントはこのアプリの独自のものです。</p>
+   <p class="note" style="margin-top:12px">16ボックスの並び、段の見出し、英語名は、マツダ統合報告書2024（59〜60ページ）に載っている「MC BLUEPRINT」の図に合わせています。日本語名のうち「届けたい体験」の4つは報告書の本文から、「認め合う」「情熱を分かち合う」「オープンマインドで接する」は報道からとりました。「（和訳は仮）」と付いたものは、図の文字が小さくて読み取れなかったため英語名から訳したものです。説明文とヒントはこのアプリの独自のものです。</p>
    <details><summary>試作データを消して最初からやり直す</summary><button id="reset">この端末の記録をリセット</button></details>
   </div>
  </section>
@@ -395,7 +395,7 @@ const PRIN=[
  ['届けたい体験が起点','BLUEPRINTは、お客さまや仲間に届けたい体験（感情）から始まります。行動したら、どんな体験が届いたかを1タップで残します。'],
  ['覚えるより、感じる','行動のあとに「どう感じたか」を残すことが体験の中心です。理念は暗記するものではなく、やってみて心が動いた瞬間に自分のものになります。'],
  ['書かずに1タップ','気持ちはスタンプを押すだけで記録完了。ひとことは書きたい人だけ。続けるハードルをできるだけ下げています。'],
- ['16のモジュールを集める','パーパスから広がる16のモジュールを、図鑑のように少しずつ試して光らせていきます。'],
+ ['16のボックスを集める','パーパスから広がる16のボックスを、図鑑のように少しずつ試して光らせていきます。'],
  ['アプリの中は自分だけの場所','投稿やコメントの機能はありません。人とのやりとりは職場や社内のコミュニティで。アプリは自分が日々感じるための場所です。'],
  ['人と比べない','順位表はありません。比べるのは昨日の自分だけ。安心して試せることを大切にしています。'],
  ['誰でも使える','登録もログインも不要です。社員でなくても、BLUEPRINTの考え方を自分の職場や暮らしで試せます。'],
@@ -494,7 +494,7 @@ function renderToday(){
 $('picks').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;S.sel=b.dataset.b;S.sug=0;renderToday();renderGrid();save()};
 $('anyMod').onchange=()=>{S.sel=$('anyMod').value;S.sug=0;renderToday();renderGrid();save()};
 $('sugg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.sug=+b.dataset.s;renderToday();save()};
-$('tMedia').onclick=e=>{if(e.target.id!=='tSpeak')return;const b=mod(S.sel);speakQueue([{label:b.n,text:`今日のモジュールは、${b.n}。${b.d}。やってみるなら、${b.s[S.sug]}。やったら、どう感じたかをスタンプで残しましょう。`}])};
+$('tMedia').onclick=e=>{if(e.target.id!=='tSpeak')return;const b=mod(S.sel);speakQueue([{label:b.n,text:`今日のボックスは、${b.n}。${b.d}。やってみるなら、${b.s[S.sug]}。やったら、どう感じたかをスタンプで残しましょう。`}])};
 $('feel').onclick=e=>{
  const f=e.target.closest('[data-f]');if(!f)return;const b=mod(S.sel),note=$('actNote').value.trim();
  const first=!S.acts.some(a=>a.b===b.id);
@@ -520,7 +520,7 @@ function renderMods(){
 $('modules').onclick=e=>{
  if(e.target.id==='ppvSpeak'){speakQueue([{label:'理念',text:`パーパス。${PPV.p}。プロミス。${PPV.pr}。バリューズ。${VALS.map(v=>v.n+'。'+v.d).join('')}`}]);return}
  const g=e.target.closest('[data-go]');if(g){S.sel=g.dataset.go;S.sug=0;save();renderToday();$('today').scrollIntoView({block:'start'});return}
- const s=e.target.closest('[data-say]');if(s){const b=mod(s.dataset.say);speakQueue([{label:b.n,text:`${b.n}。${val(b.v).n}のモジュールです。${b.d}。やってみるなら、${b.s.join('。または、')}。`}])}
+ const s=e.target.closest('[data-say]');if(s){const b=mod(s.dataset.say);speakQueue([{label:b.n,text:`${b.n}。${val(b.v).n}のボックスです。${b.d}。やってみるなら、${b.s.join('。または、')}。`}])}
 };
 
 /* reflection */
@@ -536,7 +536,7 @@ function renderReflect(){
  const vc={};S.acts.forEach(a=>{const v=mod(a.b).v;vc[v]=(vc[v]||0)+1;if(CXID.includes(a.f))vc.cx=(vc.cx||0)+1});const vm=Math.max(1,...Object.values(vc));
  $('teamBars').innerHTML=ROWS.map(v=>`<div><span>${esc(v.n)}</span><i style="width:${(vc[v.id]||0)/vm*100}%;background:${v.c}"></i><b>${vc[v.id]||0}</b></div>`).join('');
  const tr=tried(),qs=Object.keys(S.quests).length;
- const B=[['3日つづけた',streak()>=3],['7日つづけた',streak()>=7],['行動・風土・リーダーシップを全部体験',AROWS.every(v=>BH.some(b=>b.v===v.id&&tr[b.id]))],['届けたい体験4つすべて',CXID.every(c=>tr[c])],['8モジュールが光った',Object.keys(tr).length>=8],['16モジュール制覇',BH.every(b=>tr[b.id])],['クエスト3つ達成',qs>=3],['ふりかえりを1回',Object.values(S.reflect).some(r=>r.done)]];
+ const B=[['3日つづけた',streak()>=3],['7日つづけた',streak()>=7],['行動・風土・リーダーシップを全部体験',AROWS.every(v=>BH.some(b=>b.v===v.id&&tr[b.id]))],['届けたい体験4つすべて',CXID.every(c=>tr[c])],['8ボックスが光った',Object.keys(tr).length>=8],['16ボックス制覇',BH.every(b=>tr[b.id])],['クエスト3つ達成',qs>=3],['ふりかえりを1回',Object.values(S.reflect).some(r=>r.done)]];
  $('badges').innerHTML=B.map(b=>`<span class="badge ${b[1]?'got':''}">${b[1]?'獲得 ':''}${esc(b[0])}</span>`).join('');
 }
 $('moments').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const ws=weekStart();S.reflect[ws]={...(S.reflect[ws]||{}),mo:+b.dataset.mo};save();renderReflect()};
@@ -545,12 +545,12 @@ $('doReflect').onclick=()=>{const ws=weekStart(),r=S.reflect[ws]||{};if(!r.mo&&S
  const first=!r.done;S.reflect[ws]={...r,nx:$('nextMod').value,done:true};if(first)add(20);save();all();toast(first?'ふりかえり完了（+20）':'ふりかえりを更新しました')};
 
 /* media */
-function li(m){return `<li><div class="k">${esc(m.k||m.s)}</div><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>${m.d?`<div class="note">${esc(m.d)}</div>`:''}${m.m&&m.m.length?`<div class="note">つながるモジュール：${m.m.map(x=>esc(mod(x).n)).join('、')}</div>`:''}${m.r?`<button class="sm" data-read="${esc(m.u)}" style="margin-top:6px">要点を読み上げ</button>`:''}</li>`}
+function li(m){return `<li><div class="k">${esc(m.k||m.s)}</div><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>${m.d?`<div class="note">${esc(m.d)}</div>`:''}${m.m&&m.m.length?`<div class="note">つながるボックス：${m.m.map(x=>esc(mod(x).n)).join('、')}</div>`:''}${m.r?`<button class="sm" data-read="${esc(m.u)}" style="margin-top:6px">要点を読み上げ</button>`:''}</li>`}
 function renderMedia(){const f=$('podF').value;$('pods').innerHTML=PODS.filter(p=>!f||p.s===f).map(li).join('');$('vids').innerHTML=VIDS.map(li).join('');$('arts').innerHTML=ARTS.map(li).join('')}
 $('podF').onchange=renderMedia;
 $('arts').onclick=e=>{const b=e.target.closest('[data-read]');if(!b)return;const a=ARTS.find(x=>x.u===b.dataset.read);speakQueue([{label:a.t,text:a.t+'。'+a.r}])};
 $('commute').onclick=()=>{const b=mod(S.sel),ar=mediaFor(b.id).filter(m=>m.kind==='読む'&&m.r)[0]||ARTS[0],qs=QUESTS.filter(q=>q.r==='all'||q.r===S.role);
- speakQueue([{label:'今日のモジュール',text:`おはようございます。今日のモジュールは、${b.n}。${b.d}。やってみるなら、${b.s[S.sug]}。`},
+ speakQueue([{label:'今日のボックス',text:`おはようございます。今日のボックスは、${b.n}。${b.d}。やってみるなら、${b.s[S.sug]}。`},
   {label:'今週のクエスト',text:'今週の対話クエストです。'+qs.map(q=>q.t+'。'+q.d).join('')},
   {label:'関連記事',text:'関連記事の要点です。'+ar.t+'。'+ar.r},
   {label:'おわり',text:'今日もいってらっしゃい。やってみたら、どう感じたかをスタンプで残しましょう。'}])};
