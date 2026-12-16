@@ -579,6 +579,10 @@ const P=id=>{const x=SC[id];if(!x)return null;if(id.startsWith('box_')&&S.names)
 const normT=t=>String(t).normalize('NFC').trim();
 const HC={},AOK={};
 async function hashOf(t){t=normT(t);if(HC[t])return HC[t];const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return HC[t]=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12)}
+/* audio/manifest.json: which mp3 exist and a content version, so overwritten files are not served from cache */
+let MAN=null;
+fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.files)MAN=j.files}).catch(()=>{});
+const audioURL=h=>'audio/'+h+'.mp3'+(MAN&&MAN[h]?'?v='+MAN[h]:'');
 function noteMissing(h,t){S.missing=S.missing||{};if(!S.missing[h]){S.missing[h]=normT(t);save();renderMissing()}}
 let AU=null,PARTS=[],RUN=0;
 function speakQueue(items){
@@ -587,7 +591,7 @@ function speakQueue(items){
 }
 function ttsPart(pt){if(!SY){next();return}cur.lang=pt.lang||cur.lang;CH=chunks(pt.text);next()}
 function playFile(h,pt,run){
- const a=new Audio('audio/'+h+'.mp3');AU=a;a.playbackRate=+$('rate').value;
+ const a=new Audio(audioURL(h));AU=a;a.playbackRate=+$('rate').value;
  const fail=()=>{if(AU!==a||run!==RUN)return;AU=null;AOK[h]=false;noteMissing(h,pt.text);ttsPart(pt)};
  a.onended=()=>{if(AU!==a)return;AU=null;AOK[h]=true;if(!$('player').hidden)tmr=setTimeout(next,350)};
  a.onerror=fail;a.play().catch(e=>{if(e&&e.name==='NotAllowedError'){if(AU!==a)return;AU=null;ttsPart(pt)}else fail()});
@@ -596,6 +600,7 @@ async function partStart(pt,run){
  if(pt.lang&&!/^ja/.test(pt.lang)){ttsPart(pt);return}
  let h=null;try{if(window.crypto&&crypto.subtle)h=await hashOf(pt.text)}catch(e){}
  if(run!==RUN)return;
+ if(h&&MAN&&!MAN[h])AOK[h]=false;
  if(!h||AOK[h]===false){if(h)noteMissing(h,pt.text);ttsPart(pt);return}
  playFile(h,pt,run);
 }
@@ -890,7 +895,7 @@ all();renderMedia();
 renderMissing();
 $('missCopy').onclick=async()=>{const t=JSON.stringify(missingList(),null,1);$('missOut').hidden=false;$('missOut').value=t;$('missOut').select();try{await navigator.clipboard.writeText(t);toast('一覧をコピーしました')}catch(e){toast('下の欄から選んでコピーしてください')}};
 $('missClear').onclick=()=>{S.missing={};save();renderMissing();$('missOut').hidden=true;toast('一覧を空にしました')};
-$('missScan').onclick=async()=>{if(!(window.crypto&&crypto.subtle)){toast('このブラウザでは調べられません');return}toast('調べています…');let n=0;for(const x of buildScripts()){const t=x.id.startsWith('box_')&&S.names?P(x.id).text:x.text;const h=await hashOf(t);let ok=false;try{const r=await fetch('audio/'+h+'.mp3',{method:'HEAD',cache:'no-cache'});ok=r.ok}catch(e){}AOK[h]=ok;if(!ok){noteMissing(h,t);n++}}toast(n?'音声のない文章が '+n+' 件ありました':'すべての文章に音声があります')};
+$('missScan').onclick=async()=>{if(!(window.crypto&&crypto.subtle)){toast('このブラウザでは調べられません');return}toast('調べています…');let n=0;for(const x of buildScripts()){const t=x.id.startsWith('box_')&&S.names?P(x.id).text:x.text;const h=await hashOf(t);let ok=false;if(MAN)ok=!!MAN[h];else{try{const r=await fetch('audio/'+h+'.mp3',{method:'HEAD',cache:'no-cache'});ok=r.ok}catch(e){}}AOK[h]=ok;if(!ok){noteMissing(h,t);n++}}toast(n?'音声のない文章が '+n+' 件ありました':'すべての文章に音声があります')};
 if(location.hash==='#scripts-json'){const pre=document.createElement('pre');pre.id='scriptsJson';pre.textContent=JSON.stringify(buildScripts(),null,1);document.body.prepend(pre)}
 $('rate').onchange=()=>{S.rate=+$('rate').value;$('rateSel').value=String(S.rate);save()};
 $('rateSel').value=String(S.rate||1);$('rateSel').onchange=()=>{S.rate=+$('rateSel').value;save()};

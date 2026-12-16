@@ -241,6 +241,7 @@ const $=id=>document.getElementById(id);
 const SY=window.speechSynthesis;let RUN=0,AU=null,Q=[],CH=[],cur=null,tmr=0;
 const vScore=v=>{const n=v.name;let x=0;if(/natural|online|neural/i.test(n))x+=50;if(/premium|enhanced|拡張|siri/i.test(n))x+=40;if(/google/i.test(n))x+=25;if(/nanami|keita|kyoko|o-ren|otoya|hattori/i.test(n))x+=10;if(v.localService===false)x+=5;if(/compact|eloquence/i.test(n))x-=30;return x};
 const voice=()=>(SY?SY.getVoices():[]).filter(v=>/^ja/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a))[0]||null;
+let MAN=null;fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.files)MAN=j.files}).catch(()=>{});
 const normT=t=>String(t).normalize('NFC').trim();
 async function hashOf(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(normT(t)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12)}
 function chunks(t){const out=[];String(t).replace(/\s+/g,' ').split(/(?<=[。！？!?])/).forEach(x=>{x=x.trim();if(!x||/^[。、！？!?,.\s]+$/.test(x))return;if(x.length<=70){out.push(x);return}let buf='';x.split(/(?<=[、,])/).forEach(p=>{if((buf+p).length>70&&buf){out.push(buf);buf=''}buf+=p});if(buf)out.push(buf)});return out}
@@ -254,7 +255,7 @@ function next(run){
  document.querySelectorAll('.say').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===cur.id));
  const s=document.querySelector(`[data-sec="${cur.sec}"]`);if(s&&Q.length+1>1)s.scrollIntoView({behavior:'smooth',block:'start'});
  const tts=()=>{if(run!==RUN)return;if(!SY){next(run);return}CH=chunks(cur.text);next(run)};
- (window.crypto&&crypto.subtle?hashOf(cur.text):Promise.reject()).then(h=>{if(run!==RUN)return;const a=new Audio('audio/'+h+'.mp3');AU=a;a.onended=()=>{if(AU===a){AU=null;tmr=setTimeout(()=>next(run),600)}};a.onerror=()=>{if(AU===a){AU=null;tts()}};a.play().catch(()=>{if(AU===a){AU=null;tts()}})}).catch(tts);
+ (window.crypto&&crypto.subtle?hashOf(cur.text):Promise.reject()).then(h=>{if(run!==RUN)return;if(MAN&&!MAN[h]){tts();return}const a=new Audio('audio/'+h+'.mp3'+(MAN&&MAN[h]?'?v='+MAN[h]:''));AU=a;a.onended=()=>{if(AU===a){AU=null;tmr=setTimeout(()=>next(run),600)}};a.onerror=()=>{if(AU===a){AU=null;tts()}};a.play().catch(()=>{if(AU===a){AU=null;tts()}})}).catch(tts);
 }
 NARR.forEach(n=>{const s=document.querySelector(`[data-sec="${n.sec}"]`);if(!s)return;const h=s.querySelector('h1,h2');if(!h)return;const b=document.createElement('button');b.className='say';b.dataset.n=n.id;b.setAttribute('aria-pressed','false');b.innerHTML='<span aria-hidden="true">▶</span> 聴く';b.title=n.label+'を読み上げる';b.onclick=()=>{if(b.getAttribute('aria-pressed')==='true'){stop();return}play([n])};h.after(b)});
 $('sayAll').onclick=()=>play(NARR);
