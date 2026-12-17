@@ -213,7 +213,7 @@ footer{border-top:1px solid var(--line);padding-bottom:90px!important}
     <div class="allbox" id="allBox"></div>
     <div class="card" id="today">
      <div class="me" id="me"></div>
-     <h3 id="tTitle">今日の1アクション</h3>
+     <h3 id="tTitle">今日のOneアクション</h3>
      <div class="seg" id="pmode" role="tablist" aria-label="ボックスの選び方"><button data-pm="col">縦の列から</button><button data-pm="free">16から自由に</button><button data-pm="dice">サイコロ</button></div>
      <div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button class="sm" id="sfxBtn" aria-pressed="true">🔊 効果音と選んだときの読み上げ：オン</button></div>
      <div id="pmCol">
@@ -787,7 +787,7 @@ function renderToday(){
  $('wish').innerHTML=BH.filter(b=>b.v==='cx').map(b=>`<button data-w="${b.id}" aria-pressed="${b.id===wv}">${esc(b.n)}</button>`).join('');
  $('wishNote').textContent=wv?((S.stars||{})[day()]?'今日の「したい」はかないました。':`やってみて「${feel(wv).n}」が届いたら、今日の「したい」がかなって★がひとつ増えます。`):'あれもこれもでなくていい。今日はひとつだけ選んでみましょう。';
  const done=S.days.includes(day());
- $('tTitle').textContent=done?`${callName()?callName()+'、':''}今日も記録できました。もう1つ試してもOK`:`${callName()?callName()+'の':''}今日の1アクション`;
+ $('tTitle').textContent=done?`${callName()?callName()+'、':''}今日も記録できました。もう1つ試してもOK`:`${callName()?callName()+'の':''}今日のOneアクション`;
  const P=wv?colBoxes(wv):picks();if(!BH.some(b=>b.id===S.sel&&b.v!=='cx'))S.sel=P[0].id;
  const trd=tried();
  $('picksNote').textContent=wv?`「${mod(wv).n}」の列を支える3つです。どれか1つを選びましょう。`:'先に上で縦の列（届けたい体験）を選ぶと、その列のボックスに入れ替わります。今はおすすめを表示中。';
@@ -847,7 +847,7 @@ function renderReflect(){
  const wa=S.acts.filter(x=>x.t>=ws);const fc={};wa.forEach(x=>fc[x.f]=(fc[x.f]||0)+1);const mx=Math.max(1,...Object.values(fc));
  $('feelBars').innerHTML=FEELS.map(f=>`<div><span>${esc(f.n)}</span><i style="width:${(fc[f.id]||0)/mx*100}%;background:${f.c}"></i><b>${fc[f.id]||0}</b></div>`).join('');
  const rec=S.reflect[ws];const pool=S.acts.filter(x=>x.t>=day(-7)).slice(-6).reverse();
- $('moments').innerHTML=pool.length?pool.map(x=>`<button data-mo="${x.ts}" aria-pressed="${rec&&rec.mo==x.ts}">${esc(x.t.slice(5).replace('-','/'))}　<b>${esc(mod(x.b).n)}</b>　<span class="fs" style="background:${feel(x.f)?.c||'#ccc'}">${esc(feel(x.f)?.n||'')}</span>${x.n?`<br><span class="note">${esc(x.n)}</span>`:''}</button>`).join(''):'<p class="note">まだ今週の記録がありません。上の「今日の1アクション」から始めましょう。</p>';
+ $('moments').innerHTML=pool.length?pool.map(x=>`<button data-mo="${x.ts}" aria-pressed="${rec&&rec.mo==x.ts}">${esc(x.t.slice(5).replace('-','/'))}　<b>${esc(mod(x.b).n)}</b>　<span class="fs" style="background:${feel(x.f)?.c||'#ccc'}">${esc(feel(x.f)?.n||'')}</span>${x.n?`<br><span class="note">${esc(x.n)}</span>`:''}</button>`).join(''):'<p class="note">まだ今週の記録がありません。上の「今日のOneアクション」から始めましょう。</p>';
  $('nextMod').innerHTML=BH.map(b=>`<option value="${b.id}" ${rec&&rec.nx===b.id?'selected':''}>${esc(b.n)}</option>`).join('');
  $('reflectDone').textContent=rec&&rec.done?'今週のふりかえりは完了しています。来週は「'+mod(rec.nx).n+'」から。':'';
  const wm=(S.meets||[]).filter(x=>x.t>=ws),mc={};wm.forEach(x=>mc[x.b]=(mc[x.b]||0)+1);const mm=Math.max(1,...Object.values(mc));
